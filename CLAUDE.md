@@ -1,0 +1,19 @@
+# NEON FIST：紅蓮街 HD 開発ルール
+
+## 絶対制約
+1. **単一HTML出力の維持**: `vite-plugin-singlefile` により `dist/index.html` 1ファイルで完全オフライン動作させること。外部CDNや外部URL参照を一切追加しない。
+2. **容量バジェット管理**: ビルド後の `dist/index.html` は目標 10MB 以下、最大 15MB 未満を維持すること。画像は WebP、音声はモノラル MP3 に圧縮してから埋め込む。
+3. **既存仕様・セーブデータ互換**: `reference/neon_fist_brawler.html` に実装済みの全3ステージ、SURVIVAL、HARD、ガレージ強化、図鑑、実績10種、エンディング分岐、手動3スロット＋JSONセーブの仕様をすべて継承すること。
+4. **iPhone 16e 横持ち60fps最適化**: `100dvh` 横画面固定、マルチタッチ仮想パッド、iOS Safari での `AudioContext` 起動およびメモリ消費に配慮すること。
+5. **アセットフォールバック設計**: Gemini生成のHD画像・MP3ボイスがまだ `src/assets/` に存在しない場合でも、ビルドエラーにせず既存スプライトやプロシージャル演出で正常動作させること。
+
+## 設計リファレンス
+- 企画全体：`docs/PROPOSAL_NEON_FIST_HD.md`
+- 詳細仕様：`docs/SPEC_NEON_FIST_HD.md`
+- 現行版リファレンス：`reference/neon_fist_brawler.html`
+
+## 開発・検証コマンド
+- 開発サーバー：`npm run dev`
+- アセット最適化：`npm run optimize-assets`（Phase 4で整備）
+- 本番ビルド：`npm run build`（ビルド後に `dist/index.html` のファイルサイズを必ず確認する）
+- 現行版との挙動比較：`npm run test:parity`（描画だけを変えた段階では `-- --no-pixels` を付ける）
