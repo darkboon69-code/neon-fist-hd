@@ -24,10 +24,10 @@ export interface Look {
 
 type Choice = [string, Pose?];
 
-/** 仰向けに倒れた姿勢。のけぞりのコマを寝かせて作る */
-const LYING: Pose = { rot: -1.38, dx: 31, dy: -13 };
-const FOE_LYING: Pose = { rot: -1.08, dx: 29, dy: -7 };
-const SPEED_LYING: Pose = { rot: -0.82, dx: 27, dy: -4 };
+/** 仰向けに倒れた姿勢。のけぞりのコマを寝かせ、縦につぶして手足の浮きを抑える */
+const LYING: Pose = { rot: -1.42, dx: 31, dy: -8, sy: 0.66 };
+const FOE_LYING: Pose = { rot: -1.2, dx: 31, dy: -4, sy: 0.66 };
+const SPEED_LYING: Pose = { rot: -0.95, dx: 29, dy: -2, sy: 0.7 };
 
 export function lookOf(f: Player | Foe, cleared = false): Look | null {
   const set = setOf(f);

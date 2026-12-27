@@ -143,8 +143,11 @@ def cut_out(rgb, protect=(), trails=()):
     # 色味のない淡い部分は床の影か圧縮ノイズなので消す（輪郭線のにじみと刃の軌跡は残す）
     glow[neutral & ~grow(ink, 2) & ~area(ink.shape, trails)] = 0
     alpha[outside] = glow[outside]
-    alpha[rim] = np.maximum(a, np.where(low < 200, 1, 0))[rim] if rim.any() else 0
-    color[rim & (low < 200)] = c[rim & (low < 200)]
+    # 輪郭のきわは、紙の白が混ざった分だけ透かす（不透明のまま残すと白い点線に見える）
+    edge = np.clip((236 - low) / 116, 0, 1)
+    alpha[rim] = edge[rim]
+    keep = np.maximum(edge, 1e-3)[..., None]
+    color = np.where(rim[..., None], (c - (1 - keep) * 255) / keep, color)
     color[outside & neutral & area(ink.shape, trails)] = 230
     out = np.dstack([np.clip(color, 0, 255), alpha * 255]).round().astype(np.uint8)
     enclosed = ~region & ~grow(ink) & (low > 244)
