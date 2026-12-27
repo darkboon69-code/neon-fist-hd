@@ -259,7 +259,8 @@ export class Vfx {
       this.focus.x += (player.x - world.camX - this.focus.x) * 0.25;
       this.focus.y += (player.z - player.y - 36 - this.focus.y) * 0.25;
     }
-    this.zoom = 1 + Math.min(0.18, this.punch + this.hold);
+    // 背景の拡大は GPU の弱い端末で特に重いため、処理が追いつかないときは省く
+    this.zoom = perf.level < 2 ? 1 : 1 + Math.min(0.18, this.punch + this.hold);
   }
 
   /** 攻撃判定が出た瞬間に軌跡を出す */

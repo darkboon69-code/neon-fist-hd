@@ -6,7 +6,7 @@ const WINDOW_FRAMES = 90;
 /** 最後まで減らしてもこの割合より速くならなければ、負荷が原因ではないとみなす */
 const IMPROVED = 0.85;
 
-/** 3: すべて / 2: 粒子を半減 / 1: 反射と残像も省く / 0: 解像度も下げる */
+/** 3: すべて / 2: 粒子を半減 / 1: 反射・残像・ズームも省く / 0: 解像度も下げる */
 export const perf = { level: MAX_LEVEL, frameMs: 1000 / 60 };
 
 let total = 0;

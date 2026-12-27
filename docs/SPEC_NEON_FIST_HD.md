@@ -1,5 +1,7 @@
 # 『NEON FIST：紅蓮街 HD』技術・ゲーム設計書（SPEC.md）
 
+> 新しい技・覚醒・ボイス・スプライトは `docs/SPEC_AWAKENING_UPDATE.md` の仕様で実装済み。3.1〜3.2、4、5 の数値やファイル名が食い違うときは、そちらを優先する。3.3 の壁バウンド、見切りカウンター、4.3 の衣装破壊は未実装。
+
 ## 1. アーキテクチャと新規リポジトリ・HTML単体ビルド設計
 
 ### 1.1 リポジトリ・ビルド構成
@@ -13,8 +15,8 @@
   - `docs/SPEC_NEON_FIST_HD.md` — 本設計書
   - `reference/neon_fist_brawler.html` — 現行版リファレンス（移植元）
   - `reference/char_player_stand.png` — 主人公の外見の正本（Gemini生成時の必須参照画像）
-  - `assets_raw/` — Gemini生成の生素材（PNG / WAV）置き場
-  - `scripts/optimize-assets.mjs` — WebP / MP3 自動圧縮・マニフェスト生成スクリプト
+  - `assets/` — Gemini生成の元素材（スプライトシート JPEG / WAV）置き場
+  - `scripts/build_single_html.py` — シートの切り分け・透過・WebP 化、音声の MP3 化
   - `src/assets/` — 圧縮済み埋め込み用アセット＋`manifest.ts`
   - `src/engine/` — 描画・カメラ・エフェクト・音声・入力モジュール
   - `src/game/` — プレイヤー・敵・ステージ・覚醒・セーブ・UIモジュール
@@ -33,30 +35,32 @@
 | **合計見込み** | — | **約 8.5 MB** | **iPhone Safari 快適ライン内** |
 
 ### 1.3 アセット最適化パイプライン（ビルド前処理）
-- `assets_raw/` にGemini生成のPNG画像・WAV音声を配置。
-- `scripts/optimize-assets.mjs` で自動変換し `src/assets/` へ出力：
-  - 画像：リサイズ＋透過維持WebP変換＋スプライトシートパッキング（またはフレームJSON生成）。
-  - 音声：無音トリミング＋ラウドネス正規化（-14 LUFS目安）＋モノラルMP3化。
-- `src/assets/manifest.ts` にて全アセットを静的importし、未配置アセットは `null` としてフォールバック描画へ逃がす。
+- `assets/` にスプライトシート（白背景）と WAV を置き、`npm run build:assets`（`scripts/build_single_html.py`）で変換する。
+  - 画像：グリッド分割 → 白背景の透過 → 足元の基準点の計算 → WebP 化。結果は `src/assets/hd/<組>/<コマ名>.webp` と `src/assets/hd/cells.json`。
+  - 音声：使う区間の切り出し → 音量の統一 → モノラル MP3 化。結果は `src/assets/voice/`。
+- `src/assets/manifest.ts` が `cells.json` を読み、全コマを埋め込む。
 
 ---
 
-### 1.4 HD画像の配置と命名規則（`src/assets/manifest.ts`）
-下の名前で `.webp`（または `.png`）を置いてビルドすると、そのコマ・その層だけが差し替わる。未配置・破損時は既存スプライト／コード描画の背景を使う。
+### 1.4 HD画像の配置（`src/assets/manifest.ts`）
 
-| 種類 | パス | 形式 |
-| --- | --- | --- |
-| 主人公 | `src/assets/hd/player/<コマ名>.webp` | 正方形・透過・**右向き**。足元の中心を横50%・縦93.75%に合わせる（256×256なら (128, 240)）。立ち姿の身長は画像の高さの約8割 |
-| 敵・ボス | `src/assets/hd/<grunt / knife / heavy / speed / bancho / yojimbo / sosui>/<コマ名>.webp` | 同上 |
-| 背景 | `src/assets/hd/bg/<arcade / harbor / rooftop>_<far / mid / ground>.webp` | 16:9。`mid` と `ground` は透過。地面の始まりは高さの57%。左右反転しながら横に並ぶ |
-| 拠点の立ち絵 | `src/assets/hd/player_portrait.webp` | `reference/char_player_stand.png` の切り抜き（配置済み） |
+| 種類 | 用意のしかた |
+| --- | --- |
+| キャラクター | `assets/` のシートを差し替えて `npm run build:assets`。シートの並び・コマ名・向き・拡大率は `scripts/build_single_html.py` の `SHEETS` に書く |
+| 1 コマだけの追加 | `EXTRAS` に登録した名前で `assets/` に置く（白背景・右向き・正方形）。現在は `player_normal_highkick.(png / jpg)` の 1 件 |
+| 背景 | `src/assets/hd/bg/<arcade / harbor / rooftop>_<far / mid / ground>.webp` を直接置く。16:9 で、`mid` と `ground` は透過。地面の始まりは高さの57%。左右反転しながら横に並ぶ。未配置・破損の層はコードで描く |
+| 拠点の立ち絵 | `src/assets/hd/player_portrait.webp`（`reference/char_player_stand.png` の切り抜き。配置済み） |
 
-現在のゲームが使うコマ名:
-- 主人公: `idle1 walk1 walk3 dash jab straight upper jumpKick specialRush grab hurt down`
-- 雑魚: `idle1 walk1 walk2 approach jab hook kick windup guard stun hurt down`
-- ボス: `idle1 walk1 walk2 charge raise swing slam kick taunt guard hurt down`
+`cells.json` の 1 項目は、`"<組>/<コマ名>": { "ax", "ay", "density" }`。`ax`・`ay` は足元の基準点（画像のピクセル）、`density` は論理座標 1 あたりのピクセル数。
 
-3.1 の追加コマは、Phase 3 の新アクション・覚醒モードの実装時に対応表へ加える。
+コマは組ごとに扱い、1 枚でも欠けるか壊れていれば、その組のキャラクター全体を既存スプライトで描く。
+
+- 主人公 `player`: `idle1 walk1 walk3 dash jab straight upper jumpKick specialRush grab hurt down`（任意で `highKick`）
+- 覚醒中 `awaken`: `awakenTransform awakenIdle awakenWalk awakenDash highKick awakenJab awakenStraight awakenUpper awakenTornadoKick awakenSuperFinisher awakenHurt awakenVictory`
+- 雑魚 `grunt knife heavy speed`: `idle attack hurt`
+- ボス `bancho yojimbo sosui`: `idle attack special hurt`
+
+状態とコマの対応は `src/game/render/looks.ts` にある。足りない動き（歩き・溜め・倒れ）は、傾きと伸び縮みで補う。
 
 ---
 
