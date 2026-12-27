@@ -11,6 +11,7 @@
 - 企画全体：`docs/PROPOSAL_NEON_FIST_HD.md`
 - 詳細仕様：`docs/SPEC_NEON_FIST_HD.md`
 - 現行版リファレンス：`reference/neon_fist_brawler.html`
+- 主人公の外見の正本：`reference/char_player_stand.png`（HDスプライト・カットイン生成時は必ず参照画像に指定。詳細は設計書 3.0 と 6）
 
 ## 開発・検証コマンド
 - 開発サーバー：`npm run dev`
