@@ -30,6 +30,11 @@ export interface StageResult {
   survivalWave: number;
 }
 
+/** 演出側に渡す出来事。ゲームの進行には影響しない */
+export type VisualEvent =
+  | { type: 'hit'; x: number; y: number; z: number; dir: number; heavy: boolean; target: 'foe' | 'player' | 'prop' }
+  | { type: 'ko'; x: number; z: number; boss: boolean };
+
 export interface WorldHooks {
   banner(text: string, sub: string, frames: number): void;
   onFinish(result: StageResult): void;
@@ -48,6 +53,8 @@ export class World {
   items: Item[] = [];
   effects: Effect[] = [];
   hazards: Shockwave[] = [];
+  /** 直近の update で起きた出来事 */
+  events: VisualEvent[] = [];
   boss: Boss | null = null;
   /** 最後に殴った敵（HUD 表示用） */
   target: Foe | null = null;
@@ -122,6 +129,7 @@ export class World {
 
   update(input: InputState, presses: Presses): void {
     this.frames++;
+    this.events = [];
     if (this.shakeT > 0) {
       this.shakeT--;
       this.shakeX = Math.round((Math.random() * 2 - 1) * this.shakeAmp);
@@ -218,7 +226,7 @@ export class World {
       if (!prop.canBeHit() || attack.hit.has(prop) || !connects(box, prop.hurtBox())) continue;
       attack.hit.add(prop);
       prop.hit(this);
-      this.hitFx(box, prop, false);
+      this.hitFx(box, prop, false, player.face);
       this.hitstop = Math.max(this.hitstop, 3);
       playSe(prop.broken ? 'break' : 'hit');
     }
@@ -280,7 +288,7 @@ export class World {
     const heavy = !!move.finisher;
     this.hitstop = Math.max(this.hitstop, heavy ? 6 : 3);
     if (move.shake) this.shake(...move.shake);
-    this.hitFx(box, foe, heavy);
+    this.hitFx(box, foe, heavy, dir);
     playSe(heavy ? 'hitHeavy' : 'hit');
     this.addScore(dmg * 10);
     this.target = foe;
@@ -299,6 +307,7 @@ export class World {
     this.codexOf(foe.type).kills++;
     this.creditsEarned += foe.credits;
     this.addScore(foe.score);
+    this.events.push({ type: 'ko', x: foe.x, z: foe.z, boss: foe.isBoss });
     playSe('ko');
     if (foe.isBoss) {
       playVoice('ko');
@@ -310,21 +319,24 @@ export class World {
     const { player } = this;
     const heavy = !!move.down;
     const dmg = Math.max(1, Math.round(source.power * move.mult));
-    player.takeHit({ dmg, dir: player.x >= source.x ? 1 : -1, kb: move.kb, launch: 0, down: heavy });
+    const dir = player.x >= source.x ? 1 : -1;
+    player.takeHit({ dmg, dir, kb: move.kb, launch: 0, down: heavy });
     this.combo = 0;
     this.comboT = 0;
     this.hitstop = Math.max(this.hitstop, heavy ? 6 : 3);
     if (heavy) this.shake(2, 5);
-    this.hitFx(box, player, heavy);
+    this.hitFx(box, player, heavy, dir);
     playSe('hurt');
   }
 
   /** 攻撃とやられ判定が重なった中心に火花を出す */
-  private hitFx(box: WorldBox, target: Player | Foe | Prop, heavy: boolean): void {
+  private hitFx(box: WorldBox, target: Player | Foe | Prop, heavy: boolean, dir: number): void {
     const hurt = target.hurtBox();
     const x = (Math.max(box.x0, hurt.x0) + Math.min(box.x1, hurt.x1)) / 2;
     let y = (Math.max(box.y0, hurt.y0) + Math.min(box.y1, hurt.y1)) / 2;
     if (target.kind === 'prop') y = Math.min(y, 26);
+    const kind = target.kind === 'enemy' ? 'foe' : target.kind;
+    this.events.push({ type: 'hit', x, y, z: target.z, dir, heavy, target: kind });
     this.effects.push(
       heavy
         ? new Effect(PROP_FRAME.blast, x, target.z + 0.5, y - 17, 12)

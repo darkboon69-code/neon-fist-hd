@@ -55,8 +55,7 @@ body {
 #game {
   width: 100%;
   height: 100%;
-  image-rendering: pixelated;
-  image-rendering: crisp-edges;
+  image-rendering: auto;
   display: block;
 }
 .hidden {
@@ -133,10 +132,6 @@ body {
 }
 .panel .row b {
   color: var(--neon-cyan);
-}
-.pixel {
-  image-rendering: pixelated;
-  image-rendering: crisp-edges;
 }
 .note {
   opacity: 0.7;

@@ -41,6 +41,25 @@
 
 ---
 
+### 1.4 HD画像の配置と命名規則（`src/assets/manifest.ts`）
+下の名前で `.webp`（または `.png`）を置いてビルドすると、そのコマ・その層だけが差し替わる。未配置・破損時は既存スプライト／コード描画の背景を使う。
+
+| 種類 | パス | 形式 |
+| --- | --- | --- |
+| 主人公 | `src/assets/hd/player/<コマ名>.webp` | 正方形・透過・**右向き**。足元の中心を横50%・縦93.75%に合わせる（256×256なら (128, 240)）。立ち姿の身長は画像の高さの約8割 |
+| 敵・ボス | `src/assets/hd/<grunt / knife / heavy / speed / bancho / yojimbo / sosui>/<コマ名>.webp` | 同上 |
+| 背景 | `src/assets/hd/bg/<arcade / harbor / rooftop>_<far / mid / ground>.webp` | 16:9。`mid` と `ground` は透過。地面の始まりは高さの57%。左右反転しながら横に並ぶ |
+| 拠点の立ち絵 | `src/assets/hd/player_portrait.webp` | `reference/char_player_stand.png` の切り抜き（配置済み） |
+
+現在のゲームが使うコマ名:
+- 主人公: `idle1 walk1 walk3 dash jab straight upper jumpKick specialRush grab hurt down`
+- 雑魚: `idle1 walk1 walk2 approach jab hook kick windup guard stun hurt down`
+- ボス: `idle1 walk1 walk2 charge raise swing slam kick taunt guard hurt down`
+
+3.1 の追加コマは、Phase 3 の新アクション・覚醒モードの実装時に対応表へ加える。
+
+---
+
 ## 2. 描画エンジン＆PS3級HD 2D演出仕様
 
 ### 2.1 解像度と座標系

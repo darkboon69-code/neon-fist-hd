@@ -8,7 +8,7 @@ export interface FrameRect {
   y: number;
 }
 export type SheetId = 'player' | 'grunt' | 'knife' | 'heavy' | 'speed' | 'boss' | 'boss2' | 'boss3' | 'props';
-export type PictureId = 'bg_stage1' | 'bg_stage2' | 'bg_stage3' | 'bg_title' | 'char_player_stand';
+export type PictureId = 'bg_title';
 export interface SheetDef {
   image: string;
   frames: FrameRect[];
@@ -191,10 +191,6 @@ export const ATLAS: { sheets: Record<SheetId, SheetDef>; pictures: Record<Pictur
     },
   },
   pictures: {
-    bg_stage1: { image: 'bg_stage1.png', w: 320, h: 180 },
-    bg_stage2: { image: 'bg_stage2.png', w: 640, h: 180 },
-    bg_stage3: { image: 'bg_stage3.png', w: 640, h: 180 },
     bg_title: { image: 'bg_title.png', w: 320, h: 180 },
-    char_player_stand: { image: 'char_player_stand.png', w: 72, h: 120 },
   },
 };

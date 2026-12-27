@@ -1,5 +1,6 @@
 import { duckBgm, playBgm } from '../../engine/audio/audio';
 import { input, resetInput } from '../../engine/input';
+import { resetPerf } from '../../engine/perf';
 import { VIEW_H, VIEW_W } from '../config';
 import { STAGES, SURVIVAL } from '../data/stages';
 import type { Game, Scene, StageParams } from '../game';
@@ -8,7 +9,9 @@ import { autoSave } from '../save';
 import { at, button, clearUi, confirmDialog, h, hideBanner, isModalOpen, mount, showBanner, u } from '../ui/dom';
 import { openSettingsMenu } from '../ui/settingsMenu';
 import { World, type StageResult } from '../world';
-import { renderWorld } from '../worldRenderer';
+import { prepareBackground } from '../render/background';
+import { Vfx } from '../render/vfx';
+import { renderWorld } from '../render/worldRenderer';
 
 const controls = document.getElementById('controls')!;
 const pauseButton = document.getElementById('btn-pause')!;
@@ -24,6 +27,7 @@ export interface StageScene extends Scene<StageParams> {
 
 export function createStageScene(game: Game): StageScene {
   let world: World | null = null;
+  let vfx = new Vfx();
   let paused = false;
 
   function finish(result: StageResult): void {
@@ -63,6 +67,9 @@ export function createStageScene(game: Game): StageScene {
       paused = false;
       const stage = params.id === 'survival' ? SURVIVAL : STAGES[params.id];
       world = new World(stage, game.progress, { onFinish: finish, banner: showBanner }, params);
+      vfx = new Vfx();
+      resetPerf();
+      prepareBackground(stage.bg);
       playBgm(stage.bgm);
       resetInput();
       input.enabled = true;
@@ -85,11 +92,14 @@ export function createStageScene(game: Game): StageScene {
     },
     update(presses) {
       if (presses.pause && !isModalOpen()) setPaused(!paused);
-      if (!paused) world?.update(input, presses);
+      if (paused || !world) return;
+      const current = world;
+      current.update(input, presses);
+      vfx.update(current);
     },
     render(ctx) {
       if (!world) return;
-      renderWorld(ctx, world);
+      renderWorld(ctx, world, vfx);
       if (paused) {
         ctx.fillStyle = 'rgba(0,0,0,0.5)';
         ctx.fillRect(0, 0, VIEW_W, VIEW_H);

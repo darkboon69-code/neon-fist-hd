@@ -1,7 +1,7 @@
 import { playBgm } from '../../engine/audio/audio';
-import { drawText } from '../../engine/pixelFont';
+import { drawNeonLogo, drawText } from '../../engine/text';
 import { pictures } from '../../engine/sprites';
-import { VIEW_H } from '../config';
+import { VIEW_H, VIEW_W } from '../config';
 import type { Game, Scene } from '../game';
 import { newProgress } from '../progress';
 import { AUTO_KEY, loadableSaves, readSave } from '../save';
@@ -58,15 +58,17 @@ export function createTitleScene(game: Game): Scene {
       else newGame();
     },
     render(ctx) {
-      ctx.drawImage(pictures.bg_title.img, 0, 0);
+      ctx.drawImage(pictures.bg_title, 0, 0, VIEW_W, VIEW_H);
       const shade = ctx.createLinearGradient(0, 0, 180, 0);
       shade.addColorStop(0, 'rgba(5,0,20,0.85)');
       shade.addColorStop(1, 'rgba(5,0,20,0)');
       ctx.fillStyle = shade;
       ctx.fillRect(0, 0, 180, VIEW_H);
-      drawText(ctx, 'NEON', 18, 22, { color: (t >> 3) % 8 === 0 ? '#fff' : '#ff2fa8', scale: 5 });
-      drawText(ctx, 'FIST', 18, 50, { color: '#2ff3ff', scale: 5 });
-      drawText(ctx, 'GUREN STREET', 19, 80, { color: '#ffe23a' });
+      // 切れかけのネオン管のように、ときどきちらつく
+      const flicker = t % 210 < 26 && (t >> 1) % 3 === 0 ? 0.25 : 1;
+      drawNeonLogo(ctx, 'NEON', 21, 18, 27, '#ff2fa8', flicker);
+      drawNeonLogo(ctx, 'FIST', 21, 51, 27, '#2ff3ff');
+      drawText(ctx, '紅蓮街 HD', 19, 84, { color: '#ffe23a', scale: 1.3 });
       drawText(ctx, '(C) 2026', 316, 172, { color: '#888', align: 'right' });
     },
   };

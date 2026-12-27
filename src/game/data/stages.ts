@@ -1,5 +1,5 @@
 import type { SongId } from '../../engine/audio/songs';
-import type { PictureId } from '../../assets/atlas';
+import type { ThemeId } from '../../assets/manifest';
 import type { ItemId } from '../config';
 import { BOSSES, ENEMIES, isBossId, type BossId, type EnemyId, type FoeId } from './enemies';
 
@@ -31,7 +31,7 @@ export type StageNo = 1 | 2 | 3;
 export interface StageBase {
   name: string;
   title: string;
-  bg: PictureId;
+  bg: ThemeId;
   bgm: SongId;
   length: number;
   waves: Wave[];
@@ -56,7 +56,7 @@ const STAGE1: StageDef = {
   id: 1,
   name: 'STAGE 1',
   title: 'ネオン商店街',
-  bg: 'bg_stage1',
+  bg: 'arcade',
   bgm: 'bgm_stage',
   length: 1440,
   par: 300,
@@ -129,7 +129,7 @@ export const STAGES: Record<StageNo, StageDef> = {
     id: 2,
     name: 'STAGE 2',
     title: '湾岸コンテナ倉庫',
-    bg: 'bg_stage2',
+    bg: 'harbor',
     bgm: 'bgm_stage',
     length: 1560,
     par: 330,
@@ -170,7 +170,7 @@ export const STAGES: Record<StageNo, StageDef> = {
     id: 3,
     name: 'STAGE 3',
     title: '紅蓮ビル屋上',
-    bg: 'bg_stage3',
+    bg: 'rooftop',
     bgm: 'bgm_stage3',
     length: 1720,
     par: 390,
@@ -230,7 +230,7 @@ export const SURVIVAL: SurvivalDef = {
   id: 'survival',
   name: 'SURVIVAL',
   title: 'どこまで生き残れるか',
-  bg: 'bg_stage3',
+  bg: 'rooftop',
   bgm: 'bgm_stage3',
   length: 320,
   survival: true,

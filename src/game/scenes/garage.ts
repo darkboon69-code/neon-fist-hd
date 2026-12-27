@@ -1,5 +1,6 @@
 import { playBgm } from '../../engine/audio/audio';
-import { drawText } from '../../engine/pixelFont';
+import { drawText } from '../../engine/text';
+import { PORTRAIT_URL } from '../../assets/manifest';
 import { pictures } from '../../engine/sprites';
 import { VIEW_H, VIEW_W } from '../config';
 import { STAGES, type StageNo } from '../data/stages';
@@ -20,7 +21,7 @@ export function createGarageScene(game: Game): Scene {
     const { upgrades } = progress;
     const best = progress.best[selected];
     const style = { position: 'absolute', ...at(8, 30), height: u(140), width: 'auto' };
-    mount(h('img.pixel', { src: pictures.char_player_stand.url, alt: '', style }));
+    if (PORTRAIT_URL) mount(h('img', { src: PORTRAIT_URL, alt: '', style }));
 
     const stageButtons = ([1, 2, 3] as const).map((n) => {
       const unlocked = isStageUnlocked(progress, n);
@@ -71,7 +72,7 @@ export function createGarageScene(game: Game): Scene {
       draw();
     },
     render(ctx) {
-      ctx.drawImage(pictures.bg_title.img, 0, 0);
+      ctx.drawImage(pictures.bg_title, 0, 0, VIEW_W, VIEW_H);
       ctx.fillStyle = 'rgba(4,0,16,0.72)';
       ctx.fillRect(0, 0, VIEW_W, VIEW_H);
       drawText(ctx, 'SELECT STAGE', 112, 10, { color: '#2ff3ff' });

@@ -17,4 +17,4 @@
 - 開発サーバー：`npm run dev`
 - アセット最適化：`npm run optimize-assets`（Phase 4で整備）
 - 本番ビルド：`npm run build`（ビルド後に `dist/index.html` のファイルサイズを必ず確認する）
-- 現行版との挙動比較：`npm run test:parity`（描画だけを変えた段階では `-- --no-pixels` を付ける）
+- 現行版との挙動比較：`npm run test:parity`（ゲームの進行だけを比べる。描画・演出のコードでは `Math.random` を使わないこと）
