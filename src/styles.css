@@ -248,6 +248,26 @@ body {
   background: #20a050;
   font-size: 11px;
 }
+#btn-awake {
+  width: 64px;
+  height: 64px;
+  right: calc(env(safe-area-inset-right, 0px) + 186px + var(--btnX, 0px));
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 98px + var(--btnY, 0px));
+  color: #fff3c0;
+  border-color: #ffc24a;
+  background: #c0102ad9;
+  opacity: 1;
+  animation: awake-pulse 0.5s ease-in-out infinite alternate;
+}
+@keyframes awake-pulse {
+  from {
+    box-shadow: 0 0 6px #ff3a2a;
+  }
+  to {
+    box-shadow: 0 0 26px 6px #ffb43a;
+    background: #ff5a1ee6;
+  }
+}
 #btn-pause {
   top: calc(env(safe-area-inset-top, 0px) + 6px);
   right: calc(env(safe-area-inset-right, 0px) + 8px);

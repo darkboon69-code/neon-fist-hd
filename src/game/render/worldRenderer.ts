@@ -1,15 +1,17 @@
 // World の状態を論理座標（320×180）で描画する。実際の解像度は canvas の変換行列が受け持つ。
 import { perf } from '../../engine/perf';
-import { drawSprite, isHdFrame } from '../../engine/sprites';
+import { drawFrame, drawSprite } from '../../engine/sprites';
 import { ENEMY_FRAME, PROP_FRAME, VIEW_H, VIEW_W, WEAPON_HAND, WEAPONS } from '../config';
 import type { Foe } from '../entities/enemy';
 import type { Effect, Item, Prop } from '../entities/objects';
 import type { Player } from '../entities/player';
 import type { World } from '../world';
 import { drawBackground } from './background';
+import { drawCutin, drawFocusLines } from './cutin';
 import { drawHud } from './hud';
+import { handOf, lookOf, type Look } from './looks';
 import { THEMES } from './themes';
-import type { Vfx } from './vfx';
+import { GHOST_LIFE, type Vfx } from './vfx';
 
 type Ctx = CanvasRenderingContext2D;
 type Entity = Prop | Item | Player | Foe;
@@ -39,6 +41,7 @@ function softDisc(color: string): HTMLCanvasElement {
   return c;
 }
 const shadow = softDisc('rgba(0,0,6,0.62)');
+const auraGlow = softDisc('rgba(255,90,30,0.42)');
 const dust = softDisc('rgba(200,196,214,0.5)');
 
 let vignette: CanvasGradient | null = null;
@@ -63,16 +66,13 @@ export function renderWorld(g: Ctx, world: World, vfx: Vfx): void {
 
   const entities: Entity[] = [...world.props, ...world.items, ...world.fighters];
   entities.sort((a, b) => a.z - b.z);
-  if (perf.level >= 2) drawReflections(g, entities, camX, offY, theme.wet);
+  if (perf.level >= 2) drawReflections(g, world, entities, camX, offY, theme.wet);
   for (const e of entities) drawShadow(g, e, camX, offY);
   vfx.drawBehind(g, camX, offY);
 
   for (const ghost of vfx.ghosts) {
-    drawSprite(g, ghost.sheet, ghost.frame, ghost.x - camX, ghost.z - ghost.y + offY, {
-      flip: ghost.flip,
-      tint: ghost.color,
-      alpha: 0.42 * (1 - ghost.t / 14),
-    });
+    const alpha = 0.42 * (1 - ghost.t / GHOST_LIFE);
+    drawLook(g, ghost.look, ghost.x - camX, ghost.z - ghost.y + offY, ghost.color, alpha);
   }
   for (const e of entities) if (e.visible()) drawEntity(g, world, e, camX, offY, theme.rim);
 
@@ -81,16 +81,23 @@ export function renderWorld(g: Ctx, world: World, vfx: Vfx): void {
   vfx.drawFront(g, world, camX, offY);
   g.restore();
 
-  drawOverlay(g, vfx);
+  drawOverlay(g, world, vfx);
   if (world.director.go && (world.frames >> 4) % 2 === 0) drawSprite(g, 'props', PROP_FRAME.go, 290, 98);
   drawHud(g, world, vfx.comboPop);
+  if (world.cutin) drawCutin(g, world.cutin);
 }
 
-function drawOverlay(g: Ctx, vfx: Vfx): void {
+function drawOverlay(g: Ctx, world: World, vfx: Vfx): void {
+  const { player } = world;
+  if (player.state === 'sp' && player.attack?.move.every) {
+    const y = player.z - 40;
+    drawFocusLines(g, vfx.time >> 1, 0.34, player.awakened ? '#ffb060' : '#fff', player.x - world.camX, y);
+  }
   if (vfx.flash > 0.02) {
     g.fillStyle = `rgba(255,236,214,${Math.min(0.75, vfx.flash)})`;
     g.fillRect(0, 0, VIEW_W, VIEW_H);
   }
+  if (player.awakened) drawFireEdge(g, world.frames);
   if (!vignette) {
     vignette = g.createRadialGradient(VIEW_W / 2, VIEW_H / 2, 90, VIEW_W / 2, VIEW_H / 2, 200);
     vignette.addColorStop(0, 'rgba(4,0,14,0)');
@@ -98,6 +105,23 @@ function drawOverlay(g: Ctx, vfx: Vfx): void {
   }
   g.fillStyle = vignette;
   g.fillRect(0, 0, VIEW_W, VIEW_H);
+}
+
+let fireEdge: CanvasGradient | null = null;
+/** 覚醒中、画面の縁が燃える */
+function drawFireEdge(g: Ctx, time: number): void {
+  if (!fireEdge) {
+    fireEdge = g.createRadialGradient(VIEW_W / 2, VIEW_H / 2, 105, VIEW_W / 2, VIEW_H / 2, 195);
+    fireEdge.addColorStop(0, 'rgba(255,60,10,0)');
+    fireEdge.addColorStop(0.6, 'rgba(255,60,10,0.3)');
+    fireEdge.addColorStop(1, 'rgba(255,170,40,0.75)');
+  }
+  g.save();
+  g.globalCompositeOperation = 'lighter';
+  g.globalAlpha = 0.62 + 0.18 * Math.sin(time * 0.13) + 0.1 * Math.sin(time * 0.37);
+  g.fillStyle = fireEdge;
+  g.fillRect(0, 0, VIEW_W, VIEW_H);
+  g.restore();
 }
 
 function shadowRadius(e: Entity): number {
@@ -116,14 +140,18 @@ function drawShadow(g: Ctx, e: Entity, camX: number, offY: number): void {
 }
 
 /** 濡れた路面への映り込み */
-function drawReflections(g: Ctx, entities: Entity[], camX: number, offY: number, wet: number): void {
+function drawReflections(g: Ctx, world: World, entities: Entity[], camX: number, offY: number, wet: number): void {
   for (const e of entities) {
     if (isGone(e) || e.kind === 'item' || !e.visible()) continue;
-    drawSprite(g, e.sheet, e.frame, e.x - camX, e.z + e.y + offY, {
-      flip: e.face < 0,
-      alpha: wet * 0.42,
-      scaleY: -0.62,
-    });
+    const x = e.x - camX;
+    const y = e.z + e.y + offY;
+    const alpha = wet * 0.42;
+    if (e.kind === 'prop') {
+      drawSprite(g, e.sheet, e.frame, x, y, { alpha, sy: -0.62 });
+      continue;
+    }
+    const look = lookOf(e, world.cleared);
+    if (look) drawLook(g, { ...look, sy: look.sy * -0.62, dy: look.dy * -0.62 }, x, y, undefined, alpha);
   }
 }
 
@@ -134,23 +162,46 @@ function drawEntity(g: Ctx, world: World, e: Entity, camX: number, offY: number,
   if (e.kind === 'item') y += Math.sin(e.t / 8) * 1.2 - 1;
   const flip = e.face < 0;
 
-  if (e.kind === 'player' || e.kind === 'enemy') {
-    let [left, right] = rim;
-    let spread = 0.8;
-    if (e.kind === 'player' && e.state === 'sp') {
-      left = right = '#ffb43a';
-      spread = 1.8;
-    } else if (e.kind === 'enemy' && e.form > 1) {
-      // 第 2 形態のボスは赤い闘気が脈打つ
-      left = right = '#ff2a3c';
-      spread = 1.5 + Math.sin(world.frames * 0.2) * 0.7;
-    }
-    drawSprite(g, e.sheet, e.frame, x - spread, y - 0.3, { flip, tint: left, alpha: 0.8 });
-    drawSprite(g, e.sheet, e.frame, x + spread, y - 0.3, { flip, tint: right, alpha: 0.8 });
+  if (e.kind === 'prop' || e.kind === 'item') {
+    drawSprite(g, e.sheet, e.frame, x, y, { flip, tint: e.flash > 0 ? '#ffffff' : undefined });
+    return;
   }
-  drawSprite(g, e.sheet, e.frame, x, y, { flip, tint: e.flash > 0 ? '#ffffff' : undefined });
-  if (e.kind === 'enemy' && !e.isBoss && e.d.knife && !isHdFrame(e.sheet, e.frame)) drawKnife(g, e, x, y);
-  if (e.kind === 'player' && e.weapon) drawWeapon(g, e, WEAPONS[e.weapon.type], x, y);
+  const look = lookOf(e, world.cleared);
+  if (!look) return;
+
+  let [left, right] = rim;
+  let spread = 0.7;
+  if (e.kind === 'player' && (e.awakened || e.state === 'sp')) {
+    left = right = '#ff9a3a';
+    spread = 1.3 + Math.sin(world.frames * 0.3) * 0.4;
+    drawAura(g, x, y, world.frames);
+  } else if (e.kind === 'enemy' && e.form > 1) {
+    // 第 2 形態のボスは赤い闘気が脈打つ
+    left = right = '#ff2a3c';
+    spread = 1.5 + Math.sin(world.frames * 0.2) * 0.7;
+  }
+  drawLook(g, look, x - spread, y - 0.3, left, 0.75);
+  drawLook(g, look, x + spread, y - 0.3, right, 0.75);
+  // 覚醒中と必殺技の間は、白く光らせず絵を見せる
+  const armored = e.kind === 'player' && e.awakened;
+  drawLook(g, look, x, y, e.flash > 0 && !armored ? '#ffffff' : undefined);
+  if (e.kind === 'enemy' && !e.isBoss && e.d.knife && !look.name) drawKnife(g, e, x, y);
+  if (e.kind === 'player' && e.weapon && e.state !== 'sp') drawWeapon(g, e, look, x, y);
+}
+
+function drawLook(g: Ctx, look: Look, x: number, y: number, tint?: string, alpha = 1): void {
+  const { frame, flip, rot, sx, sy, dx, dy } = look;
+  drawFrame(g, frame, x + (flip ? -dx : dx), y + dy, { flip, rot, sx, sy, tint, alpha });
+}
+
+/** 足元から立ちのぼる紅蓮のオーラ */
+function drawAura(g: Ctx, x: number, y: number, time: number): void {
+  g.save();
+  g.globalCompositeOperation = 'lighter';
+  const r = 46 + Math.sin(time * 0.25) * 4;
+  g.globalAlpha = 0.5;
+  g.drawImage(auraGlow, x - r, y - 40 - r * 1.15, r * 2, r * 2.3);
+  g.restore();
 }
 
 function drawKnife(g: Ctx, foe: Foe, x: number, y: number): void {
@@ -174,14 +225,9 @@ function drawKnife(g: Ctx, foe: Foe, x: number, y: number): void {
   g.restore();
 }
 
-function drawWeapon(
-  g: Ctx,
-  player: Player,
-  weapon: (typeof WEAPONS)[keyof typeof WEAPONS],
-  x: number,
-  y: number,
-): void {
-  const hand = WEAPON_HAND[player.frame];
+function drawWeapon(g: Ctx, player: Player, look: Look, x: number, y: number): void {
+  const weapon = WEAPONS[player.weapon!.type];
+  const hand = look.name ? handOf(look) : WEAPON_HAND[player.frame];
   if (!hand) return;
   const [gripX, gripY] = weapon.grip;
   drawSprite(g, 'props', weapon.frame, x + player.face * (hand[0] - gripX), y - hand[1] + gripY, {

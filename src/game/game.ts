@@ -42,6 +42,8 @@ export class Game {
   sceneName: SceneId = 'title';
   scene: Omit<Scene, 'enter'> | null = null;
   scenes!: SceneMap;
+  /** 技を現行版と同じにする。scripts/verify-parity.mjs がステージ・敵・セーブの照合に使う */
+  classicRules = false;
 
   goto<K extends SceneId>(name: K, ...params: SceneParams[K] extends void ? [] : [SceneParams[K]]): void {
     this.scene?.exit?.();

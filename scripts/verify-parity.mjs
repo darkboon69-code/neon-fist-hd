@@ -1,5 +1,6 @@
 // 現行版（reference/）と dist/ に同じ乱数・同じ入力を与え、毎フレームのゲーム状態が
 // 完全に一致するかを調べる。画面は HD 化で変わるため比べず、描画中に例外が出ないことだけを確かめる。
+// 主人公の技は HD 版で変わったため、新版は classicRules（現行版の技）で動かす。
 //   npm run build && npm run test:parity
 // 仕様を意図的に変えたあとは一致しなくなる。
 import { createRequire } from 'node:module';
@@ -37,12 +38,16 @@ const MUST_COVER =
 
 const reference = readFileSync('reference/neon_fist_brawler.html', 'utf8')
   // 参照されない攻撃 ID に乱数を使っており、乱数列がずれるため固定値にする
-  .replace('id:Math.random()', 'id:0');
+  .replace('id:Math.random()', 'id:0')
+  // HD 版で絵に合わせて変えた呼び名
+  .replaceAll('鉄パイプの番長', '番長')
+  .replaceAll('二刀流の用心棒', '用心棒');
 const current = readFileSync('dist/index.html', 'utf8');
 
 /** ページ内で実行する。実時間のループを止め、1 フレームずつ手動で進める */
 function runScenario({ params, seed, weak, tough, continues = 0, frames }) {
   const game = window.__game;
+  game.classicRules = true;
   const input = window.__input;
   const makeRandom = (s) => () => {
     s = (s + 0x6d2b79f5) | 0;

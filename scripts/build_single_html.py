@@ -1,0 +1,273 @@
+#!/usr/bin/env python3
+"""assets/ の画像と音声をゲーム用に加工し、単体の index.html をビルドする。
+
+  python3 scripts/build_single_html.py              素材の加工 → npm run build
+  python3 scripts/build_single_html.py --assets     素材の加工だけ
+  python3 scripts/build_single_html.py --preview F  透過結果の一覧画像も F に書き出す
+
+必要なもの: Python 3, Pillow, numpy, ffmpeg（音声を加工するとき）, Node.js（ビルドするとき）
+"""
+import argparse
+import json
+import shutil
+import subprocess
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageDraw
+
+ROOT = Path(__file__).resolve().parent.parent
+SRC = ROOT / "assets"
+OUT_IMG = ROOT / "src/assets/hd"
+OUT_VOICE = ROOT / "src/assets/voice"
+
+# (ファイル, 列数, 行の境目の y, [(組, 論理座標 1 あたりのピクセル数, コマ名の並び)...])
+# コマ名の末尾の "<" は、左向きに描かれているので反転する印
+SHEETS = [
+    ("player_normal_sheet.jpg", 4, (0, 288, 576, 864), [
+        ("player", 3.65, "idle1 walk1 walk3 dash"),
+        ("player", 3.65, "jab straight upper jumpKick"),
+        ("player", 3.65, "specialRush grab hurt down"),
+    ]),
+    ("player_awaken_sheet.jpg", 4, (0, 288, 576, 864), [
+        ("awaken", 3.65, "awakenTransform awakenIdle awakenWalk awakenDash"),
+        ("awaken", 3.65, "highKick awakenJab awakenStraight awakenUpper"),
+        ("awaken", 3.65, "awakenTornadoKick awakenSuperFinisher awakenHurt awakenVictory"),
+    ]),
+    ("enemies_sheet.jpg", 3, (0, 226, 436, 651, 864), [
+        ("grunt", 2.85, "idle attack< hurt<"),
+        ("knife", 2.85, "idle attack< hurt<"),
+        ("heavy", 2.4, "idle attack< hurt<"),
+        ("speed", 2.85, "idle attack< hurt<"),
+    ]),
+    ("bosses_sheet.jpg", 4, (0, 288, 576, 864), [
+        ("bancho", 3.0, "idle attack special< hurt<"),
+        ("yojimbo", 3.0, "idle attack special< hurt<"),
+        ("sosui", 3.0, "idle attack special< hurt<"),
+    ]),
+]
+# 囲まれた真っ白な部分を、この画素数から背景とみなす（目や歯は抜かない）
+HOLE_MIN = 14
+# 塗りつぶしが内側へ漏れる場所を守る範囲（セル内の多角形）
+PROTECT = {"knife/attack": [[(42, 142), (92, 107), (104, 120), (62, 141)]]}
+# 灰色の軌跡（刃の風切りなど）を半透明にする範囲
+TRAILS = {"knife/attack": [[(0, 0), (384, 0), (384, 165), (0, 165)]]}
+# 足元の基準点の x は不透明部分の中央値から決める。炎などに引かれてずれるコマだけ補正する
+ANCHOR_SHIFT = {"awaken/awakenStraight": -28}
+# あれば使う 1 コマだけの追加画像（白背景・右向き。シートのセルと同じ構図）
+EXTRAS = [("player", "highKick", 3.65, "player_normal_highkick")]
+
+
+def grow(mask, n=1):
+    for _ in range(n):
+        m = mask.copy()
+        m[1:] |= mask[:-1]
+        m[:-1] |= mask[1:]
+        m[:, 1:] |= mask[:, :-1]
+        m[:, :-1] |= mask[:, 1:]
+        mask = m
+    return mask
+
+
+def flood(seed, passable):
+    region = seed & passable
+    while True:
+        nxt = grow(region) & passable
+        if nxt.sum() == region.sum():
+            return region
+        region = nxt
+
+
+def area(shape, polygons):
+    mask = Image.new("1", shape[::-1])
+    for points in polygons:
+        ImageDraw.Draw(mask).polygon(points, fill=1)
+    return np.asarray(mask)
+
+
+def patches(mask):
+    """つながった部分ごとに分ける"""
+    mask = mask.copy()
+    while mask.any():
+        seed = np.zeros_like(mask)
+        seed[tuple(np.argwhere(mask)[0])] = True
+        patch = flood(seed, mask)
+        mask &= ~patch
+        yield patch
+
+
+def cut_out(rgb, protect=(), trails=()):
+    """白背景を抜く。輪郭線の外にある炎や光は「白の上に重ねた色」とみなして半透明に戻す。"""
+    c = rgb.astype(np.float32)
+    r, b = c[..., 0], c[..., 2]
+    lum = c @ np.array([0.299, 0.587, 0.114], np.float32)
+    low = c.min(axis=2)
+    sat = c.max(axis=2) - low
+    ink = lum < 100
+    # 輪郭線のわずかな切れ目から内側へ漏れないよう、線を 1px 太らせて塗る
+    wall = grow(ink) | area(ink.shape, protect)
+
+    seed = np.zeros_like(ink)
+    seed[0] = seed[-1] = seed[:, 0] = seed[:, -1] = True
+    paper = ~wall & (low > 232)
+    background = flood(seed, paper)
+    # 腕や脚に囲まれて外周から届かない、ある程度の大きさの真っ白な部分も背景とみなす
+    for patch in patches(~wall & ~background & (low > 244)):
+        if patch.sum() >= HOLE_MIN:
+            background |= flood(patch, paper)
+
+    # 背景から、炎や光の色だけをたどって広げる。肌・白髪・布の色では止まる
+    neutral = sat < 24
+    skin = (r < 250) & (r - b > 24) & (r - b < 150) & (lum > 90) & (lum < 225)
+    floor = np.arange(ink.shape[0])[:, None] > ink.shape[0] * 0.8
+    gray_ok = floor | area(ink.shape, trails)
+    effect = ~wall & ~skin & (~neutral | (low > 232) | gray_ok)
+    outside = flood(background, effect | background)
+    # 塗り残した輪郭のきわを 2px だけ含め、白いにじみを取り除く
+    rim = grow(outside, 2) & grow(ink, 3) & ~outside & ~area(ink.shape, protect)
+    # 体から離れた、輪郭線を持たない色の塊も光として扱う
+    core = ~outside & ~grow(outside, 4)
+    loose = ~outside & ~rim & ~neutral & ~grow(core, 7) & ~grow(ink, 4)
+    fringe = ~outside & ~rim & neutral & (low > 185) & ~grow(core, 3) & ~grow(ink, 3)
+    outside |= (loose | fringe) & ~area(ink.shape, protect)
+
+    alpha = np.ones_like(lum)
+    a = np.clip((1 - low / 255 - 0.03) / 0.97, 0, 1)
+    region = outside | rim
+    safe = np.maximum(a, 1e-3)[..., None]
+    color = np.where(region[..., None], (c - (1 - safe) * 255) / safe, c)
+    # 白地では淡く見えていた光を、暗い背景でも光って見える明るさと濃さにする
+    lit = region & ~neutral
+    color[lit] = color[lit] * 0.35 + c[lit] * 0.65
+    glow = np.where(neutral, a, a**0.5)
+    # 色味のない淡い部分は床の影か圧縮ノイズなので消す（輪郭線のにじみと刃の軌跡は残す）
+    glow[neutral & ~grow(ink, 2) & ~area(ink.shape, trails)] = 0
+    alpha[outside] = glow[outside]
+    alpha[rim] = np.maximum(a, np.where(low < 200, 1, 0))[rim] if rim.any() else 0
+    color[rim & (low < 200)] = c[rim & (low < 200)]
+    color[outside & neutral & area(ink.shape, trails)] = 230
+    out = np.dstack([np.clip(color, 0, 255), alpha * 255]).round().astype(np.uint8)
+    enclosed = ~region & ~grow(ink) & (low > 244)
+    return out, enclosed
+
+
+def cells():
+    for file, cols, edges, layout in SHEETS:
+        sheet = Image.open(SRC / file).convert("RGB")
+        w = sheet.width // cols
+        for r, (group, density, names) in enumerate(layout):
+            for i, name in enumerate(names.split()):
+                box = (i * w, edges[r], (i + 1) * w, edges[r + 1])
+                yield group, name.rstrip("<"), name.endswith("<"), density, np.asarray(sheet.crop(box))
+    for group, name, density, stem in EXTRAS:
+        for path in SRC.glob(f"{stem}.*"):
+            image = Image.open(path).convert("RGB").resize((288, 288), Image.Resampling.LANCZOS)
+            yield group, name, False, density, np.asarray(image)
+
+
+def build_images(preview):
+    for group in {g for *_, layout in SHEETS for g, _, _ in layout}:
+        shutil.rmtree(OUT_IMG / group, ignore_errors=True)
+    meta, tiles = {}, []
+    for group, name, mirrored, density, rgb in cells():
+        key = f"{group}/{name}"
+        rgba, enclosed = cut_out(rgb, PROTECT.get(key, ()), TRAILS.get(key, ()))
+        h, w = rgba.shape[:2]
+        # 隣のセルで切れた効果が直線に見えないよう、端に届いている側だけぼかす
+        ramp = np.clip(np.arange(w) / 40, 0, 1)
+        if (rgba[:, :3, 3] > 30).any():
+            rgba[..., 3] = (rgba[..., 3] * ramp).astype(np.uint8)
+        if (rgba[:, -3:, 3] > 30).any():
+            rgba[..., 3] = (rgba[..., 3] * ramp[::-1]).astype(np.uint8)
+        solid = rgba[..., 3] > 250
+        ys, xs = np.nonzero(rgba[..., 3] > 6)
+        x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
+        by, bx = np.nonzero(solid)
+        ax = float(np.median(bx)) + ANCHOR_SHIFT.get(key, 0)
+        ay = float(np.percentile(by, 99.9))
+        img = Image.fromarray(rgba).crop((x0, y0, x1, y1))
+        ax -= x0
+        if mirrored:
+            img = img.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+            ax = img.width - ax
+        path = OUT_IMG / f"{key}.webp"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        img.save(path, quality=86, alpha_quality=90, method=6)
+        meta[key] = {"ax": round(ax, 1), "ay": round(ay - y0, 1), "density": density}
+        tiles.append((key, img, meta[key], enclosed.sum(), rgba, enclosed))
+    (OUT_IMG / "cells.json").write_text(json.dumps(meta, indent=1) + "\n")
+    if preview:
+        write_preview(tiles, preview)
+    total = sum(p.stat().st_size for p in OUT_IMG.glob("*/*.webp"))
+    print(f"画像 {len(tiles)} コマ / {total / 1024:.0f} KB")
+
+
+def write_preview(tiles, path):
+    size, cols = 300, 6
+    rows = -(-len(tiles) // cols)
+    canvas = Image.new("RGB", (cols * size, rows * size), (30, 70, 90))
+    draw = ImageDraw.Draw(canvas)
+    for i, (key, img, m, _, _, _) in enumerate(tiles):
+        ox, oy = i % cols * size, i // cols * size
+        x, y = ox + size // 2 - round(m["ax"]), oy + size - 14 - round(m["ay"])
+        canvas.paste(img, (x, y), img)
+        draw.line((ox + size // 2, oy + size - 14, ox + size // 2, oy + size), fill=(255, 255, 0))
+        draw.text((ox + 4, oy + 4), key, fill=(255, 255, 255))
+    canvas.save(path)
+
+
+# 出力名: 使う区間（秒）の並び。区間どうしは短い間を空けてつなぎ、"~" の後は間を空けず滑らかにつなぐ
+VOICES = {
+    "voice_attack1": ("voice_attack_ata.wav", [(0, 0.46)]),
+    "voice_attack2": ("voice_attack_ata.wav", [(0.84, 1.6)]),
+    "voice_kick": ("voice_kick_howata.wav", [(0.2, 0.7), (0.94, 1.46), (2.1, 2.46)]),
+    # 叫びの伸ばしが 5 秒以上あるため、立ち上がりと終わりだけをつなぐ
+    "voice_awaken": ("voice_awaken_roar.wav", [(1.1, 2.0), "~", (5.05, 5.8), (6.25, 9.05), (9.28, 11.6)]),
+    "voice_rush": ("voice_special_hyakuretsu.wav", [(0, 1.52)]),
+    "voice_finish": ("voice_special_hyakuretsu.wav", [(1.78, 2.42), (2.74, 4.53)]),
+}
+RATE = 24000
+GAP = 0.07
+
+
+def build_voices():
+    OUT_VOICE.mkdir(parents=True, exist_ok=True)
+    for name, (file, parts) in VOICES.items():
+        raw = subprocess.run(["ffmpeg", "-v", "error", "-i", SRC / file, "-ac", "1", "-ar", str(RATE), "-f", "f32le", "-"],
+                             capture_output=True, check=True).stdout
+        wave = np.frombuffer(raw, np.float32)
+        out, blend = np.zeros(0, np.float32), False
+        for part in parts:
+            if part == "~":
+                blend = True
+                continue
+            clip = wave[int(part[0] * RATE):int(part[1] * RATE)].copy()
+            edge = np.linspace(0, 1, int((0.12 if blend else 0.006) * RATE), dtype=np.float32)
+            clip[:edge.size] *= edge
+            tail = np.linspace(1, 0, int(0.006 * RATE), dtype=np.float32)
+            clip[-tail.size:] *= tail
+            if blend:
+                out[-edge.size:] *= edge[::-1]
+                out[-edge.size:] += clip[:edge.size]
+                out = np.concatenate([out, clip[edge.size:]])
+            else:
+                gap = np.zeros(int(GAP * RATE) if out.size else 0, np.float32)
+                out = np.concatenate([out, gap, clip])
+            blend = False
+        # 音量をそろえる。大きな山は歪ませずに丸める
+        voiced = out[np.abs(out) > 0.02]
+        out = np.tanh(out * (0.2 / np.sqrt((voiced**2).mean()))) * 0.95
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(RATE), "-ac", "1", "-i", "-",
+                        "-c:a", "libmp3lame", "-b:a", "56k", OUT_VOICE / f"{name}.mp3"], input=out.tobytes(), check=True)
+        print(f"音声 {name}: {out.size / RATE:.2f} 秒")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--assets", action="store_true", help="素材の加工だけを行う")
+    parser.add_argument("--preview", help="透過結果の一覧画像を書き出す")
+    args = parser.parse_args()
+    build_images(args.preview)
+    build_voices()
+    if not args.assets:
+        subprocess.run([shutil.which("npm") or "npm", "run", "build"], cwd=ROOT, check=True)

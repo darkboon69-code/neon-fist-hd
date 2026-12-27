@@ -1,19 +1,20 @@
 // 見た目だけの演出: 火花・衝撃波リング・攻撃の軌跡・残像・天候・カメラのズームと暗転。
 // World を読むだけで書き換えないため、ここを変えてもゲームの進行は変わらない。
 import { perf } from '../../engine/perf';
-import type { SheetId } from '../../assets/atlas';
 import { BOSS_FRAME, VIEW_H, VIEW_W } from '../config';
 import type { Attack } from '../entities/fighter';
 import type { Foe } from '../entities/enemy';
 import type { Player } from '../entities/player';
 import type { VisualEvent, World } from '../world';
+import { drawText } from '../../engine/text';
+import { lookOf, type Look } from './looks';
 import { seededRandom } from './random';
 import { HORIZON, THEMES } from './themes';
 
 type Ctx = CanvasRenderingContext2D;
 
 interface Particle {
-  kind: 'spark' | 'ember' | 'steam' | 'debris';
+  kind: 'spark' | 'ember' | 'steam' | 'debris' | 'cloth';
   /** 画面に出す位置（ステージ座標の x と、z - 高さ） */
   x: number;
   y: number;
@@ -53,23 +54,40 @@ interface Slash extends SlashShape {
   t: number;
   color: string;
 }
+interface Popup {
+  x: number;
+  y: number;
+  t: number;
+  text: string;
+  color: string;
+  scale: number;
+}
+/** 超必殺技の、画面を横切る紅蓮の波 */
+interface Beam {
+  x: number;
+  y: number;
+  t: number;
+}
 interface Ghost {
-  sheet: SheetId;
-  frame: number;
+  owner: Player | Foe;
+  look: Look;
   x: number;
   y: number;
   z: number;
-  flip: boolean;
   color: string;
   t: number;
 }
 
-const GHOST_LIFE = 14;
+export const GHOST_LIFE = 14;
+const POPUP_LIFE = 34;
+const BEAM_LIFE = 34;
+const CLOTH = ['#b8322c', '#e4cfa0', '#8e2422', '#d8b98a'];
 const PARTICLE_MAX = [40, 70, 130, 240];
 const RAIN_COUNT = [20, 45, 80, 150];
 
 const PLAYER_SLASHES: Record<string, SlashShape> = {
   jab: { cx: 4, cy: 50, rx: 30, ry: 5, from: -1.5, to: 0.3, width: 3, life: 7 },
+  highKick: { cx: 2, cy: 46, rx: 44, ry: 32, from: 1.3, to: -0.75, width: 10, life: 13 },
   straight: { cx: 4, cy: 47, rx: 37, ry: 7, from: -1.7, to: 0.4, width: 4.5, life: 8 },
   upper: { cx: 4, cy: 44, rx: 27, ry: 34, from: 1.35, to: -1.5, width: 9, life: 12 },
   dashAtk: { cx: 2, cy: 38, rx: 36, ry: 17, from: -1.4, to: 1.1, width: 8, life: 12 },
@@ -96,6 +114,8 @@ export class Vfx {
   private rings: Ring[] = [];
   private slashes: Slash[] = [];
   private seen = new WeakSet<Attack>();
+  private popups: Popup[] = [];
+  private beams: Beam[] = [];
   private punch = 0;
   private hold = 0;
   private lastCombo = 0;
@@ -121,10 +141,12 @@ export class Vfx {
       p.vx *= p.kind === 'spark' ? 0.9 : 0.98;
     }
     this.particles = this.particles.filter((p) => p.t < p.life);
-    for (const list of [this.rings, this.slashes, this.ghosts]) for (const o of list) o.t++;
+    for (const list of [this.rings, this.slashes, this.ghosts, this.popups, this.beams]) for (const o of list) o.t++;
     this.rings = this.rings.filter((r) => r.t < r.life);
     this.slashes = this.slashes.filter((s) => s.t < s.life);
     this.ghosts = this.ghosts.filter((g) => g.t < GHOST_LIFE);
+    this.popups = this.popups.filter((p) => p.t < POPUP_LIFE);
+    this.beams = this.beams.filter((b) => b.t < BEAM_LIFE);
     for (const f of world.fighters) {
       this.trackAttack(f);
       this.leaveGhost(f);
@@ -133,6 +155,29 @@ export class Vfx {
   }
 
   private onEvent(world: World, e: VisualEvent): void {
+    if (e.type === 'awaken') {
+      this.tearJacket(e.x, e.z);
+      this.flash = 0.7;
+      this.zoomTo(world, e.x, e.z - 36, 0.16);
+      this.ring(e.x, e.z, 150, 34, '#ff5a2a', 0.27);
+      this.ring(e.x, e.z - 36, 110, 26, '#ffc24a', 1);
+      this.burst(e.x, e.z - 36, 40, '#ff9a3c', 5, 0);
+      return;
+    }
+    if (e.type === 'awakenEnd') {
+      this.ring(e.x, e.z - 34, 40, 18, '#ffb43a', 1);
+      return;
+    }
+    if (e.type === 'finish') {
+      const y = e.z - 40;
+      this.flash = e.ultimate ? 0.85 : 0.4;
+      this.zoomTo(world, e.x + e.dir * 30, y, e.ultimate ? 0.18 : 0.12);
+      this.ring(e.x + e.dir * 34, y, e.ultimate ? 170 : 80, e.ultimate ? 32 : 22, '#ffb43a', 1);
+      this.ring(e.x, e.z, e.ultimate ? 240 : 100, e.ultimate ? 38 : 24, '#ff3a2a', 0.25);
+      this.burst(e.x + e.dir * 34, y, e.ultimate ? 70 : 34, '#ff8a3c', e.ultimate ? 6.5 : 4.6, e.dir);
+      if (e.ultimate) this.beams.push({ x: e.x, y, t: 0 });
+      return;
+    }
     if (e.type === 'ko') {
       const y = e.z - 34;
       this.ring(e.x, e.z, e.boss ? 120 : 52, e.boss ? 34 : 20, '#ff5a3c', 0.26);
@@ -148,6 +193,7 @@ export class Vfx {
       this.burst(e.x, y, 7, '#e0b080', 2.2, e.dir, 'debris');
       return;
     }
+    if (e.dmg) this.popup(e);
     const color = e.target === 'player' ? '#ff4a5a' : e.heavy ? '#ffc24a' : '#aef4ff';
     this.burst(e.x, y, e.heavy ? 20 : 8, color, e.heavy ? 3.8 : 2.6, e.dir);
     this.ring(e.x, y, e.heavy ? 34 : 15, e.heavy ? 15 : 9, color, 1);
@@ -155,6 +201,42 @@ export class Vfx {
       this.ring(e.x, e.z, 44, 18, color, 0.25);
       this.flash = Math.max(this.flash, 0.16);
       this.zoomTo(world, e.x, y, 0.055);
+    }
+  }
+
+  private popup({ x, y, z, dmg, heavy, target }: Extract<VisualEvent, { type: 'hit' }>): void {
+    if (perf.level === 0) return;
+    // 連打の数字が重ならないよう、出す位置を散らす
+    const color = target === 'player' ? '#ff5a6a' : heavy ? '#ffd84a' : '#ffffff';
+    this.popups.push({
+      x: x + (this.rnd() - 0.5) * 18,
+      y: z - y - 14 - this.rnd() * 10,
+      t: 0,
+      text: String(dmg),
+      color,
+      scale: heavy ? 2 : 1.3,
+    });
+    if (this.popups.length > 24) this.popups.shift();
+  }
+
+  /** チェック柄のジャケットが破れて飛び散る */
+  private tearJacket(x: number, z: number): void {
+    const { rnd } = this;
+    for (let i = 0; i < 40; i++) {
+      const angle = rnd() * Math.PI * 2;
+      const v = 1.6 + rnd() * 3.6;
+      this.particles.push({
+        kind: 'cloth',
+        x: x + (rnd() - 0.5) * 18,
+        y: z - 42 + (rnd() - 0.5) * 22,
+        vx: Math.cos(angle) * v,
+        vy: Math.sin(angle) * v - 1.4,
+        gravity: 0.075,
+        life: 60 + rnd() * 50,
+        t: 0,
+        size: 2 + rnd() * 3.4,
+        color: CLOTH[i % CLOTH.length],
+      });
     }
   }
 
@@ -186,14 +268,16 @@ export class Vfx {
     if (!attack || this.seen.has(attack) || attack.t < attack.move.startup) return;
     this.seen.add(attack);
     if (f.kind === 'player') {
+      if (attack.name === 'rush' || attack.name === 'ultRush') return;
       if (attack.name === 'special') {
         this.ring(f.x, f.z, 70, 24, '#ff3a4a', 0.28);
         this.ring(f.x, f.z - f.y - 34, 62, 20, '#ffc24a', 0.34);
         this.burst(f.x, f.z - f.y - 30, 26, '#ff6a3c', 3.6, 0);
         return;
       }
+      if (attack.name.endsWith('Finish')) return;
       const shape = PLAYER_SLASHES[attack.name];
-      if (shape) this.slash(f, shape, attack.move.finisher ? '#ffb43a' : '#7ff0ff');
+      if (shape) this.slash(f, shape, f.awakened || attack.move.finisher ? '#ffb43a' : '#7ff0ff');
     } else if (f.isBoss || f.big) {
       if (attack.move.box.w > 40 && attack.move.frame !== BOSS_FRAME.charge)
         this.slash(f, f.isBoss ? BOSS_SWING : HEAVY_SWING, '#ff4a4a');
@@ -210,15 +294,17 @@ export class Vfx {
     let color = '';
     if (f.kind === 'player') {
       if (f.state === 'sp') color = '#ff3a4a';
+      else if (f.attack?.name === 'tatsumaki') color = f.awakened ? '#ff7a2a' : '#5fe0ff';
       else if (f.state === 'dash' || f.attack?.name === 'dashAtk') color = '#2ff3ff';
       else if (f.attack?.name === 'jumpKick' || f.attack?.name === 'upper') color = '#ff2fa8';
     } else if (f.state === 'charge' || f.state === 'backstep' || f.thrown) color = '#ff5a3c';
     else if (f.state === 'evade' || (f.attack?.move.leap && f.y > 0)) color = '#a06bff';
     if (!color) return;
     // ほとんど動いていないときは重なって塗りつぶしに見えるため残さない
-    const crowded = this.ghosts.some((g) => g.sheet === f.sheet && Math.hypot(g.x - f.x, g.z - g.y - f.z + f.y) < 5);
+    const crowded = this.ghosts.some((g) => g.owner === f && Math.hypot(g.x - f.x, g.z - g.y - f.z + f.y) < 5);
     if (crowded) return;
-    this.ghosts.push({ sheet: f.sheet, frame: f.frame, x: f.x, y: f.y, z: f.z, flip: f.face < 0, color, t: 0 });
+    const look = lookOf(f);
+    if (look) this.ghosts.push({ owner: f, look, x: f.x, y: f.y, z: f.z, color, t: 0 });
   }
 
   /** 蒸気・火の粉・必殺技の闘気 */
@@ -235,11 +321,38 @@ export class Vfx {
       this.add({ kind: 'ember', x: world.camX + rnd() * VIEW_W, y: VIEW_H, vx: 0.2 + rnd() * 0.5, vy: -0.6 - rnd() * 0.7, gravity: 0, life: 190, size: 0.5 + rnd() * 0.7, color: '#ff8a3c' }); // prettier-ignore
     }
     const { player } = world;
-    if (player.state === 'sp') {
-      for (let i = 0; i < 3; i++) {
+    if (player.attack?.name === 'tatsumaki' && this.time % 7 === 0) {
+      this.ring(player.x, player.z - player.y - 26, 40, 15, player.awakened ? '#ff9a3c' : '#aef4ff', 0.3);
+    }
+    if (player.attack && player.state === 'sp' && player.attack.name !== 'special') this.punches(player);
+    const aura = player.state === 'sp' || player.state === 'awaken' ? 3 : player.awakened && this.time % 2 ? 1 : 0;
+    if (aura) {
+      for (let i = 0; i < aura; i++) {
         this.add({ kind: 'ember', x: player.x + (rnd() - 0.5) * 60, y: player.z - player.y - rnd() * 20, vx: 0, vy: -1.4 - rnd() * 1.6, gravity: 0, life: 26, size: 1 + rnd() * 1.4, color: rnd() < 0.5 ? '#ff3a4a' : '#ffb43a' }); // prettier-ignore
       }
     }
+  }
+
+  /** 連打の拳圧。前方へ無数の筋を飛ばす */
+  private punches(p: Player): void {
+    if (!p.attack || p.attack.move.every === undefined) return;
+    const { rnd } = this;
+    const color = p.awakened ? '#ffb43a' : '#ffe0a0';
+    for (let i = 0; i < 3; i++) {
+      const y = p.z - 26 - rnd() * 38;
+      this.add({
+        kind: 'spark',
+        x: p.x + p.face * (16 + rnd() * 22),
+        y,
+        vx: p.face * (5 + rnd() * 5),
+        vy: (rnd() - 0.5) * 0.8,
+        gravity: 0,
+        life: 8 + rnd() * 5,
+        size: 1 + rnd() * 1.6,
+        color,
+      });
+    }
+    if (this.time % 4 === 0) this.ring(p.x + p.face * (36 + rnd() * 16), p.z - 28 - rnd() * 32, 13, 8, color, 1);
   }
 
   private add(p: Omit<Particle, 't'>): void {
@@ -282,9 +395,23 @@ export class Vfx {
     g.save();
     g.translate(-camX, offY);
     g.globalCompositeOperation = 'lighter';
+    for (const b of this.beams) drawBeam(g, b, camX);
     for (const s of this.slashes) drawSlash(g, s);
     this.drawRings(g, false);
     this.drawSparks(g);
+    g.globalCompositeOperation = 'source-over';
+    this.drawCloth(g);
+    for (const p of this.popups) {
+      const k = p.t / POPUP_LIFE;
+      g.globalAlpha = Math.min(1, (1 - k) * 2.5);
+      const pop = 1 + Math.max(0, 1 - p.t / 6) * 0.6;
+      drawText(g, p.text, p.x, p.y - 16 * (1 - (1 - k) ** 2), {
+        color: p.color,
+        scale: p.scale * pop,
+        align: 'center',
+      });
+    }
+    g.globalAlpha = 1;
     g.restore();
     this.drawRain(g, world, camX);
   }
@@ -322,10 +449,36 @@ export class Vfx {
     g.globalAlpha = 1;
   }
 
+  private drawCloth(g: Ctx): void {
+    for (const p of this.particles) {
+      if (p.kind !== 'cloth') continue;
+      g.save();
+      g.translate(p.x, p.y);
+      g.rotate(p.t * 0.17 * (p.size - 3.4) + p.size * 7);
+      // 裏返りながら舞う
+      g.scale(1, Math.cos(p.t * 0.23 + p.size * 5));
+      g.globalAlpha = Math.min(1, (p.life - p.t) / 16);
+      const s = p.size;
+      g.fillStyle = p.color;
+      g.beginPath();
+      g.moveTo(-s, -s * 0.7);
+      g.lineTo(s * 0.8, -s);
+      g.lineTo(s, s * 0.5);
+      g.lineTo(s * 0.1, s * 0.8);
+      g.lineTo(-s * 0.8, s * 0.6);
+      g.fill();
+      g.fillStyle = 'rgba(250,230,190,0.7)';
+      g.fillRect(-s * 0.7, -s * 0.2, s * 1.5, s * 0.28);
+      g.fillRect(-s * 0.1, -s * 0.7, s * 0.28, s * 1.4);
+      g.restore();
+    }
+    g.globalAlpha = 1;
+  }
+
   private drawSparks(g: Ctx): void {
     g.lineCap = 'round';
     for (const p of this.particles) {
-      if (p.kind === 'steam') continue;
+      if (p.kind === 'steam' || p.kind === 'cloth') continue;
       const k = 1 - p.t / p.life;
       g.globalAlpha = k;
       if (p.kind === 'ember') {
@@ -387,6 +540,31 @@ export class Vfx {
     }
     g.stroke();
   }
+}
+
+/** 画面を横切る紅蓮の波。太さが広がってから細く消える */
+function drawBeam(g: Ctx, b: Beam, camX: number): void {
+  const k = b.t / BEAM_LIFE;
+  const half = 40 * Math.min(1, b.t / 5) * (1 - k) ** 0.7;
+  const grad = g.createLinearGradient(0, b.y - half, 0, b.y + half);
+  grad.addColorStop(0, 'rgba(255,30,20,0)');
+  grad.addColorStop(0.3, 'rgba(255,80,20,0.75)');
+  grad.addColorStop(0.5, 'rgba(255,244,200,0.95)');
+  grad.addColorStop(0.7, 'rgba(255,80,20,0.75)');
+  grad.addColorStop(1, 'rgba(255,30,20,0)');
+  g.globalAlpha = 1 - k * 0.6;
+  g.fillStyle = grad;
+  g.beginPath();
+  for (let i = 0; i <= 20; i++) {
+    const x = camX - 10 + i * 17;
+    g.lineTo(x, b.y - half * (0.8 + 0.2 * Math.sin(i * 1.7 + b.t * 0.9)));
+  }
+  for (let i = 20; i >= 0; i--) {
+    const x = camX - 10 + i * 17;
+    g.lineTo(x, b.y + half * (0.8 + 0.2 * Math.sin(i * 2.1 - b.t * 0.8)));
+  }
+  g.fill();
+  g.globalAlpha = 1;
 }
 
 /** 三日月形の軌跡。先端へ向かって太くなり、時間とともに後ろから消える */

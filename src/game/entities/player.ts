@@ -1,13 +1,27 @@
 import { playSe, playVoice } from '../../engine/audio/audio';
 import type { InputState, Presses } from '../../engine/input';
-import { GRAB, PLAYER, PLAYER_FRAME, PLAYER_MOVES, SP_MULT_PER_LV, WEAPONS, Z_MIN, type WeaponId } from '../config';
+import {
+  AURA,
+  AWAKEN,
+  GRAB,
+  PLAYER,
+  PLAYER_FRAME,
+  PLAYER_MOVES,
+  GRAVITY,
+  SP_MULT_PER_LV,
+  WEAPONS,
+  Z_MIN,
+  type WeaponId,
+} from '../config';
 import type { Progress } from '../progress';
 import type { DamageInfo, HitResult, Move, WorldBox } from '../types';
 import type { World } from '../world';
 import type { Foe } from './enemy';
-import { Fighter } from './fighter';
+import { Fighter, type Attack } from './fighter';
 
-const COMBO = ['jab', 'straight', 'upper'] as const;
+type ComboMove = 'jab' | 'straight' | 'highKick' | 'upper';
+const COMBO: ComboMove[] = ['jab', 'straight', 'highKick', 'upper'];
+const CLASSIC_COMBO: ComboMove[] = ['jab', 'straight', 'upper'];
 /** 方向キーの 2 度押しをダッシュとみなす間隔 */
 const DOUBLE_TAP_FRAMES = 14;
 const HURT_FRAMES = 16;
@@ -22,9 +36,15 @@ export class Player extends Fighter {
   lives = PLAYER.lives;
   weapon: { type: WeaponId; dur: number } | null = null;
   gameOver = false;
+  /** 闘気ゲージ */
+  aura = 0;
+  /** 覚醒の残りフレーム */
+  awakeT = 0;
 
   /** 掴んでいる敵 */
   held: Foe | null = null;
+  /** ガレージ強化で伸びる、必殺技の締めの倍率 */
+  private finishBonus: number;
   private grabCool = 0;
   private knees = 0;
   private kneeT = 0;
@@ -43,12 +63,19 @@ export class Player extends Fighter {
   private dashLatch = false;
   private dashing = false;
 
-  constructor(x: number, z: number, progress: Progress) {
+  constructor(
+    x: number,
+    z: number,
+    progress: Progress,
+    /** 現行版の技だけで動かす（scripts/verify-parity.mjs 用） */
+    private readonly classic = false,
+  ) {
     super('player', x, z);
     const { upgrades } = progress;
     this.maxHp = this.hp = PLAYER.hp + PLAYER.hpPerLv * upgrades.hp;
     this.power = PLAYER.atk + PLAYER.atkPerLv * upgrades.atk;
     this.special = { ...PLAYER_MOVES.special, mult: PLAYER_MOVES.special.mult + SP_MULT_PER_LV * upgrades.sp };
+    this.finishBonus = SP_MULT_PER_LV * upgrades.sp;
     this.skills = progress.skills;
     this.hurtW = PLAYER.hurtW;
     this.hurtH = PLAYER.hurtH;
@@ -56,7 +83,19 @@ export class Player extends Fighter {
   }
 
   override canBeHit(): boolean {
-    return this.state !== 'sp' && super.canBeHit();
+    return this.state !== 'sp' && this.state !== 'awaken' && super.canBeHit();
+  }
+
+  get awakened(): boolean {
+    return this.awakeT > 0;
+  }
+
+  get canAwaken(): boolean {
+    return this.aura >= AURA.max && !this.awakened && !this.dead;
+  }
+
+  gainAura(amount: number): void {
+    if (!this.awakened) this.aura = Math.min(AURA.max, this.aura + amount);
   }
 
   override hitBox(): WorldBox | null {
@@ -70,6 +109,12 @@ export class Player extends Fighter {
   }
 
   override takeHit(hit: DamageInfo): HitResult {
+    if (this.awakened && this.hp > hit.dmg) {
+      // 覚醒中はひるまない
+      this.hp -= hit.dmg;
+      this.flash = 4;
+      return 'hit';
+    }
     this.release();
     const result = super.takeHit(hit);
     this.comboStep = -1;
@@ -85,6 +130,9 @@ export class Player extends Fighter {
     this.detectDoubleTap(input.dx);
     this.dashing = (input.held.dash || this.dashLatch) && input.dx !== 0;
 
+    if (this.awakeT > 0 && this.state !== 'sp' && --this.awakeT === 0) world.onAwakenEnd(this);
+    if (presses.awake && this.canAwaken && this.y === 0 && SP_STATES.includes(this.state)) this.awaken(world);
+
     if (this.buf.sp) {
       if (SP_STATES.includes(this.state) && this.y === 0) this.doSpecial(world);
       else if (this.state === 'jump' && this.skills.airSpin && !this.airSpinUsed) {
@@ -98,6 +146,7 @@ export class Player extends Fighter {
       this.invuln = 24;
       this.vx = 0;
       playSe('special');
+      playVoice('kick');
     }
     if (this.grabCool > 0) this.grabCool--;
 
@@ -138,7 +187,13 @@ export class Player extends Fighter {
         if (this.t >= 10) this.setState('idle');
         break;
       case 'sp':
-        this.spinning();
+        if (this.attack!.name === 'special') this.spinning();
+        else this.rushing(world);
+        break;
+      case 'awaken':
+        this.vx = this.vz = 0;
+        if (this.t === AWAKEN.burstAt) world.awakenWave(this);
+        if (this.t >= AWAKEN.transform) this.setState('idle');
         break;
     }
   }
@@ -162,7 +217,8 @@ export class Player extends Fighter {
   }
 
   private ground(world: World, input: InputState): void {
-    const speed = this.dashing ? PLAYER.dashX : PLAYER.spdX;
+    const boost = this.awakened ? AWAKEN.speed : 1;
+    const speed = (this.dashing ? PLAYER.dashX : PLAYER.spdX) * boost;
     if (this.buf.jmp) {
       this.buf.jmp = 0;
       this.vx = input.dx * speed;
@@ -184,11 +240,12 @@ export class Player extends Fighter {
         this.startAttack(PLAYER_MOVES.dashAtk, 'dashAtk');
         this.dashLatch = false;
         playSe('swing');
+        playVoice('attack');
       } else this.nextCombo();
       return;
     }
     this.vx = input.dx * speed;
-    this.vz = input.dz * PLAYER.spdZ;
+    this.vz = input.dz * PLAYER.spdZ * boost;
     if (input.dx) this.face = input.dx;
     // 歩行アニメを続けるため、state を変えても t は戻さない
     this.state = input.dx || input.dz ? (this.dashing ? 'dash' : 'walk') : 'idle';
@@ -258,19 +315,21 @@ export class Player extends Fighter {
   }
 
   private nextCombo(): void {
-    this.comboStep = (this.comboStep + 1) % COMBO.length;
-    const name = COMBO[this.comboStep];
+    const combo = this.classic ? CLASSIC_COMBO : COMBO;
+    this.comboStep = (this.comboStep + 1) % combo.length;
+    const name = combo[this.comboStep];
     this.vx = this.face * 0.6;
     this.vz = 0;
     this.startAttack(PLAYER_MOVES[name], name);
     this.comboWindow = 0;
     playSe('swing');
+    playVoice(name === 'highKick' ? 'kick' : 'attack');
   }
 
   private attacking(): void {
     const attack = this.attack!;
     const { move, name, t } = attack;
-    const chainable = name === 'jab' || name === 'straight';
+    const chainable = name === 'jab' || name === 'straight' || name === 'highKick';
     if (name !== 'dashAtk') this.vx *= 0.7;
     if (this.buf.atk && chainable && t >= move.startup + move.active) {
       this.buf.atk = 0;
@@ -284,12 +343,54 @@ export class Player extends Fighter {
   }
 
   private jumping(): void {
+    if (this.attack?.name === 'tatsumaki') {
+      this.tatsumaki(this.attack);
+      return;
+    }
     if (!this.buf.atk || this.airAttackUsed) return;
     this.buf.atk = 0;
     this.airAttackUsed = true;
     // state は jump のまま攻撃判定だけを持たせる
-    this.attack = { move: PLAYER_MOVES.jumpKick, name: 'jumpKick', t: 0, hit: new Set() };
+    const name = this.classic ? 'jumpKick' : 'tatsumaki';
+    this.attack = { move: PLAYER_MOVES[name], name, t: 0, hit: new Set() };
     playSe('swing');
+    playVoice('kick');
+  }
+
+  /** 風に乗って浮いたまま前へ進む */
+  private tatsumaki(attack: Attack): void {
+    const { move, t } = attack;
+    this.repeatHits(attack);
+    const end = move.startup + move.active;
+    if (t < end) {
+      this.vx = this.face * 2.6 * (this.awakened ? AWAKEN.speed : 1);
+      // 重力を打ち消し、ゆっくり下がる（低いときは少し持ち上げる）
+      const lift = this.y < 12 ? 0.5 : -0.3;
+      this.vy = GRAVITY + Math.max(lift, Math.min(this.vy - GRAVITY, 1.2));
+      if (t % 9 === 0) playSe('swing');
+    } else if (t === end) {
+      this.vx *= 0.5;
+      this.attack = null;
+    }
+  }
+
+  /** 多段技: 決まった間隔で当たった相手の記録を消す */
+  private repeatHits({ move, t, hit }: Attack): void {
+    const since = t - move.startup;
+    if (move.every && since > 0 && since < move.active && since % move.every === 0) hit.clear();
+  }
+
+  private awaken(world: World): void {
+    if (this.held) this.release();
+    this.attack = null;
+    this.comboStep = -1;
+    this.aura = 0;
+    this.awakeT = AWAKEN.frames;
+    this.vx = this.vz = 0;
+    this.setState('awaken');
+    world.startCutin('awaken');
+    playSe('special');
+    playVoice('awaken');
   }
 
   protected override onLand(world: World): void {
@@ -307,13 +408,46 @@ export class Player extends Fighter {
   private doSpecial(world: World): void {
     this.buf.sp = 0;
     if (this.held) this.release();
-    this.hp = Math.max(1, this.hp - Math.round(this.maxHp * PLAYER.spCostRatio));
+    if (!this.awakened) this.hp = Math.max(1, this.hp - Math.round(this.maxHp * PLAYER.spCostRatio));
     this.vx = this.vz = 0;
-    this.startAttack(this.special, 'special');
-    this.state = 'sp';
-    world.shake(2, 6);
     playSe('special');
-    playVoice('special');
+    if (this.classic || this.y > 0) {
+      this.startAttack(this.special, 'special');
+      world.shake(2, 6);
+      playVoice('kick');
+    } else {
+      const ultimate = this.awakened;
+      if (ultimate) this.awakeT = Math.max(1, this.awakeT - AWAKEN.ultCost);
+      this.startAttack(ultimate ? PLAYER_MOVES.ultRush : PLAYER_MOVES.rush, ultimate ? 'ultRush' : 'rush');
+      world.startCutin(ultimate ? 'ultimate' : 'rush');
+      playVoice('rush');
+    }
+    this.state = 'sp';
+  }
+
+  /** 百裂拳の連打から締めの一撃へ */
+  private rushing(world: World): void {
+    const attack = this.attack!;
+    const { move, name, t } = attack;
+    const rush = name === 'rush' || name === 'ultRush';
+    this.vx = this.vz = 0;
+    this.repeatHits(attack);
+    if (t < move.startup + move.active + move.recovery) {
+      if (rush && t % 5 === 0) playSe('swing');
+      if (!rush && t === move.startup) world.onSpecialFinish(this, name === 'ultFinish');
+      return;
+    }
+    if (rush) {
+      const next = name === 'rush' ? 'rushFinish' : 'ultFinish';
+      const base = PLAYER_MOVES[next];
+      this.startAttack({ ...base, mult: base.mult + this.finishBonus }, next);
+      this.state = 'sp';
+      playVoice('finish');
+      return;
+    }
+    this.attack = null;
+    this.comboStep = -1;
+    this.setState('idle');
   }
 
   private spinning(): void {
@@ -329,6 +463,7 @@ export class Player extends Fighter {
   }
 
   protected override onDefeated(world: World): void {
+    this.awakeT = 0;
     if (this.lives > 0) {
       this.lives--;
       world.livesLost++;
@@ -360,6 +495,7 @@ export class Player extends Fighter {
       case 'jump':
         return this.attack ? F.jumpKick : F.dash;
       case 'sp':
+      case 'awaken':
         return F.spin;
       case 'pickup':
       case 'getup':

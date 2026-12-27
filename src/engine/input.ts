@@ -1,7 +1,7 @@
 // キーボード・タッチ・マウスの入力をまとめる。移動は 8 方向、ボタンは押下回数と押しっぱなしの両方を持つ。
 import { settings } from './settings';
 
-const BUTTONS = ['atk', 'jmp', 'sp', 'dash'] as const;
+const BUTTONS = ['atk', 'jmp', 'sp', 'dash', 'awake'] as const;
 export type Button = (typeof BUTTONS)[number];
 type Direction = 'left' | 'right' | 'up' | 'down';
 type Press = Button | 'pause' | 'start';
@@ -24,6 +24,7 @@ const KEYMAP: Record<string, Direction | Press> = {
   Space: 'jmp',
   KeyC: 'sp',
   KeyL: 'sp',
+  KeyE: 'awake',
   ShiftLeft: 'dash',
   ShiftRight: 'dash',
   Escape: 'pause',
@@ -53,7 +54,7 @@ export interface InputState {
 export const input: InputState = {
   dx: 0,
   dz: 0,
-  held: { atk: false, jmp: false, sp: false, dash: false },
+  held: { atk: false, jmp: false, sp: false, dash: false, awake: false },
   enabled: false,
 };
 
@@ -66,11 +67,11 @@ interface Stick {
   y: number;
 }
 
-const presses: Presses = { atk: 0, jmp: 0, sp: 0, dash: 0, pause: 0, start: 0 };
+const presses: Presses = { atk: 0, jmp: 0, sp: 0, dash: 0, awake: 0, pause: 0, start: 0 };
 const keys = new Set<Direction | Press>();
 /** 指ごとの担当 */
 const pointers = new Map<PointerId, Button | 'pad'>();
-const touching: Record<Button, Set<PointerId>> = { atk: new Set(), jmp: new Set(), sp: new Set(), dash: new Set() };
+const touching = Object.fromEntries(BUTTONS.map((b) => [b, new Set()])) as Record<Button, Set<PointerId>>;
 let stick: Stick | null = null;
 let stickDir = { dx: 0, dz: 0 };
 
@@ -97,6 +98,11 @@ export function resetInput(): void {
   takePresses();
   refresh();
   drawStick();
+}
+
+/** 覚醒できるときだけタッチ用のボタンを出す */
+export function showAwakeButton(ready: boolean): void {
+  buttonEls.awake.classList.toggle('hidden', !ready);
 }
 
 function refresh(): void {
@@ -244,6 +250,8 @@ export function initInput(): void {
     e.preventDefault();
     const heldByTouch = isButton(action) && touching[action].size > 0;
     if (!keys.has(action) && !e.repeat && action in presses && !heldByTouch) presses[action as Press]++;
+    // Shift は移動しながらならダッシュ、止まっていれば覚醒
+    if (action === 'dash' && !e.repeat && !input.dx && !input.dz) presses.awake++;
     keys.add(action);
     refresh();
   });

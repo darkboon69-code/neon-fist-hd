@@ -217,6 +217,7 @@ export const audioStatus = () => ({
   loop: playing?.src.loop,
   files: Object.keys(FILES),
   sec: playing?.src.buffer?.duration ?? 0,
+  voice: speaking?.priority ?? 0,
 });
 
 function playFile(c: AudioContext, id: string, bus: GainNode): void {
@@ -331,9 +332,60 @@ export function playSe(id: SeId): void {
   else SYNTH_SE[id](ctx);
 }
 
-export type VoiceId = 'special' | 'ko';
+interface VoiceDef {
+  files: string[];
+  priority: number;
+  /** 続けて鳴っても単調にならないよう、速さをわずかに変える */
+  vary?: boolean;
+}
+/** これ以上の優先度どうしは、後から鳴らしたほうに切り替える */
+const URGENT = 4;
+const VOICES = {
+  attack: { files: ['voice_attack1', 'voice_attack2'], priority: 1, vary: true },
+  kick: { files: ['voice_kick'], priority: 2, vary: true },
+  ko: { files: ['voice_ko'], priority: 3 },
+  rush: { files: ['voice_rush'], priority: 4 },
+  finish: { files: ['voice_finish'], priority: 4 },
+  awaken: { files: ['voice_awaken'], priority: 5 },
+} satisfies Record<string, VoiceDef>;
+export type VoiceId = keyof typeof VOICES;
 
-/** 音源がなければ何もしない */
+const VOICE_COOLDOWN = 0.18;
+let speaking: { src: AudioBufferSourceNode; gain: GainNode; priority: number } | null = null;
+let lastVoiceAt = -1;
+let voiceCount = 0;
+
+/** 1 つずつ鳴らす。優先度の低い声は、鳴っている声をさえぎらない。音源がなければ何もしない */
 export function playVoice(id: VoiceId): void {
-  if (isRunning(ctx) && !settings.muted && FILES[`voice_${id}`]) playFile(ctx, `voice_${id}`, voiceBus);
+  const c = ctx;
+  if (!isRunning(c) || settings.muted) return;
+  const def: VoiceDef = VOICES[id];
+  const files = def.files.filter((f) => FILES[f]);
+  if (!files.length) return;
+  const blocked = () => {
+    if (!speaking) return c.currentTime - lastVoiceAt < VOICE_COOLDOWN && def.priority < URGENT;
+    return def.priority < speaking.priority || (def.priority === speaking.priority && def.priority < URGENT);
+  };
+  if (blocked()) return;
+  void getBuffer(c, files[voiceCount++ % files.length]).then((buffer) => {
+    if (!buffer || blocked()) return;
+    if (speaking) {
+      speaking.gain.gain.setTargetAtTime(0, c.currentTime, 0.02);
+      speaking.src.stop(c.currentTime + 0.12);
+    }
+    const src = c.createBufferSource();
+    const gain = c.createGain();
+    src.buffer = buffer;
+    if (def.vary) src.playbackRate.value = 0.95 + Math.random() * 0.1;
+    src.connect(gain);
+    gain.connect(voiceBus);
+    const line = { src, gain, priority: def.priority };
+    src.onended = () => {
+      if (speaking === line) speaking = null;
+    };
+    speaking = line;
+    lastVoiceAt = c.currentTime;
+    // MP3 の先頭に入る無音を飛ばして、動きとのずれをなくす
+    src.start(0, trimSilence(buffer)[0]);
+  });
 }

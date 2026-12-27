@@ -1,47 +1,28 @@
-// HD 素材の一覧。ファイルを決められた名前で置いてビルドすると、そのコマ・その層だけが差し替わる。
-// 置かれていないものは undefined になり、既存スプライトやコードで描いた背景が使われる。
-//   キャラクター: hd/<フォルダ>/<コマ名>.webp   正方形・透過・右向き。足元の中心を (50%, 93.75%) に合わせる
-//   背景:         hd/bg/<テーマ>_<far|mid|ground>.webp   16:9。mid と ground は透過
-import type { SheetId } from './atlas';
+// HD 素材の一覧。scripts/build_single_html.py が assets/ のシートから hd/<組>/<コマ名>.webp と cells.json を作る。
+// 組のどれかが欠けていれば、そのキャラクターは既存スプライトで描く。
+//   背景: hd/bg/<テーマ>_<far|mid|ground>.webp を置くと、その層だけが差し替わる（16:9。mid と ground は透過）
+import cells from './hd/cells.json';
 
 const FILES = import.meta.glob<string>('./hd/**/*.{webp,png}', { eager: true, query: '?inline', import: 'default' });
 
 const find = (name: string): string | undefined => FILES[`./hd/${name}.webp`] ?? FILES[`./hd/${name}.png`];
 
-/** コマの中での足元の位置（画像の幅・高さに対する割合） */
-export const HD_FOOT = { x: 0.5, y: 0.9375 };
-
-interface HdSheet {
-  dir: string;
-  /** 1 コマの一辺が論理座標でいくつに当たるか。256px のコマなら 85 で 3 倍密度になる */
-  size: number;
-  /** 既存アトラスのコマ番号順に並べた HD のコマ名 */
-  frames: string[];
+export type CellSet = 'player' | 'awaken' | 'grunt' | 'knife' | 'heavy' | 'speed' | 'bancho' | 'yojimbo' | 'sosui';
+export interface CellInfo {
+  set: CellSet;
+  name: string;
+  /** ファイルがなければ undefined */
+  url: string | undefined;
+  /** 足元の基準点（画像のピクセル） */
+  ax: number;
+  ay: number;
+  /** 論理座標 1 あたりのピクセル数 */
+  density: number;
 }
-
-const ENEMY_FRAMES = 'idle1 walk1 walk2 approach jab hook kick windup guard stun hurt down'.split(' ');
-const BOSS_FRAMES = 'idle1 walk1 walk2 charge raise swing slam kick taunt guard hurt down'.split(' ');
-
-const HD_SHEETS: Partial<Record<SheetId, HdSheet>> = {
-  player: {
-    dir: 'player',
-    size: 85,
-    frames: 'idle1 walk1 walk3 dash jab straight upper jumpKick specialRush grab hurt down'.split(' '),
-  },
-  grunt: { dir: 'grunt', size: 85, frames: ENEMY_FRAMES },
-  knife: { dir: 'knife', size: 85, frames: ENEMY_FRAMES },
-  heavy: { dir: 'heavy', size: 106, frames: ENEMY_FRAMES },
-  speed: { dir: 'speed', size: 85, frames: ENEMY_FRAMES },
-  boss: { dir: 'bancho', size: 106, frames: BOSS_FRAMES },
-  boss2: { dir: 'yojimbo', size: 106, frames: BOSS_FRAMES },
-  boss3: { dir: 'sosui', size: 106, frames: BOSS_FRAMES },
-};
-
-export function hdFrame(sheet: SheetId, frame: number): { url: string; size: number } | undefined {
-  const def = HD_SHEETS[sheet];
-  const url = def && find(`${def.dir}/${def.frames[frame]}`);
-  return url ? { url, size: def.size } : undefined;
-}
+export const CELLS: CellInfo[] = Object.entries(cells).map(([key, info]) => {
+  const [set, name] = key.split('/');
+  return { set: set as CellSet, name, url: find(key), ...info };
+});
 
 export type ThemeId = 'arcade' | 'harbor' | 'rooftop';
 export type LayerId = 'far' | 'mid' | 'ground';

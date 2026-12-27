@@ -118,6 +118,17 @@ export const PLAYER_MOVES = {
     finisher: true,
     shake: [3, 6],
   },
+  highKick: {
+    mult: 1.35,
+    startup: 5,
+    active: 5,
+    recovery: 14,
+    box: { ox: 5, oy: 36, w: 42, h: 34 },
+    frame: PLAYER_FRAME.jumpKick,
+    kb: 1.4,
+    stop: 5,
+    shake: [2, 4],
+  },
   dashAtk: {
     mult: 1.6,
     startup: 3,
@@ -140,6 +151,72 @@ export const PLAYER_MOVES = {
     kb: 2,
     launch: 2.2,
     finisher: false,
+  },
+  /** 竜巻旋風脚: 浮いたまま前進し、最大 4 回当たる */
+  tatsumaki: {
+    mult: 0.55,
+    startup: 3,
+    active: 33,
+    recovery: 0,
+    every: 9,
+    box: { ox: -26, oy: 4, w: 64, h: 38 },
+    frame: PLAYER_FRAME.spin,
+    kb: 2.4,
+    stop: 2,
+    aura: 2,
+  },
+  /** 紅蓮百裂拳の連打と締め */
+  rush: {
+    mult: 0.2,
+    startup: 4,
+    active: 48,
+    recovery: 0,
+    every: 6,
+    box: { ox: -14, oy: 6, w: 74, h: 60 },
+    frame: PLAYER_FRAME.spin,
+    kb: 0.4,
+    stop: 1,
+    aura: 1,
+  },
+  rushFinish: {
+    mult: 1.6,
+    startup: 5,
+    active: 8,
+    recovery: 18,
+    box: { ox: -60, oy: 0, w: 124, h: 70 },
+    frame: PLAYER_FRAME.straight,
+    kb: 4.4,
+    launch: 4,
+    finisher: true,
+    stop: 10,
+    shake: [5, 14],
+  },
+  /** 覚醒中の超必殺技 */
+  ultRush: {
+    mult: 0.25,
+    startup: 4,
+    active: 84,
+    recovery: 0,
+    every: 6,
+    box: { ox: -24, oy: 4, w: 96, h: 66 },
+    frame: PLAYER_FRAME.spin,
+    kb: 0.3,
+    stop: 1,
+    aura: 0,
+  },
+  ultFinish: {
+    mult: 3,
+    startup: 6,
+    active: 10,
+    recovery: 24,
+    box: { ox: -320, oy: 0, w: 640, h: 90 },
+    frame: PLAYER_FRAME.straight,
+    kb: 5.4,
+    launch: 4.6,
+    finisher: true,
+    stop: 16,
+    shake: [8, 24],
+    aura: 0,
   },
   special: {
     mult: 2.4,
@@ -172,6 +249,24 @@ export const GRAB_HITS = {
   throw: { mult: 2, kb: 3.6, launch: 3, finisher: true, shake: [3, 6] },
   thrown: { mult: 1, kb: 2.4, launch: 2.4 },
 } satisfies Record<string, HitSpec>;
+
+/** 闘気ゲージ（0〜100）の増え方 */
+export const AURA = { max: 100, hit: 4, kill: 15, hurt: 6 };
+
+export const AWAKEN = {
+  frames: 18 * 60,
+  atk: 1.5,
+  speed: 1.25,
+  /** ヒットストップの倍率 */
+  stop: 0.6,
+  /** 変身の長さと、衝撃波が出るまで */
+  transform: 48,
+  burstAt: 8,
+  /** 超必殺技 1 回で減る覚醒時間 */
+  ultCost: 5 * 60,
+  waveRange: 150,
+  wave: { mult: 0.8, kb: 4.4, launch: 3, finisher: true, shake: [6, 16], aura: 0 } satisfies HitSpec,
+};
 
 /** 掴みの成立範囲・持続・投げの巻き込み範囲 */
 export const GRAB = { dx: 23, dz: 6, hold: 90, knees: 2, cooldown: 30, splash: 24, splashPlus: 40 };

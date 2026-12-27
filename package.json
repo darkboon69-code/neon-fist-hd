@@ -5,9 +5,11 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build && node scripts/check-size.mjs",
+    "build": "tsc --noEmit && vite build && node scripts/check-size.mjs && cp dist/index.html index.html",
+    "build:assets": "python3 scripts/build_single_html.py --assets",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
+    "test:moves": "node scripts/verify-moves.mjs",
     "test:parity": "node scripts/verify-parity.mjs"
   },
   "devDependencies": {

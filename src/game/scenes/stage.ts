@@ -1,5 +1,5 @@
 import { duckBgm, playBgm } from '../../engine/audio/audio';
-import { input, resetInput } from '../../engine/input';
+import { input, resetInput, showAwakeButton } from '../../engine/input';
 import { resetPerf } from '../../engine/perf';
 import { VIEW_H, VIEW_W } from '../config';
 import { STAGES, SURVIVAL } from '../data/stages';
@@ -66,12 +66,18 @@ export function createStageScene(game: Game): StageScene {
       hideBanner();
       paused = false;
       const stage = params.id === 'survival' ? SURVIVAL : STAGES[params.id];
-      world = new World(stage, game.progress, { onFinish: finish, banner: showBanner }, params);
+      world = new World(
+        stage,
+        game.progress,
+        { onFinish: finish, banner: showBanner },
+        { ...params, classic: game.classicRules },
+      );
       vfx = new Vfx();
       resetPerf();
       prepareBackground(stage.bg);
       playBgm(stage.bgm);
       resetInput();
+      showAwakeButton(false);
       input.enabled = true;
       showControls(true);
       pauseButton.onclick = (e) => {
@@ -96,6 +102,7 @@ export function createStageScene(game: Game): StageScene {
       const current = world;
       current.update(input, presses);
       vfx.update(current);
+      showAwakeButton(current.player.canAwaken);
     },
     render(ctx) {
       if (!world) return;

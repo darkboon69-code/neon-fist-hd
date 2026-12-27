@@ -1,6 +1,6 @@
 import { drawSprite } from '../../engine/sprites';
 import { drawText } from '../../engine/text';
-import { VIEW_W, WEAPONS } from '../config';
+import { AURA, AWAKEN, VIEW_W, WEAPONS } from '../config';
 import type { World } from '../world';
 
 type Ctx = CanvasRenderingContext2D;
@@ -52,7 +52,7 @@ export function drawHud(g: Ctx, world: World, comboPop: number): void {
       align: 'center',
       scale: 1.4,
     });
-  } else if (world.hard) drawText(g, 'HARD', 46, 13.5, { color: '#ff9020' });
+  } else if (world.hard) drawText(g, 'HARD', 46, 19, { color: '#ff9020' });
 }
 
 function drawPlayerStatus(g: Ctx, world: World, comboPop: number): void {
@@ -62,7 +62,8 @@ function drawPlayerStatus(g: Ctx, world: World, comboPop: number): void {
   const low: [string, string] = (world.frames >> 3) % 2 ? ['#ff5060', '#a00020'] : ['#ffb040', '#c04010'];
   drawBar(g, 16, 4.5, 80, 6, ratio, ratio > 0.3 ? ['#ffe86a', '#f08a1a'] : low);
   drawText(g, `x${player.lives}`, 102, 5);
-  drawText(g, String(world.score).padStart(7, '0'), 5, 13.5, { color: '#ff7fcb' });
+  drawAura(g, world);
+  drawText(g, String(world.score).padStart(7, '0'), 5, 19, { color: '#ff7fcb' });
   if (player.weapon) {
     const def = WEAPONS[player.weapon.type];
     drawSprite(g, 'props', def.frame, 128, 26);
@@ -74,10 +75,24 @@ function drawPlayerStatus(g: Ctx, world: World, comboPop: number): void {
   if (combo >= 2) {
     const color = combo >= 10 ? '#ff4fb8' : combo >= 5 ? '#ffe23a' : '#fff';
     const scale = 3 * (1 + comboPop * 0.35);
-    drawText(g, String(combo), 6, 24, { color, scale });
+    drawText(g, String(combo), 6, 29, { color, scale });
     const width = g.measureText(String(combo)).width;
-    drawText(g, 'HITS', 9 + width, 24 + scale * 5 - 7, { color, scale: 1.4 });
+    drawText(g, 'HITS', 9 + width, 29 + scale * 5 - 7, { color, scale: 1.4 });
   }
+}
+
+/** 闘気ゲージ。覚醒中は残り時間を示す */
+function drawAura(g: Ctx, world: World): void {
+  const { player } = world;
+  const blink = (world.frames >> 3) % 2 === 0;
+  if (player.awakened) {
+    drawBar(g, 16, 12.5, 80, 3.6, player.awakeT / AWAKEN.frames, ['#ffd04a', '#ff3a1a']);
+    drawText(g, '覚醒', 102, 12, { color: blink ? '#ffd04a' : '#ff7a3a' });
+    return;
+  }
+  const ready = player.canAwaken;
+  drawBar(g, 16, 12.5, 80, 3.6, player.aura / AURA.max, ready && blink ? ['#fff', '#ffb43a'] : ['#ff8a5a', '#c01030']);
+  if (ready) drawText(g, '覚醒 OK!', 102, 12, { color: blink ? '#fff' : '#ff7a3a' });
 }
 
 /** ボス、または最後に殴った敵の体力 */

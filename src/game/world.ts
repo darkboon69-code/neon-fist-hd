@@ -1,7 +1,7 @@
 // ステージ 1 回分の状態と、当たり判定・スコア・カメラの更新
 import { playBgm, playSe, playVoice } from '../engine/audio/audio';
 import type { InputState, Presses } from '../engine/input';
-import { COMBO, GRAB, GRAB_HITS, HARD, HIT_DEPTH, PLAYER, PROP_FRAME, VIEW_W, WEAPONS } from './config';
+import { AURA, AWAKEN, COMBO, GRAB, GRAB_HITS, HARD, HIT_DEPTH, PLAYER, PROP_FRAME, VIEW_W, WEAPONS } from './config';
 import { BOSSES, type BossId, type FoeId } from './data/enemies';
 import type { AnyStage } from './data/stages';
 import { StageDirector, SurvivalDirector } from './director';
@@ -32,8 +32,28 @@ export interface StageResult {
 
 /** 演出側に渡す出来事。ゲームの進行には影響しない */
 export type VisualEvent =
-  | { type: 'hit'; x: number; y: number; z: number; dir: number; heavy: boolean; target: 'foe' | 'player' | 'prop' }
-  | { type: 'ko'; x: number; z: number; boss: boolean };
+  | {
+      type: 'hit';
+      x: number;
+      y: number;
+      z: number;
+      dir: number;
+      heavy: boolean;
+      target: 'foe' | 'player' | 'prop';
+      dmg: number;
+    }
+  | { type: 'ko'; x: number; z: number; boss: boolean }
+  | { type: 'awaken'; x: number; z: number }
+  | { type: 'awakenEnd'; x: number; z: number }
+  | { type: 'finish'; x: number; z: number; dir: number; ultimate: boolean };
+
+/** 時間を止めて見せる演出 */
+export interface Cutin {
+  kind: 'rush' | 'ultimate' | 'awaken';
+  t: number;
+  life: number;
+}
+const CUTIN_FRAMES = { rush: 18, ultimate: 34, awaken: 24 };
 
 export interface WorldHooks {
   banner(text: string, sub: string, frames: number): void;
@@ -66,6 +86,7 @@ export class World {
   private shakeAmp = 0;
   private shakeT = 0;
   hitstop = 0;
+  cutin: Cutin | null = null;
 
   frames = 0;
   score = 0;
@@ -86,19 +107,23 @@ export class World {
     readonly stage: AnyStage,
     readonly progress: Progress,
     readonly hooks: WorldHooks,
-    opts: { hard?: boolean; startWave?: number } = {},
+    opts: { hard?: boolean; startWave?: number; classic?: boolean } = {},
   ) {
     this.hard = !!opts.hard;
     const startWave = opts.startWave || 0;
     const startX = startWave > 0 ? stage.waves[startWave - 1].at! : 0;
     this.camX = startX;
-    this.player = new Player(startX + 60, 140, progress);
+    this.player = new Player(startX + 60, 140, progress, opts.classic);
     this.fighters = [this.player];
     this.props = stage.props.filter((p) => p.x > startX).map((p) => new Prop(p.type, p.x, p.z, p.drop));
     this.extraEvery = PLAYER.extraLifeEvery * (stage.survival ? 3 : 1);
     this.nextExtra = this.extraEvery;
     this.director = stage.survival ? new SurvivalDirector(this, stage) : new StageDirector(this, stage, startWave);
     hooks.banner(stage.name, stage.title, 100);
+  }
+
+  get cleared(): boolean {
+    return this.endKind === 'clear';
   }
 
   /** 倒されていない敵 */
@@ -137,6 +162,11 @@ export class World {
     } else this.shakeX = this.shakeY = 0;
     if (this.hitstop > 0) {
       this.hitstop--;
+      return;
+    }
+
+    if (this.cutin) {
+      if (++this.cutin.t >= this.cutin.life) this.cutin = null;
       return;
     }
 
@@ -271,6 +301,32 @@ export class World {
     this.playerHitsEnemy(foe, GRAB_HITS.throw, foe.hurtBox(), dir);
   }
 
+  startCutin(kind: Cutin['kind']): void {
+    this.cutin = { kind, t: 0, life: CUTIN_FRAMES[kind] };
+  }
+
+  /** 覚醒の衝撃波で周りの敵を吹き飛ばす */
+  awakenWave(player: Player): void {
+    this.events.push({ type: 'awaken', x: player.x, z: player.z });
+    this.shake(...AWAKEN.wave.shake);
+    playSe('break');
+    for (const foe of this.foes()) {
+      if (foe.canBeHit() && Math.abs(foe.x - player.x) < AWAKEN.waveRange)
+        this.playerHitsEnemy(foe, AWAKEN.wave, foe.hurtBox());
+    }
+  }
+
+  onAwakenEnd(player: Player): void {
+    this.events.push({ type: 'awakenEnd', x: player.x, z: player.z });
+  }
+
+  onSpecialFinish(player: Player, ultimate: boolean): void {
+    this.events.push({ type: 'finish', x: player.x, z: player.z, dir: player.face, ultimate });
+    if (ultimate) this.shake(8, 24);
+    else this.shake(4, 12);
+    playSe('hitHeavy');
+  }
+
   private comboMult(): number {
     return this.combo >= 10 ? COMBO.mult10 : this.combo >= 5 ? COMBO.mult5 : 1;
   }
@@ -283,12 +339,19 @@ export class World {
 
     const weapon = player.attack ? player.weapon : null;
     const bonus = weapon ? WEAPONS[weapon.type].bonus : 0;
-    const dmg = Math.max(1, Math.round((player.power * move.mult + bonus - foe.def * 0.4) * this.comboMult()));
+    const dmg = Math.max(
+      1,
+      Math.round(
+        (player.power * (player.awakened ? AWAKEN.atk : 1) * move.mult + bonus - foe.def * 0.4) * this.comboMult(),
+      ),
+    );
     const result = foe.takeHit({ dmg, dir, kb: move.kb, launch: move.launch || 0, down: false });
     const heavy = !!move.finisher;
-    this.hitstop = Math.max(this.hitstop, heavy ? 6 : 3);
+    const stop = move.stop ?? (heavy ? 6 : 3);
+    this.hitstop = Math.max(this.hitstop, player.awakened ? Math.ceil(stop * AWAKEN.stop) : stop);
+    player.gainAura(move.aura ?? AURA.hit);
     if (move.shake) this.shake(...move.shake);
-    this.hitFx(box, foe, heavy, dir);
+    this.hitFx(box, foe, heavy, dir, dmg);
     playSe(heavy ? 'hitHeavy' : 'hit');
     this.addScore(dmg * 10);
     this.target = foe;
@@ -306,6 +369,7 @@ export class World {
     this.kills++;
     this.codexOf(foe.type).kills++;
     this.creditsEarned += foe.credits;
+    this.player.gainAura(AURA.kill);
     this.addScore(foe.score);
     this.events.push({ type: 'ko', x: foe.x, z: foe.z, boss: foe.isBoss });
     playSe('ko');
@@ -325,18 +389,19 @@ export class World {
     this.comboT = 0;
     this.hitstop = Math.max(this.hitstop, heavy ? 6 : 3);
     if (heavy) this.shake(2, 5);
-    this.hitFx(box, player, heavy, dir);
+    player.gainAura(AURA.hurt);
+    this.hitFx(box, player, heavy, dir, dmg);
     playSe('hurt');
   }
 
   /** 攻撃とやられ判定が重なった中心に火花を出す */
-  private hitFx(box: WorldBox, target: Player | Foe | Prop, heavy: boolean, dir: number): void {
+  private hitFx(box: WorldBox, target: Player | Foe | Prop, heavy: boolean, dir: number, dmg = 0): void {
     const hurt = target.hurtBox();
     const x = (Math.max(box.x0, hurt.x0) + Math.min(box.x1, hurt.x1)) / 2;
     let y = (Math.max(box.y0, hurt.y0) + Math.min(box.y1, hurt.y1)) / 2;
     if (target.kind === 'prop') y = Math.min(y, 26);
     const kind = target.kind === 'enemy' ? 'foe' : target.kind;
-    this.events.push({ type: 'hit', x, y, z: target.z, dir, heavy, target: kind });
+    this.events.push({ type: 'hit', x, y, z: target.z, dir, heavy, target: kind, dmg });
     this.effects.push(
       heavy
         ? new Effect(PROP_FRAME.blast, x, target.z + 0.5, y - 17, 12)

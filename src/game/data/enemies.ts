@@ -185,7 +185,7 @@ export const BOSSES: Record<BossId, BossDef> = {
   bancho: {
     sheet: 'boss',
     name: 'BANCHO',
-    jp: '鉄パイプの番長',
+    jp: '番長',
     desc: '振り上げは大技の合図。振り終わりに殴り込め。',
     hp: 380,
     power: 9,
@@ -204,8 +204,8 @@ export const BOSSES: Record<BossId, BossDef> = {
   yojimbo: {
     sheet: 'boss2',
     name: 'YOJIMBO',
-    jp: '二刀流の用心棒',
-    desc: '連続斬りの後に飛び退く。回転斬りは離れてやり過ごせ。',
+    jp: '用心棒',
+    desc: '二連撃の後に飛び退く。回転斬りは離れてやり過ごせ。',
     hp: 460,
     power: 10,
     def: 7,
