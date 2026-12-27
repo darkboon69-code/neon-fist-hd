@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="theme-color" content="#000000" />
+    <title>NEON FIST：紅蓮街 HD</title>
+    <meta
+      name="claude:search"
+      content="横画面で遊ぶドット絵のベルトスクロールアクションゲーム。ネオン街から地下駅、タワーまで全3ステージ。仮想パッドとATK・JMP・SP・DASHで敵を殴り、掴んで投げ、ボスを倒す。拠点での強化、3スロットのセーブ、敵図鑑、サバイバルモード、BGM付きの90年代アーケード風格闘アクション（beat 'em up）。"
+    />
+    <meta name="apple-mobile-web-app-title" content="NEON FIST" />
+    <link rel="apple-touch-icon" href="%ICON%" />
+    <link rel="icon" href="%ICON%" />
+  </head>
+  <body>
+    <div id="app">
+      <!-- 320×180 のゲーム画面（整数倍拡大）。UI オーバーレイは同じ矩形に重ねる -->
+      <div id="screen">
+        <canvas id="game" width="320" height="180"></canvas>
+        <div id="ui"></div>
+        <div id="banner" class="hidden"></div>
+      </div>
+      <!-- タッチ操作レイヤーはビューポート全体（左右の余白も親指エリアとして使う） -->
+      <div id="controls" class="hidden">
+        <div id="pad-base"><div id="pad-knob"></div></div>
+        <div class="btn" id="btn-atk" data-btn="atk">ATK</div>
+        <div class="btn" id="btn-jmp" data-btn="jmp">JMP</div>
+        <div class="btn" id="btn-sp" data-btn="sp">SP</div>
+        <div class="btn" id="btn-dash" data-btn="dash">DASH</div>
+      </div>
+      <button id="btn-pause" class="hidden" aria-label="ポーズ">II</button>
+      <div id="rotate" class="hidden">
+        <div class="rotate-icon">📱</div>
+        <p>スマホを横向きにしてください</p>
+        <small>ROTATE YOUR DEVICE</small>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
