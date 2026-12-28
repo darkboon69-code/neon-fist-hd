@@ -8,5 +8,9 @@
   "P05": {
     "scale": 0.69,
     "cells": { "highKick2": { "dx": 4 }, "upper3": { "dy": -5 } }
+  },
+  "P06": {
+    "scale": 0.64,
+    "cells": { "dashAtk2": { "dx": 7, "dy": -3 }, "jump3": { "dy": -11 } }
   }
 }
