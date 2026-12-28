@@ -39,6 +39,8 @@ export interface Move extends HitSpec {
   spin?: boolean;
   /** この間隔（フレーム）で同じ相手にもう一度当たる */
   every?: number;
+  /** 奥行きの当たる範囲（省略時は HIT_DEPTH） */
+  depth?: number;
   /** 地を走る衝撃波を出す */
   wave?: boolean;
 }

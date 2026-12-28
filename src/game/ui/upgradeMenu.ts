@@ -1,5 +1,5 @@
 import { playSe } from '../../engine/audio/audio';
-import { SKILLS, UPGRADES, type SkillId, type UpgradeId } from '../config';
+import { SKILLS, SPECIAL_NAMES, UPGRADES, type SkillId, type UpgradeId } from '../config';
 import { CODEX } from '../data/enemies';
 import type { Game } from '../game';
 import { ACHIEVEMENTS, buySkill, buyUpgrade, type Progress } from '../progress';
@@ -15,14 +15,17 @@ const TABS = [
 
 const BASIC_MOVES = [
   ['4段コンボ', 'ATK 連打（3段目はハイキック）'],
-  ['竜巻旋風脚', '空中で ATK。前へ進みながら多段ヒット'],
-  ['覚醒', '闘気ゲージが満タンのとき「覚醒」ボタン（キーは E、止まって Shift）'],
+  ['竜巻旋風脚', '空中で ATK。回りながら進み、前後の敵に多段ヒット'],
+  [
+    '覚醒',
+    '攻撃力・全行動の速さ・ジャンプ力が上がる。闘気ゲージが満タンのとき「覚醒」ボタン（キーは E、止まって Shift）',
+  ],
   ['ダッシュ攻撃', 'ダッシュ中に ATK'],
   ['掴み', '敵へ歩いて密着'],
   ['膝蹴り', '掴み中に方向を入れず ATK（2発まで）'],
   ['投げ', '掴み中に方向＋ATK。周りの敵も巻き込む'],
-  ['紅蓮百裂拳', 'SP。無敵・HP12%消費・被弾中も出せる'],
-  ['超・紅蓮百裂拳', '覚醒中に SP。HP は減らず、覚醒時間を5秒使う'],
+  [SPECIAL_NAMES.rush, 'SP。全方位に当たる。無敵・HP12%消費・被弾中も出せる'],
+  [SPECIAL_NAMES.ultimate, '覚醒中に SP。画面全体を吹き飛ばす。HP は減らず、覚醒時間を5秒使う'],
 ];
 
 /** 強化・技・図鑑・実績をまとめたメニュー */

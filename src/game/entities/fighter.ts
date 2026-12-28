@@ -168,9 +168,13 @@ export class Fighter {
 
   /** 状態を 1 フレーム進める共通の後処理 */
   protected advance(): void {
+    this.tick();
+    this.frame = this.pickFrame();
+  }
+
+  protected tick(): void {
     if (this.attack) this.attack.t++;
     this.t++;
-    this.frame = this.pickFrame();
   }
 
   protected pickFrame(): number {

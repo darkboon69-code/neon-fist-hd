@@ -13,6 +13,7 @@ import { createResultScene } from './game/scenes/result';
 import { createStageScene } from './game/scenes/stage';
 import { createTitleScene } from './game/scenes/title';
 import { loadBackgrounds } from './game/render/background';
+import { lookOf } from './game/render/looks';
 import { tickBanner } from './game/ui/dom';
 
 const game = new Game();
@@ -25,7 +26,7 @@ game.scenes = {
 };
 
 // 自動検証（scripts/verify-parity.mjs）とデバッグ用
-Object.assign(window, { __game: game, __input: input, __audio: audioStatus, __perf: perf });
+Object.assign(window, { __game: game, __input: input, __audio: audioStatus, __perf: perf, __look: lookOf });
 
 const STEP_MS = 1000 / 60;
 const MAX_STEPS = 4;

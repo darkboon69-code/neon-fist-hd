@@ -4,16 +4,6 @@
   "ay": 260.0,
   "density": 3.65
  },
- "player/walk1": {
-  "ax": 66.0,
-  "ay": 261.0,
-  "density": 3.65
- },
- "player/walk3": {
-  "ax": 67.0,
-  "ay": 262.0,
-  "density": 3.65
- },
  "player/dash": {
   "ax": 111.0,
   "ay": 222.0,
@@ -238,5 +228,315 @@
   "ax": 93.0,
   "ay": 253.0,
   "density": 3.0
+ },
+ "player/walk1": {
+  "ax": 72.2,
+  "ay": 284.1,
+  "density": 4.0
+ },
+ "player/walk2": {
+  "ax": 64.0,
+  "ay": 288.0,
+  "density": 4.0
+ },
+ "player/walk3": {
+  "ax": 70.1,
+  "ay": 281.1,
+  "density": 4.0
+ },
+ "player/walk4": {
+  "ax": 61.4,
+  "ay": 288.4,
+  "density": 4.0
+ },
+ "player/pipeWindup": {
+  "ax": 93.2,
+  "ay": 330.7,
+  "density": 4.0
+ },
+ "player/pipeSwing": {
+  "ax": 150.1,
+  "ay": 273.8,
+  "density": 4.0
+ },
+ "player/bokkenWindup": {
+  "ax": 157.5,
+  "ay": 336.5,
+  "density": 4.0
+ },
+ "player/bokkenSwing": {
+  "ax": 146.8,
+  "ay": 268.9,
+  "density": 4.0
+ },
+ "player/pipeIdle": {
+  "ax": 71.4,
+  "ay": 284.3,
+  "density": 4.0
+ },
+ "player/pipeWalk1": {
+  "ax": 75.2,
+  "ay": 288.6,
+  "density": 4.0
+ },
+ "player/pipeWalk2": {
+  "ax": 69.5,
+  "ay": 290.0,
+  "density": 4.0
+ },
+ "player/pipeWalk3": {
+  "ax": 76.7,
+  "ay": 289.5,
+  "density": 4.0
+ },
+ "player/bokkenIdle": {
+  "ax": 80.5,
+  "ay": 285.7,
+  "density": 4.0
+ },
+ "player/bokkenWalk1": {
+  "ax": 74.8,
+  "ay": 286.2,
+  "density": 4.0
+ },
+ "player/bokkenWalk2": {
+  "ax": 50.9,
+  "ay": 289.9,
+  "density": 4.0
+ },
+ "player/bokkenWalk3": {
+  "ax": 81.6,
+  "ay": 279.5,
+  "density": 4.0
+ },
+ "player/eatNikuman": {
+  "ax": 55.4,
+  "ay": 292.3,
+  "density": 4.0
+ },
+ "player/eatRamen": {
+  "ax": 66.8,
+  "ay": 292.3,
+  "density": 4.0
+ },
+ "player/healed": {
+  "ax": 91.4,
+  "ay": 294.9,
+  "density": 4.0
+ },
+ "player/omniCharge": {
+  "ax": 101.2,
+  "ay": 262.4,
+  "density": 4.0
+ },
+ "player/omniRushA": {
+  "ax": 122.0,
+  "ay": 306.4,
+  "density": 4.0
+ },
+ "player/omniRushB": {
+  "ax": 134.8,
+  "ay": 299.2,
+  "density": 4.0
+ },
+ "player/omniFinish": {
+  "ax": 126.4,
+  "ay": 292.0,
+  "density": 4.0
+ },
+ "player/tatsumaki1": {
+  "ax": 81.2,
+  "ay": 305.3,
+  "density": 4.0
+ },
+ "player/tatsumaki2": {
+  "ax": 79.4,
+  "ay": 305.3,
+  "density": 4.0
+ },
+ "player/tatsumaki3": {
+  "ax": 124.1,
+  "ay": 303.5,
+  "density": 4.0
+ },
+ "player/tatsumaki4": {
+  "ax": 82.4,
+  "ay": 304.7,
+  "density": 4.0
+ },
+ "grunt/walk1": {
+  "ax": 88.0,
+  "ay": 256.0,
+  "density": 3.58
+ },
+ "grunt/walk2": {
+  "ax": 72.0,
+  "ay": 261.0,
+  "density": 3.58
+ },
+ "grunt/walk3": {
+  "ax": 88.0,
+  "ay": 255.0,
+  "density": 3.58
+ },
+ "heavy/walk1": {
+  "ax": 104.0,
+  "ay": 256.0,
+  "density": 3.05
+ },
+ "heavy/walk2": {
+  "ax": 98.0,
+  "ay": 260.0,
+  "density": 3.05
+ },
+ "heavy/walk3": {
+  "ax": 100.0,
+  "ay": 255.0,
+  "density": 3.05
+ },
+ "knife/walk1": {
+  "ax": 98.0,
+  "ay": 253.0,
+  "density": 3.6
+ },
+ "knife/walk2": {
+  "ax": 73.0,
+  "ay": 250.0,
+  "density": 3.6
+ },
+ "knife/walk3": {
+  "ax": 101.0,
+  "ay": 245.0,
+  "density": 3.6
+ },
+ "speed/walk1": {
+  "ax": 122.0,
+  "ay": 249.0,
+  "density": 3.65
+ },
+ "speed/walk2": {
+  "ax": 104.0,
+  "ay": 250.0,
+  "density": 3.65
+ },
+ "speed/walk3": {
+  "ax": 123.0,
+  "ay": 248.0,
+  "density": 3.65
+ },
+ "bancho/walk1": {
+  "ax": 110.0,
+  "ay": 272.1,
+  "density": 3.15
+ },
+ "bancho/walk2": {
+  "ax": 97.0,
+  "ay": 283.0,
+  "density": 3.15
+ },
+ "bancho/walk3": {
+  "ax": 107.0,
+  "ay": 278.0,
+  "density": 3.15
+ },
+ "yojimbo/walk1": {
+  "ax": 102.0,
+  "ay": 266.0,
+  "density": 3.1
+ },
+ "yojimbo/walk2": {
+  "ax": 88.0,
+  "ay": 271.0,
+  "density": 3.1
+ },
+ "yojimbo/walk3": {
+  "ax": 101.0,
+  "ay": 263.0,
+  "density": 3.1
+ },
+ "sosui/walk1": {
+  "ax": 98.0,
+  "ay": 274.0,
+  "density": 3.05
+ },
+ "sosui/walk2": {
+  "ax": 89.0,
+  "ay": 273.0,
+  "density": 3.05
+ },
+ "sosui/walk3": {
+  "ax": 96.0,
+  "ay": 267.0,
+  "density": 3.05
+ },
+ "grunt/down": {
+  "ax": 146.1,
+  "ay": 125.2,
+  "density": 4.0
+ },
+ "grunt/getup": {
+  "ax": 119.1,
+  "ay": 215.7,
+  "density": 4.0
+ },
+ "heavy/down": {
+  "ax": 165.0,
+  "ay": 159.0,
+  "density": 3.9
+ },
+ "heavy/getup": {
+  "ax": 132.0,
+  "ay": 261.0,
+  "density": 3.9
+ },
+ "knife/down": {
+  "ax": 142.6,
+  "ay": 130.4,
+  "density": 4.0
+ },
+ "knife/getup": {
+  "ax": 107.8,
+  "ay": 215.7,
+  "density": 4.0
+ },
+ "speed/down": {
+  "ax": 163.5,
+  "ay": 127.7,
+  "density": 4.0
+ },
+ "speed/getup": {
+  "ax": 112.2,
+  "ay": 218.3,
+  "density": 4.0
+ },
+ "bancho/down": {
+  "ax": 194.3,
+  "ay": 141.2,
+  "density": 4.0
+ },
+ "bancho/getup": {
+  "ax": 178.5,
+  "ay": 252.7,
+  "density": 4.0
+ },
+ "yojimbo/down": {
+  "ax": 182.0,
+  "ay": 129.8,
+  "density": 4.0
+ },
+ "yojimbo/getup": {
+  "ax": 158.0,
+  "ay": 261.5,
+  "density": 4.0
+ },
+ "sosui/down": {
+  "ax": 199.2,
+  "ay": 138.0,
+  "density": 4.0
+ },
+ "sosui/getup": {
+  "ax": 174.6,
+  "ay": 262.4,
+  "density": 4.0
  }
 }
