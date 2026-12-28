@@ -55,8 +55,8 @@ const spawn = (type: FoeId, side: Side, extra: Partial<Spawn> = {}): Spawn => ({
 const STAGE1: StageDef = {
   id: 1,
   name: 'STAGE 1',
-  title: 'ネオン商店街',
-  bg: 'arcade',
+  title: '小樽運河',
+  bg: 'canal',
   bgm: 'bgm_stage',
   length: 1440,
   par: 300,

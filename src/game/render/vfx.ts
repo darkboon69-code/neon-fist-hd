@@ -9,7 +9,8 @@ import type { VisualEvent, World } from '../world';
 import { drawText } from '../../engine/text';
 import { lookOf, type Look } from './looks';
 import { seededRandom } from './random';
-import { HORIZON, THEMES } from './themes';
+import { HORIZON } from './paint';
+import { THEMES } from './themes';
 
 type Ctx = CanvasRenderingContext2D;
 

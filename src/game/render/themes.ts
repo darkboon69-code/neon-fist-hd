@@ -2,14 +2,11 @@
 import type { LayerId, ThemeId } from '../../assets/manifest';
 import { makeCanvas } from '../../engine/canvas';
 import { VIEW_H, VIEW_W } from '../config';
+import { CANAL } from './canal';
+import { BLEED, glow, HORIZON, rect, vertical } from './paint';
 import { seededRandom } from './random';
 
 type Ctx = CanvasRenderingContext2D;
-
-/** 壁と地面の境目の高さ */
-export const HORIZON = 103;
-/** 揺れで端が見えないよう、上下に余分に描く幅 */
-export const BLEED = 6;
 
 export interface Theme {
   /** キャラクターの縁に乗せる光 [左, 右] */
@@ -27,28 +24,8 @@ export interface Theme {
   far(g: Ctx, w: number): void;
   mid(g: Ctx, w: number): void;
   ground(g: Ctx, w: number): void;
-}
-
-function vertical(g: Ctx, y0: number, y1: number, stops: [number, string][]): CanvasGradient {
-  const grad = g.createLinearGradient(0, y0, 0, y1);
-  for (const [at, color] of stops) grad.addColorStop(at, color);
-  return grad;
-}
-
-function rect(g: Ctx, x: number, y: number, w: number, h: number, fill: string | CanvasGradient): void {
-  g.fillStyle = fill;
-  g.fillRect(x, y, w, h);
-}
-
-function glow(g: Ctx, x: number, y: number, r: number, color: string, alpha = 1): void {
-  const grad = g.createRadialGradient(x, y, 0, x, y, r);
-  grad.addColorStop(0, color);
-  grad.addColorStop(1, 'rgba(0,0,0,0)');
-  g.save();
-  g.globalCompositeOperation = 'lighter';
-  g.globalAlpha = alpha;
-  rect(g, x - r, y - r, r * 2, r * 2, grad);
-  g.restore();
+  /** 中景の上で毎フレーム動かすもの。camX は中景の座標 */
+  live?(g: Ctx, camX: number, time: number): void;
 }
 
 /** 光る枠と文字の看板。vertical が true なら縦書き */
@@ -151,158 +128,6 @@ function asphalt(g: Ctx, w: number, seed: number, stops: [number, string][], pud
   }
 }
 
-const SHOPS: { name: string; sub: string; neon: string; wall: [string, string]; h: number }[] = [
-  { name: '中華 紅蓮', sub: '餃子', neon: '#ff4a5a', wall: ['#4a2434', '#2a1526'], h: 78 },
-  { name: 'ラーメン', sub: '深夜', neon: '#ffb43a', wall: ['#4a3830', '#291c22'], h: 66 },
-  { name: 'カラオケ', sub: '歌', neon: '#2ff3ff', wall: ['#283a54', '#171d34'], h: 86 },
-  { name: '酒場 龍', sub: '酒', neon: '#ff2fa8', wall: ['#402348', '#24142f'], h: 72 },
-  { name: 'GAME', sub: '電遊', neon: '#a06bff', wall: ['#2c2858', '#181634'], h: 82 },
-  { name: '質屋', sub: '買取', neon: '#7dff8a', wall: ['#28423c', '#152424'], h: 64 },
-  { name: '麻雀 天', sub: '雀', neon: '#ff7a2f', wall: ['#4a2c28', '#28171c'], h: 80 },
-  { name: 'ホテル', sub: '宿', neon: '#ff5fc8', wall: ['#38284c', '#1d1530'], h: 88 },
-];
-
-function shop(g: Ctx, x: number, w: number, def: (typeof SHOPS)[number], rnd: () => number): void {
-  const top = HORIZON - def.h;
-  rect(
-    g,
-    x,
-    top,
-    w,
-    def.h,
-    vertical(g, top, HORIZON, [
-      [0, def.wall[0]],
-      [1, def.wall[1]],
-    ]),
-  );
-  rect(g, x, top, w, 1.4, 'rgba(255,255,255,0.14)');
-  rect(g, x + w - 1.2, top, 1.2, def.h, 'rgba(0,0,0,0.4)');
-  rect(g, x, top, 0.5, def.h, 'rgba(255,255,255,0.1)');
-  // 屋上の給水タンクと室外機
-  rect(g, x + w * 0.62, top - 7, 11, 7, '#1c1830');
-  rect(g, x + w * 0.62, top - 7, 11, 0.6, '#4a4668');
-
-  // 2 階の窓
-  for (let wy = top + 7; wy < HORIZON - 49; wy += 15) {
-    for (let i = 0; i < 3; i++) {
-      const wx = x + 13 + i * ((w - 20) / 3);
-      const lit = rnd() < 0.62;
-      rect(g, wx - 0.8, wy - 0.8, 14.6, 11.6, '#120c1e');
-      const pane: [number, string][] = lit
-        ? [
-            [0, '#ffe3a0'],
-            [1, '#d9823c'],
-          ]
-        : [
-            [0, '#25304c'],
-            [1, '#141a2e'],
-          ];
-      rect(g, wx, wy, 13, 10, vertical(g, wy, wy + 10, pane));
-      if (lit) glow(g, wx + 6.5, wy + 5, 13, '#ff9a3c', 0.2);
-      if (lit && rnd() < 0.5) rect(g, wx + rnd() * 7, wy + 3.5, 3.4, 6.5, 'rgba(50,20,20,0.6)');
-      rect(g, wx + 6.2, wy, 0.6, 10, '#120c1e');
-      rect(g, wx - 1.5, wy + 10.6, 16, 0.9, 'rgba(255,255,255,0.13)');
-    }
-  }
-
-  // 1 階の店先
-  const front = HORIZON - 31;
-  rect(g, x + 4, front, w - 8, 31, '#140d1c');
-  const inside = vertical(g, front, HORIZON, [
-    [0, '#fff0c4'],
-    [0.5, '#f0a050'],
-    [1, '#6a3020'],
-  ]);
-  rect(g, x + 6, front + 9, w * 0.5, 22, inside);
-  glow(g, x + 6 + w * 0.25, HORIZON - 9, 30, '#ff9a4a', 0.38);
-  for (let i = 0; i <= 4; i++) rect(g, x + 6 + (i * w * 0.5) / 4 - 0.4, front + 9, 0.8, 22, '#2a1418');
-  // のれん
-  for (let i = 0; i < 5; i++) {
-    const nx = x + 6.5 + i * (w * 0.1);
-    rect(
-      g,
-      nx,
-      front + 9,
-      w * 0.1 - 1,
-      7,
-      vertical(g, front + 9, front + 16, [
-        [0, def.neon],
-        [1, '#401020'],
-      ]),
-    );
-  }
-  // 自動販売機
-  const vx = x + w * 0.5 + 12;
-  rect(
-    g,
-    vx,
-    HORIZON - 22,
-    12,
-    22,
-    vertical(g, HORIZON - 22, HORIZON, [
-      [0, '#e8f4ff'],
-      [0.6, '#5fa8e0'],
-      [1, '#244a80'],
-    ]),
-  );
-  for (let r = 0; r < 3; r++) {
-    for (let c = 0; c < 4; c++) {
-      rect(
-        g,
-        vx + 1.3 + c * 2.5,
-        HORIZON - 20 + r * 4.2,
-        1.7,
-        3,
-        ['#ff4a5a', '#ffe23a', '#3ad080', '#f8f8ff'][(r + c) % 4],
-      );
-    }
-  }
-  rect(g, vx + 1.5, HORIZON - 6, 9, 3, '#0c1420');
-  glow(g, vx + 6, HORIZON - 12, 20, '#6fc8ff', 0.42);
-  // 庇
-  g.fillStyle = vertical(g, front - 1, front + 7, [
-    [0, '#5a2030'],
-    [1, '#26101c'],
-  ]);
-  g.beginPath();
-  g.moveTo(x + 3, front);
-  g.lineTo(x + w - 3, front);
-  g.lineTo(x + w, front + 6.5);
-  g.lineTo(x, front + 6.5);
-  g.fill();
-  neonSign(g, x + 9, front - 14, w - 25, 14, def.name, def.neon);
-  neonSign(g, x + w - 11, top + 9, 10, Math.min(34, def.h - 38), def.sub, def.neon, true);
-}
-
-function powerPole(g: Ctx, x: number, next: number): void {
-  rect(
-    g,
-    x,
-    14,
-    2.4,
-    HORIZON - 11,
-    vertical(g, 14, HORIZON, [
-      [0, '#2c2638'],
-      [1, '#14101c'],
-    ]),
-  );
-  rect(g, x + 0.3, 14, 0.5, HORIZON - 11, 'rgba(255,190,150,0.25)');
-  rect(g, x - 7, 19, 16, 1.2, '#241f30');
-  rect(g, x - 5, 27, 12, 1, '#241f30');
-  g.strokeStyle = 'rgba(12,8,20,0.9)';
-  g.lineWidth = 0.55;
-  for (const [y, sag] of [
-    [19, 13],
-    [20.5, 17],
-    [27, 12],
-  ]) {
-    g.beginPath();
-    g.moveTo(x, y);
-    g.quadraticCurveTo((x + next) / 2, y + sag, next, y);
-    g.stroke();
-  }
-}
-
 const CONTAINERS: [string, string][] = [
   ['#b8432f', '#5c1f1c'],
   ['#2f7d84', '#143c46'],
@@ -374,79 +199,7 @@ function crane(g: Ctx, x: number, s: number): void {
 }
 
 export const THEMES: Record<ThemeId, Theme> = {
-  arcade: {
-    rim: ['#2ff3ff', '#ff2fa8'],
-    rain: 1,
-    rainColor: 'rgba(190,220,255,0.5)',
-    embers: false,
-    steamEvery: 210,
-    wet: 0.62,
-    tileW: { far: 480, mid: 640, ground: 512 },
-    far(g, w) {
-      rect(
-        g,
-        0,
-        -BLEED,
-        w,
-        HORIZON + BLEED,
-        vertical(g, -BLEED, HORIZON, [
-          [0, '#0a0a2a'],
-          [0.55, '#2a1450'],
-          [1, '#7a2668'],
-        ]),
-      );
-      glow(g, w * 0.3, HORIZON, 90, '#ff2fa8', 0.25);
-      glow(g, w * 0.7, HORIZON, 90, '#3060ff', 0.25);
-      skyline(g, w, 5, {
-        base: HORIZON,
-        min: 42,
-        max: 90,
-        body: '#1a1440',
-        edge: '#36205c',
-        lights: ['#ffd98a', '#7fd8ff', '#ff8ad0'],
-        density: 0.26,
-      });
-    },
-    mid(g, w) {
-      const rnd = seededRandom(21);
-      const sw = w / SHOPS.length;
-      SHOPS.forEach((def, i) => shop(g, i * sw, sw, def, rnd));
-      for (let x = 78; x < w; x += 160) {
-        powerPole(g, x, x + 160);
-        powerPole(g, x - w, x - w + 160);
-      }
-      rect(g, 0, HORIZON - 1.5, w, 1.5, '#0c0814');
-    },
-    ground(g, w) {
-      asphalt(
-        g,
-        w,
-        8,
-        [
-          [0, '#2c2740'],
-          [0.12, '#211d33'],
-          [1, '#121020'],
-        ],
-        'rgba(70,90,150,0.3)',
-      );
-      // 歩道と縁石
-      rect(
-        g,
-        0,
-        HORIZON,
-        w,
-        7,
-        vertical(g, HORIZON, HORIZON + 7, [
-          [0, '#4a4460'],
-          [1, '#322d46'],
-        ]),
-      );
-      for (let x = 0; x < w; x += 16) rect(g, x, HORIZON, 0.5, 7, 'rgba(0,0,0,0.35)');
-      rect(g, 0, HORIZON + 7, w, 0.7, 'rgba(255,255,255,0.28)');
-      rect(g, 0, HORIZON + 7.7, w, 2, '#15111f');
-      for (let x = 0; x < w; x += 64) rect(g, x, 171, 36, 1.8, 'rgba(230,225,255,0.17)');
-    },
-  },
+  canal: CANAL,
 
   harbor: {
     rim: ['#7fc8ff', '#ffb45a'],
