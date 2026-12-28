@@ -27,4 +27,5 @@
 - `assets/`：生成された元のシートと WAV。透過済みの追加シートは `assets/sprites/`、効果音は `assets/se/`
 - `src/assets/hd/`・`src/assets/voice/`・`src/assets/se/`：`npm run build:assets` の出力（`hd/bg/` と `player_portrait.webp` は対象外）
 - `src/game/render/looks.ts`：キャラクターの状態と HD コマの対応
+- `src/game/render/canal.ts`：STAGE 1（夜の小樽運河）の背景。ほかのステージは `themes.ts`、共通の道具は `paint.ts`。見た目は `node scripts/preview-stage.mjs <出力先> [ステージ番号]` で撮影して確認する
 - `src/game/config.ts`：技・闘気ゲージ・覚醒の数値

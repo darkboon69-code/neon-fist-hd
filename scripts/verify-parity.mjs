@@ -41,7 +41,10 @@ const reference = readFileSync('reference/neon_fist_brawler.html', 'utf8')
   .replace('id:Math.random()', 'id:0')
   // HD 版で絵に合わせて変えた呼び名
   .replaceAll('鉄パイプの番長', '番長')
-  .replaceAll('二刀流の用心棒', '用心棒');
+  .replaceAll('二刀流の用心棒', '用心棒')
+  // STAGE 1 を小樽運河に変えたのに合わせたステージ名と実績名
+  .replaceAll('ネオン商店街', '小樽運河')
+  .replaceAll('商店街の掃除屋', '運河の掃除屋');
 const current = readFileSync('dist/index.html', 'utf8');
 
 /** ページ内で実行する。実時間のループを止め、1 フレームずつ手動で進める */

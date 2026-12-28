@@ -1,9 +1,11 @@
 // 多層パララックス背景。層の画像を用意し、カメラ位置に合わせて並べる。
 import { hdBackground, LAYERS, type LayerId, type ThemeId } from '../../assets/manifest';
 import { makeLayer, qualityScale } from '../../engine/canvas';
+import { perf } from '../../engine/perf';
 import { loadImage } from '../../engine/sprites';
 import { VIEW_H, VIEW_W } from '../config';
-import { bakeReflection, BLEED, HORIZON, THEMES } from './themes';
+import { BLEED, HORIZON } from './paint';
+import { bakeReflection, THEMES } from './themes';
 
 type Ctx = CanvasRenderingContext2D;
 
@@ -102,6 +104,8 @@ export function drawBackground(g: Ctx, id: ThemeId, camX: number, offY: number, 
   g.translate(0, offY);
   drawTiles(g, layers.far, camX * PARALLAX.far);
   drawTiles(g, layers.mid, camX * PARALLAX.mid);
+  // HD 背景に差し替えた中景は、水面の位置が合うとは限らないので動かさない
+  if (perf.level >= 2 && !layers.mid.mirror) THEMES[id].live?.(g, camX * PARALLAX.mid, time);
   drawTiles(g, layers.ground, camX * PARALLAX.ground);
   // ネオンのちらつきに合わせて映り込みも揺らぐ
   g.globalCompositeOperation = 'lighter';

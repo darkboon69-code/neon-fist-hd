@@ -109,7 +109,7 @@ export interface Achievement {
 }
 
 export const ACHIEVEMENTS: Achievement[] = [
-  { id: 'first', name: '商店街の掃除屋', desc: 'Stage 1 をクリア', test: (p) => p.flags.flag_stage2_unlock },
+  { id: 'first', name: '運河の掃除屋', desc: 'Stage 1 をクリア', test: (p) => p.flags.flag_stage2_unlock },
   { id: 'clear', name: '紅蓮街の夜明け', desc: 'Stage 3 をクリア', test: (p) => p.flags.flag_game_clear },
   { id: 'secret', name: '真の決着', desc: 'シークレットエンディングに到達', test: (p) => p.flags.flag_secret_end },
   { id: 'rankS', name: '伝説の拳', desc: '全ステージで S ランク', test: (p) => countSRanks(p) >= 3 },

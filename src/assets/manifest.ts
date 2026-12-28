@@ -24,7 +24,7 @@ export const CELLS: CellInfo[] = Object.entries(cells).map(([key, info]) => {
   return { set: set as CellSet, name, url: find(key), ...info };
 });
 
-export type ThemeId = 'arcade' | 'harbor' | 'rooftop';
+export type ThemeId = 'canal' | 'harbor' | 'rooftop';
 export type LayerId = 'far' | 'mid' | 'ground';
 export const LAYERS: LayerId[] = ['far', 'mid', 'ground'];
 export const hdBackground = (theme: ThemeId, layer: LayerId): string | undefined => find(`bg/${theme}_${layer}`);

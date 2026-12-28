@@ -20,7 +20,7 @@
   - `src/assets/` — 圧縮済み埋め込み用アセット＋`manifest.ts`
   - `src/engine/` — 描画・カメラ・エフェクト・音声・入力モジュール
   - `src/game/` — プレイヤー・敵・ステージ・覚醒・セーブ・UIモジュール
-- **既存機能の完全継承**: 全3ステージ（ネオン商店街／湾岸コンテナ倉庫／紅蓮ビル屋上）、SURVIVALモード、HARDモード、ガレージ強化（HP/ATK/SP Lv1〜5・スキル解放）、図鑑（Codex）、実績10種、ランク評価（S/A/B/C）、通常・隠しエンディング、オートセーブ＋手動3スロット＋JSON入出力。
+- **既存機能の完全継承**: 全3ステージ（小樽運河／湾岸コンテナ倉庫／紅蓮ビル屋上）、SURVIVALモード、HARDモード、ガレージ強化（HP/ATK/SP Lv1〜5・スキル解放）、図鑑（Codex）、実績10種、ランク評価（S/A/B/C）、通常・隠しエンディング、オートセーブ＋手動3スロット＋JSON入出力。
 
 ### 1.2 単一HTML容量バジェット（上限 15MB / 目標 10MB以下）
 
@@ -48,7 +48,7 @@
 | --- | --- |
 | キャラクター | `assets/` のシートを差し替えて `npm run build:assets`。シートの並び・コマ名・向き・拡大率は `scripts/build_single_html.py` の `SHEETS` に書く |
 | 1 コマだけの追加 | `EXTRAS` に登録した名前で `assets/` に置く（白背景・右向き・正方形）。現在は `player_normal_highkick.(png / jpg)` の 1 件 |
-| 背景 | `src/assets/hd/bg/<arcade / harbor / rooftop>_<far / mid / ground>.webp` を直接置く。16:9 で、`mid` と `ground` は透過。地面の始まりは高さの57%。左右反転しながら横に並ぶ。未配置・破損の層はコードで描く |
+| 背景 | `src/assets/hd/bg/<canal / harbor / rooftop>_<far / mid / ground>.webp` を直接置く。16:9 で、`mid` と `ground` は透過。地面の始まりは高さの57%。左右反転しながら横に並ぶ。未配置・破損の層はコードで描く |
 | 拠点の立ち絵 | `src/assets/hd/player_portrait.webp`（`reference/char_player_stand.png` の切り抜き。配置済み） |
 
 `cells.json` の 1 項目は、`"<組>/<コマ名>": { "ax", "ay", "density" }`。`ax`・`ay` は足元の基準点（画像のピクセル）、`density` は論理座標 1 あたりのピクセル数。
@@ -206,4 +206,4 @@
   - `Use the attached reference image (char_player_stand.png) as the exact character design; keep the same face, hairstyle, gray sweatpants with ribbed ankle cuffs and black sneakers with white soles completely unchanged. Only the red and beige plaid jacket and inner shirt are gone: bare muscular torso of a well-trained 60s fighter with battle scars, glowing crimson fighting aura. Do not copy the pixel-art style or the gray background of the reference.`
   - 覚醒発動ポーズ（`awakeBurst`）のみ追加：`torn scraps of the red and beige plaid jacket bursting outward`
 - **カットイン画像**: 横長（`16:9` または `8:3`）、劇画調の顔アップ、右向き視線、紅蓮の集中線背景。通常必殺技はジャケット着用、覚醒・覚醒奥義は上半身裸で、上記の主人公プロンプトと参照画像を必ず併用する。
-- **ステージ背景**: 横長 `16:9`、サイバーパンク×昭和レトロネオン商店街／夜の湾岸コンテナ倉庫／赤い月とネオンが照らす高層ビル屋上。
+- **ステージ背景**: 横長 `16:9`、夜の小樽運河（石畳の散策路・ガス灯・対岸の石造倉庫）／夜の湾岸コンテナ倉庫／赤い月とネオンが照らす高層ビル屋上。
