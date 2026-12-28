@@ -102,7 +102,7 @@ export function drawBackground(g: Ctx, id: ThemeId, camX: number, offY: number, 
   const { layers, reflection } = prepareBackground(id);
   g.save();
   g.translate(0, offY);
-  drawTiles(g, layers.far, camX * PARALLAX.far);
+  drawTiles(g, layers.far, camX * (THEMES[id].farSpeed ?? PARALLAX.far));
   drawTiles(g, layers.mid, camX * PARALLAX.mid);
   // HD 背景に差し替えた中景は、水面の位置が合うとは限らないので動かさない
   if (perf.level >= 2 && !layers.mid.mirror) THEMES[id].live?.(g, camX * PARALLAX.mid, time);

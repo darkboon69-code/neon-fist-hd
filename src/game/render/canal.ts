@@ -1,12 +1,11 @@
 // STAGE 1 の背景：夜の小樽運河。手前から石畳の散策路とガス灯、護岸、水面、対岸の石造倉庫、山と街明かり。
 import { makeCanvas } from '../../engine/canvas';
 import { VIEW_H, VIEW_W } from '../config';
-import { BLEED, glow, HORIZON, rect, vertical } from './paint';
+import { BLEED, glow, HORIZON, masonry, pick, poly, rect, starburst, vertical, type Rnd } from './paint';
 import { seededRandom } from './random';
 import type { Theme } from './themes';
 
 type Ctx = CanvasRenderingContext2D;
-type Rnd = () => number;
 
 /** 対岸の石垣の上端と、水面の始まり */
 const QUAY = 66;
@@ -18,32 +17,6 @@ const GROUND_W = 512;
 const LAMP_EVERY = 256;
 const LAMP_X = 92;
 const FONT = '"Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif';
-
-function poly(g: Ctx, fill: string | CanvasGradient, ...points: [number, number][]): void {
-  g.fillStyle = fill;
-  g.beginPath();
-  for (const [x, y] of points) g.lineTo(x, y);
-  g.fill();
-}
-
-const pick = <T>(rnd: Rnd, list: readonly T[]): T => list[Math.floor(rnd() * list.length)];
-
-/** 長時間露光の写真のような、光条の出る街灯の光 */
-function starburst(g: Ctx, x: number, y: number, r: number, color: string): void {
-  glow(g, x, y, r, color, 0.6);
-  g.save();
-  g.globalCompositeOperation = 'lighter';
-  g.translate(x, y);
-  for (let i = 0; i < 14; i++) {
-    g.rotate(Math.PI / 7);
-    const len = r * (i % 2 ? 0.62 : 0.95);
-    const ray = g.createLinearGradient(0, 0, len, 0);
-    ray.addColorStop(0, 'rgba(255,240,200,0.75)');
-    ray.addColorStop(1, 'rgba(255,170,70,0)');
-    poly(g, ray, [0, -0.35], [len, 0], [0, 0.35]);
-  }
-  g.restore();
-}
 
 type Wall = 'plaster' | 'stone' | 'brick';
 interface Warehouse {
@@ -73,20 +46,6 @@ const WAREHOUSES: Warehouse[] = [
 const GAP_AFTER = 2;
 const GAP_X = 388;
 const GAP_W = 78;
-
-/** 石や煉瓦の目地。1 個ずつ色を揺らす */
-function masonry(g: Ctx, x: number, y: number, w: number, h: number, bw: number, bh: number, rnd: Rnd): void {
-  for (let row = 0; row * bh < h; row++) {
-    const rowH = Math.min(bh, h - row * bh);
-    for (let bx = row % 2 ? -bw / 2 : 0; bx < w; bx += bw) {
-      const left = Math.max(0, bx);
-      const width = Math.min(w, bx + bw) - left;
-      rect(g, x + left, y + row * bh, width, rowH, rnd() < 0.5 ? `rgba(255,225,170,${rnd() * 0.13})` : `rgba(20,8,20,${rnd() * 0.22})`); // prettier-ignore
-      rect(g, x + left, y + row * bh, 0.25, rowH, 'rgba(20,10,16,0.45)');
-    }
-    rect(g, x, y + row * bh, w, 0.25, 'rgba(20,10,16,0.45)');
-  }
-}
 
 function ivy(g: Ctx, x: number, top: number, w: number, rnd: Rnd): void {
   const greens = ['#1f3d24', '#2c5a2c', '#47702f', '#173020'];

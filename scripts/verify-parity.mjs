@@ -42,9 +42,13 @@ const reference = readFileSync('reference/neon_fist_brawler.html', 'utf8')
   // HD 版で絵に合わせて変えた呼び名
   .replaceAll('鉄パイプの番長', '番長')
   .replaceAll('二刀流の用心棒', '用心棒')
-  // STAGE 1 を小樽運河に変えたのに合わせたステージ名と実績名
+  // 舞台を小樽と札幌に変えたのに合わせた、ステージ名・実績名・エンディングの文
   .replaceAll('ネオン商店街', '小樽運河')
-  .replaceAll('商店街の掃除屋', '運河の掃除屋');
+  .replaceAll('商店街の掃除屋', '運河の掃除屋')
+  .replaceAll('湾岸コンテナ倉庫', '小樽駅前')
+  .replaceAll('紅蓮ビル屋上', '札幌 大通公園')
+  .replaceAll('屋上に朝の風', '公園に朝の風')
+  .replaceAll('階段を降りた', '歩き出した');
 const current = readFileSync('dist/index.html', 'utf8');
 
 /** ページ内で実行する。実時間のループを止め、1 フレームずつ手動で進める */

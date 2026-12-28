@@ -7,9 +7,9 @@ import { at, button, clearUi, h, mount, u } from '../ui/dom';
 
 const STORY: Record<EndingId, string[]> = {
   normal: [
-    '総帥が膝をつき、屋上に朝の風が抜けた。',
+    '総帥が膝をつき、公園に朝の風が抜けた。',
     '紅蓮街のネオンが、ひとつずつ消えていく。',
-    '男は拳をほどき、何も言わずに階段を降りた。',
+    '男は拳をほどき、何も言わずに歩き出した。',
     'だが、街の奥ではまだ誰かが笑っている――。',
   ],
   secret: [
@@ -60,7 +60,7 @@ export function createEndingScene(game: Game): Scene<EndingId> {
       t++;
     },
     render(ctx) {
-      drawBackground(ctx, 'rooftop', 300 + t * 0.15, 0, t);
+      drawBackground(ctx, 'park', 1000 + t * 0.15, 0, t);
       ctx.fillStyle = 'rgba(10,0,20,0.55)';
       ctx.fillRect(0, 0, VIEW_W, VIEW_H);
       // 夜明けの光が少しずつ差す
