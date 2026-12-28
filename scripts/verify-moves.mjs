@@ -413,7 +413,7 @@ async function rules() {
   check('覚醒中はジャンプが高い', awake.top / normal.top > 1.35 && awake.air > normal.air, `${normal.top.toFixed(0)} → ${awake.top.toFixed(0)}`); // prettier-ignore
   const spins = r.spin.normal.poses.slice(0, 5).join(' ');
   check('竜巻旋風脚は 4 コマで一回転', spins === 'tatsumaki1 tatsumaki2 tatsumaki3 tatsumaki4 tatsumaki1', spins);
-  check('覚醒の竜巻旋風脚も回転する', new Set(r.spin.awake.poses).size === 4, r.spin.awake.poses.slice(0, 5).join(' '));
+  check('覚醒の竜巻旋風脚も回転する', r.spin.awake.poses.slice(0, 5).join(' ') === spins, r.spin.awake.poses.slice(0, 5).join(' '));
   check('竜巻旋風脚は背後にも当たる', r.spin.normal.hits >= 3 && r.spin.awake.hits >= 3, `${r.spin.normal.hits} / ${r.spin.awake.hits}`); // prettier-ignore
 
   check('歩きは 4 コマ', r.walk.bare.includes('walk1 walk2 walk3 walk4 walk1'), r.walk.bare);

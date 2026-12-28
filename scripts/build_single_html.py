@@ -77,7 +77,7 @@ SPRITES = [
     ("05_player_heal_items_3f.png", 3, "trunk", [("player", "eatNikuman:9.1 eatRamen:9.1 healed:9.1")]),
     ("06_player_special_omni_rush_4f.png", 4, "head", [("player", "omniCharge:5 omniRushA:5 omniRushB:5 omniFinish:5")]),
     ("07_player_jump_tatsumaki_4f.png", 4, "head", [("player", "tatsumaki1:6.8 tatsumaki2:6.8 tatsumaki3:6.8 tatsumaki4:6.8")]),
-    ("08_awaken_jump_tatsumaki_4f.png", 4, "head", [("awaken", "tatsumaki1:6.8 tatsumaki2:6.8 tatsumaki3:6.8 tatsumaki4:6.8")]),
+    ("08_awaken_jump_tatsumaki_4f.png", 4, "head", [("awaken", "tatsumaki1:13.6 tatsumaki2:13.6 tatsumaki3:13.6 tatsumaki4:13.6")]),
     ("09_enemies_regular_walk_4x3.png", 3, "trunk", [
         ("grunt", "walk1:3.58 walk2:3.58 walk3:3.58"),
         ("heavy", "walk1:3.05 walk2:3.05 walk3:3.05"),
@@ -90,15 +90,15 @@ SPRITES = [
         ("sosui", "walk1:3.05 walk2:3.05 walk3:3.05"),
     ]),
     ("11_enemies_regular_down_getup_4x2.png", 2, "body", [
-        ("grunt", "down:4.6 getup:4.6"),
-        ("heavy", "down:3.9 getup:3.9"),
-        ("knife", "down:4.6 getup:4.6"),
-        ("speed", "down:4.6 getup:4.6"),
+        ("grunt", "down:9.2 getup:9.2"),
+        ("heavy", "down:7.8 getup:7.8"),
+        ("knife", "down:9.2 getup:9.2"),
+        ("speed", "down:9.2 getup:9.2"),
     ]),
     ("12_enemies_boss_down_getup_3x2.png", 2, "body", [
-        ("bancho", "down:4.9 getup:4.1"),
-        ("yojimbo", "down:4.9 getup:4.1"),
-        ("sosui", "down:4.9 getup:4.1"),
+        ("bancho", "down:9.8 getup:8.2"),
+        ("yojimbo", "down:9.8 getup:8.2"),
+        ("sosui", "down:9.8 getup:8.2"),
     ]),
 ]
 # 書き出す細かさの上限（論理座標 1 あたりのピクセル数）
@@ -262,7 +262,7 @@ def split_row(alpha, cols):
     owner = table[labels]
     # 輪郭のにじみや淡い効果は、いちばん近い持ち主に付ける
     faint = alpha > 0
-    for _ in range(40):
+    for _ in range(80):
         spread = owner.copy()
         for shifted, target in (
             (owner[:-1], np.s_[1:, :]), (owner[1:], np.s_[:-1, :]),
