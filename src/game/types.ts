@@ -32,6 +32,8 @@ export interface Move extends HitSpec {
   recovery: number;
   box: Box;
   frame: number;
+  /** PS2 素材で使うクリップの名前（render/clips.ts） */
+  clip?: string;
   /** 踏み込みの速度 */
   lunge?: number;
   /** 飛びかかりの速度 [前方, 上方] */

@@ -2,6 +2,7 @@
 // 組のどれかが欠けていれば、そのキャラクターは既存スプライトで描く。
 //   背景: hd/bg/<テーマ>_<far|mid|ground>.webp を置くと、その層だけが差し替わる（16:9。mid と ground は透過）
 import cells from './hd/cells.json';
+import ps2Cells from './ps2/cells.json';
 
 const FILES = import.meta.glob<string>('./hd/**/*.{webp,png}', { eager: true, query: '?inline', import: 'default' });
 
@@ -23,6 +24,20 @@ export const CELLS: CellInfo[] = Object.entries(cells).map(([key, info]) => {
   const [set, name] = key.split('/');
   return { set: set as CellSet, name, url: find(key), ...info };
 });
+
+/** PS2 画質の素材。scripts/ps2_assets.py が、コマのそろった組だけを書き出す（docs/ps2/03_SPEC.md 2 章） */
+const PS2_FILES = import.meta.glob<string>('./ps2/{player,awaken,grunt,knife,heavy,speed,bancho,yojimbo,sosui}/*.webp', {
+  eager: true,
+  query: '?inline',
+  import: 'default',
+});
+export const PS2_CELLS: Partial<Record<CellSet, CellInfo[]>> = {};
+for (const [key, info] of Object.entries(ps2Cells as Record<string, Pick<CellInfo, 'ax' | 'ay' | 'density'>>)) {
+  const [set, name] = key.split('/');
+  // エフェクトと小物も同じ表に載っている
+  if (set === 'fx' || set === 'props') continue;
+  (PS2_CELLS[set as CellSet] ??= []).push({ set: set as CellSet, name, url: PS2_FILES[`./ps2/${key}.webp`], ...info });
+}
 
 export type ThemeId = 'canal' | 'station' | 'park' | 'rooftop';
 export type LayerId = 'far' | 'mid' | 'ground';

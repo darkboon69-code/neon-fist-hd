@@ -102,9 +102,9 @@ export const ENEMIES: Record<EnemyId, EnemyDef> = {
     windup: 16,
     cool: [50, 110],
     moves: [
-      [0.45, move(1, 3, 4, 16, [5, 38, 28, 18], ENEMY_FRAME.jab, 1, { lunge: 0.8 })],
-      [0.35, move(1.3, 4, 4, 20, [5, 37, 29, 18], ENEMY_FRAME.hook, 1.6, { lunge: 0.8 })],
-      [0.2, move(1.5, 5, 5, 24, [8, 10, 30, 22], ENEMY_FRAME.kick, 2.2, { down: true, lunge: 0.8 })],
+      [0.45, move(1, 3, 4, 16, [5, 38, 28, 18], ENEMY_FRAME.jab, 1, { clip: 'jab', lunge: 0.8 })],
+      [0.35, move(1.3, 4, 4, 20, [5, 37, 29, 18], ENEMY_FRAME.hook, 1.6, { clip: 'hook', lunge: 0.8 })],
+      [0.2, move(1.5, 5, 5, 24, [8, 10, 30, 22], ENEMY_FRAME.kick, 2.2, { clip: 'kick', down: true, lunge: 0.8 })],
     ],
   },
   knife: {
@@ -127,8 +127,8 @@ export const ENEMIES: Record<EnemyId, EnemyDef> = {
     cool: [70, 120],
     retreat: 50,
     moves: [
-      [0.65, move(1.3, 3, 7, 26, [5, 40, 40, 16], ENEMY_FRAME.jab, 1.4, { lunge: 4.2 })],
-      [0.35, move(1.1, 4, 5, 18, [2, 36, 38, 22], ENEMY_FRAME.hook, 1.2, { lunge: 2.6 })],
+      [0.65, move(1.3, 3, 7, 26, [5, 40, 40, 16], ENEMY_FRAME.jab, 1.4, { clip: 'stab', lunge: 4.2 })],
+      [0.35, move(1.1, 4, 5, 18, [2, 36, 38, 22], ENEMY_FRAME.hook, 1.2, { clip: 'slash', lunge: 2.6 })],
     ],
   },
   heavy: {
@@ -152,8 +152,8 @@ export const ENEMIES: Record<EnemyId, EnemyDef> = {
     poise: 46,
     grabBelow: 0.5,
     moves: [
-      [0.6, move(1.3, 4, 6, 30, [4, 30, 44, 34], ENEMY_FRAME.hook, 2.8, { down: true, lunge: 1.6 })],
-      [0.4, move(1.5, 5, 6, 36, [6, 8, 44, 32], ENEMY_FRAME.kick, 2.6, { down: true, lunge: 1, shake: [3, 6] })],
+      [0.6, move(1.3, 4, 6, 30, [4, 30, 44, 34], ENEMY_FRAME.hook, 2.8, { clip: 'hook', down: true, lunge: 1.6 })],
+      [0.4, move(1.5, 5, 6, 36, [6, 8, 44, 32], ENEMY_FRAME.kick, 2.6, { clip: 'kick', down: true, lunge: 1, shake: [3, 6] })],
     ],
   },
   speed: {
@@ -175,8 +175,8 @@ export const ENEMIES: Record<EnemyId, EnemyDef> = {
     cool: [45, 90],
     evade: 0.35,
     moves: [
-      [0.6, move(1.4, 1, 24, 0, [2, 6, 32, 30], ENEMY_FRAME.kick, 2.2, { down: true, leap: [2.9, 3] })],
-      [0.4, move(0.9, 3, 4, 12, [5, 34, 28, 18], ENEMY_FRAME.jab, 1, { lunge: 4.6 })],
+      [0.6, move(1.4, 1, 24, 0, [2, 6, 32, 30], ENEMY_FRAME.kick, 2.2, { clip: 'leap', down: true, leap: [2.9, 3] })],
+      [0.4, move(0.9, 3, 4, 12, [5, 34, 28, 18], ENEMY_FRAME.jab, 1, { clip: 'jab', lunge: 4.6 })],
     ],
   },
 };
@@ -249,6 +249,7 @@ export const BOSSES: Record<BossId, BossDef> = {
 
 export const BOSS_ATTACKS = {
   swing: {
+    clip: 'swing',
     mult: 1.4,
     startup: 2,
     active: 6,
@@ -259,6 +260,7 @@ export const BOSS_ATTACKS = {
     down: true,
   },
   slam: {
+    clip: 'slam',
     mult: 1.8,
     startup: 2,
     active: 6,
@@ -269,8 +271,18 @@ export const BOSS_ATTACKS = {
     down: true,
     shake: [4, 8],
   },
-  kick: { mult: 1.1, startup: 4, active: 5, recovery: 20, box: box(8, 12, 36, 24), frame: BOSS_FRAME.kick, kb: 2 },
+  kick: {
+    clip: 'kick',
+    mult: 1.1,
+    startup: 4,
+    active: 5,
+    recovery: 20,
+    box: box(8, 12, 36, 24),
+    frame: BOSS_FRAME.kick,
+    kb: 2,
+  },
   charge: {
+    clip: 'charge',
     mult: 1.3,
     startup: 0,
     active: 999,
@@ -281,6 +293,7 @@ export const BOSS_ATTACKS = {
     down: true,
   },
   twin1: {
+    clip: 'swing',
     mult: 0.8,
     startup: 2,
     active: 5,
@@ -291,6 +304,7 @@ export const BOSS_ATTACKS = {
     lunge: 2.4,
   },
   twin2: {
+    clip: 'slam',
     mult: 1.3,
     startup: 4,
     active: 6,
@@ -303,6 +317,7 @@ export const BOSS_ATTACKS = {
     shake: [3, 6],
   },
   spin: {
+    clip: 'spin',
     mult: 1.2,
     startup: 4,
     active: 24,
@@ -314,6 +329,7 @@ export const BOSS_ATTACKS = {
     spin: true,
   },
   quake: {
+    clip: 'quake',
     mult: 1.6,
     startup: 2,
     active: 6,

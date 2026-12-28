@@ -7,6 +7,7 @@ import { BOSS_FRAME, HEAL_MOTION } from '../config';
 import type { Boss } from '../entities/boss';
 import type { Enemy, Foe } from '../entities/enemy';
 import type { Player } from '../entities/player';
+import { clipLook } from './clips';
 
 type Pose = Pick<DrawOptions, 'rot' | 'sx' | 'sy'> & { dx?: number; dy?: number; flip?: boolean };
 
@@ -21,6 +22,8 @@ export interface Look {
   dy: number;
   /** HD のコマ名。既存スプライトなら空 */
   name: string;
+  /** PS2 素材のコマ */
+  ps2?: boolean;
 }
 
 type Choice = [string, Pose?];
@@ -38,7 +41,10 @@ const LYING: Pose = { rot: -1.42, dx: 31, dy: -8, sy: 0.66 };
 const FOE_LYING: Pose = { rot: -1.2, dx: 31, dy: -4, sy: 0.66 };
 const SPEED_LYING: Pose = { rot: -0.95, dx: 29, dy: -2, sy: 0.7 };
 
-export function lookOf(f: Player | Foe, cleared = false): Look | null {
+export function lookOf(f: Player | Foe, clearedFor = -1): Look | null {
+  const ps2 = clipLook(f, clearedFor);
+  if (ps2) return ps2;
+  const cleared = clearedFor >= 0;
   const set = setOf(f);
   const [name, pose = {}]: Choice = set ? choose(f, cleared) : [''];
   const frame = (set && cell(set, name)) || legacyFrame(f.sheet, f.frame);

@@ -56,7 +56,8 @@ export class Player extends Fighter {
   private finishBonus: number;
   private grabCool = 0;
   private knees = 0;
-  private kneeT = 0;
+  /** 膝蹴りの残りフレーム */
+  kneeT = 0;
 
   private comboStep = -1;
   private comboWindow = 0;
