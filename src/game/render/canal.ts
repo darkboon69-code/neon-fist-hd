@@ -263,7 +263,7 @@ function farQuay(g: Ctx, x: number, w: number, rnd: Rnd): void {
 }
 
 /** 二灯式のガス灯 */
-function gasLamp(g: Ctx, x: number): void {
+export function gasLamp(g: Ctx, x: number): void {
   const iron = '#17141c';
   const shine = 'rgba(255,200,130,0.5)';
   const top = 30;
@@ -372,6 +372,19 @@ function lampPool(g: Ctx, x: number): void {
   g.restore();
 }
 
+/** 対岸の倉庫の並び。幅 FAR_BANK.w、上端 0 から水際 FAR_BANK.h まで */
+export const FAR_BANK = { w: MID_W, h: WATER };
+export function farBank(g: Ctx): void {
+  const rnd = seededRandom(41);
+  bridge(g, GAP_X, GAP_W);
+  let x = 0;
+  WAREHOUSES.forEach((d, i) => {
+    warehouse(g, x, d, rnd);
+    farQuay(g, x, d.w, rnd);
+    x += d.w + (i === GAP_AFTER ? GAP_W : 0);
+  });
+}
+
 export const CANAL: Theme = {
   rim: ['#ffc46a', '#6f9cff'],
   rain: 0,
@@ -422,14 +435,7 @@ export const CANAL: Theme = {
   },
 
   mid(g, w) {
-    const rnd = seededRandom(41);
-    bridge(g, GAP_X, GAP_W);
-    let x = 0;
-    WAREHOUSES.forEach((d, i) => {
-      warehouse(g, x, d, rnd);
-      farQuay(g, x, d.w, rnd);
-      x += d.w + (i === GAP_AFTER ? GAP_W : 0);
-    });
+    farBank(g);
     water(g, w);
   },
 

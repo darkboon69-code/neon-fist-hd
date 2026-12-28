@@ -13,6 +13,7 @@ import { createResultScene } from './game/scenes/result';
 import { createStageScene } from './game/scenes/stage';
 import { createTitleScene } from './game/scenes/title';
 import { loadBackgrounds } from './game/render/background';
+import { loadTitleArt } from './game/render/titleArt';
 import { lookOf } from './game/render/looks';
 import { tickBanner } from './game/ui/dom';
 
@@ -69,7 +70,7 @@ async function boot(): Promise<void> {
     if (document.hidden) autoPause();
   });
   try {
-    await Promise.all([loadSprites(), loadBackgrounds()]);
+    await Promise.all([loadSprites(), loadBackgrounds(), loadTitleArt()]);
   } catch (e) {
     document.getElementById('ui')!.textContent = `読み込みエラー: ${(e as Error).message}`;
     return;

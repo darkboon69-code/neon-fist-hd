@@ -1,7 +1,6 @@
 import { playBgm } from '../../engine/audio/audio';
 import { drawText } from '../../engine/text';
 import { PORTRAIT_URL } from '../../assets/manifest';
-import { pictures } from '../../engine/sprites';
 import { VIEW_H, VIEW_W } from '../config';
 import { STAGES, type StageNo } from '../data/stages';
 import type { Game, Scene } from '../game';
@@ -10,6 +9,7 @@ import { at, button, clearUi, h, mount, row, u } from '../ui/dom';
 import { openSaveMenu } from '../ui/saveMenu';
 import { openSettingsMenu } from '../ui/settingsMenu';
 import { openUpgradeMenu } from '../ui/upgradeMenu';
+import { drawTitleArt } from '../render/titleArt';
 
 export function createGarageScene(game: Game): Scene {
   let selected: StageNo = 1;
@@ -72,7 +72,7 @@ export function createGarageScene(game: Game): Scene {
       draw();
     },
     render(ctx) {
-      ctx.drawImage(pictures.bg_title, 0, 0, VIEW_W, VIEW_H);
+      drawTitleArt(ctx);
       ctx.fillStyle = 'rgba(4,0,16,0.72)';
       ctx.fillRect(0, 0, VIEW_W, VIEW_H);
       drawText(ctx, 'SELECT STAGE', 112, 10, { color: '#2ff3ff' });
