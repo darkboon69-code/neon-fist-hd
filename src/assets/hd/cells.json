@@ -370,7 +370,7 @@
   "density": 4.0
  },
  "awaken/tatsumaki2": {
-  "ax": 110.3,
+  "ax": 80.3,
   "ay": 305.0,
   "density": 4.0
  },
@@ -577,6 +577,66 @@
  "awaken/kick4": {
   "ax": 142.5,
   "ay": 313.4,
+  "density": 4.0
+ },
+ "awaken/pipeWindup": {
+  "ax": 121.2,
+  "ay": 343.5,
+  "density": 4.0
+ },
+ "awaken/pipeSwing": {
+  "ax": 171.5,
+  "ay": 273.4,
+  "density": 4.0
+ },
+ "awaken/bokkenWindup": {
+  "ax": 186.0,
+  "ay": 359.2,
+  "density": 4.0
+ },
+ "awaken/bokkenSwing": {
+  "ax": 172.8,
+  "ay": 309.7,
+  "density": 4.0
+ },
+ "awaken/pipeIdle": {
+  "ax": 73.8,
+  "ay": 284.3,
+  "density": 4.0
+ },
+ "awaken/pipeWalk1": {
+  "ax": 73.8,
+  "ay": 288.3,
+  "density": 4.0
+ },
+ "awaken/pipeWalk2": {
+  "ax": 68.8,
+  "ay": 289.8,
+  "density": 4.0
+ },
+ "awaken/pipeWalk3": {
+  "ax": 75.7,
+  "ay": 289.5,
+  "density": 4.0
+ },
+ "awaken/bokkenIdle": {
+  "ax": 81.6,
+  "ay": 285.7,
+  "density": 4.0
+ },
+ "awaken/bokkenWalk1": {
+  "ax": 75.3,
+  "ay": 285.7,
+  "density": 4.0
+ },
+ "awaken/bokkenWalk2": {
+  "ax": 67.5,
+  "ay": 290.1,
+  "density": 4.0
+ },
+ "awaken/bokkenWalk3": {
+  "ax": 82.1,
+  "ay": 279.5,
   "density": 4.0
  }
 }

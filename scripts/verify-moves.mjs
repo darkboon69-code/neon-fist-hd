@@ -316,6 +316,20 @@ async function rules() {
           reached: reached.size,
         };
       };
+      const carry = (type) => {
+        const { me, foe } = setup();
+        foe.x = me.x + 250;
+        Object.assign(me, { awakeT: 1000, weapon: { type, dur: 99 } });
+        const poses = [look(me)];
+        input.dx = 1;
+        for (let i = 0; i < 30; i++) {
+          step();
+          if (poses.at(-1) !== look(me)) poses.push(look(me));
+        }
+        input.dx = 0;
+        return poses.join(' ');
+      };
+      out.carry = { pipe: carry('pipe'), bokken: carry('bokken') };
       out.flame = { bare: combo(false), pipe: combo(true) };
     }
     {
@@ -452,9 +466,11 @@ async function rules() {
   check('覚醒中の 4 段コンボは炎の蹴り', r.flame.bare.poses === 'kick1 kick2+kick3 kick2+kick3 kick4' && r.flame.bare.reached === 4, JSON.stringify(r.flame.bare)); // prettier-ignore
   check(
     '覚醒中も武器を持てば武器の攻撃',
-    r.flame.pipe.poses.startsWith('awakenJab awakenStraight'),
+    r.flame.pipe.poses === 'pipeSwing+pipeWindup pipeSwing+pipeWindup kick2+kick3 pipeSwing+pipeWindup',
     r.flame.pipe.poses,
   );
+  for (const w of ['pipe', 'bokken'])
+    check(`覚醒中に ${w} を持った待機と歩き`, r.carry[w].startsWith(`${w}Idle ${w}Walk1 ${w}Walk2 ${w}Walk3 ${w}Walk2`), r.carry[w]); // prettier-ignore
   check('歩きは 4 コマ', r.walk.bare.includes('walk1 walk2 walk3 walk4 walk1'), r.walk.bare);
   for (const w of ['pipe', 'bokken']) {
     check(`${w} を持った歩き`, r.walk[w].includes(`${w}Walk1 ${w}Walk2 ${w}Walk3 ${w}Walk2`), r.walk[w]);

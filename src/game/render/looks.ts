@@ -27,8 +27,8 @@ type Choice = [string, Pose?];
 
 /** 待機・歩き・攻撃の絵に武器が描き込まれているコマ */
 const armed = (p: Player, pose: string): string | null => {
-  const name = p.weapon && !p.awakened ? p.weapon.type + pose : '';
-  return name && cell('player', name) ? name : null;
+  const name = p.weapon ? p.weapon.type + pose : '';
+  return name && cell(p.awakened ? 'awaken' : 'player', name) ? name : null;
 };
 /** 0, 1, 2, 1 と往復する */
 const pingPong = (step: number): number => [0, 1, 2, 1][step & 3];
@@ -67,9 +67,10 @@ function playerPose(p: Player, cleared: boolean): Choice {
   const pick = (normal: string, awakened: string) => (a ? awakened : normal);
   switch (p.state) {
     case 'walk': {
-      if (a) return ['awakenWalk', stride(t * 0.7)];
       const step = (t / 7) | 0;
-      return [armed(p, `Walk${pingPong(step) + 1}`) ?? `walk${(step & 3) + 1}`];
+      const carrying = armed(p, `Walk${pingPong(step) + 1}`);
+      if (carrying) return [carrying];
+      return a ? ['awakenWalk', stride(t * 0.7)] : [`walk${(step & 3) + 1}`];
     }
     case 'dash':
       return [pick('dash', 'awakenDash'), stride(t * 1.3)];
@@ -133,9 +134,9 @@ function strike(p: Player, a: boolean): Choice {
     if (flurry && (step === 2 || step === 3)) step = 5 - step;
     return [`kick${step}`, push];
   }
-  if (p.swinging && !a) {
+  if (p.swinging) {
     const swing = p.swinging + (t < move.startup ? 'Windup' : 'Swing');
-    if (cell('player', swing)) return [swing, push];
+    if (cell(a ? 'awaken' : 'player', swing)) return [swing, push];
   }
   switch (name) {
     case 'jab':

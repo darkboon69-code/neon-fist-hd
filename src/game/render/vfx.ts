@@ -283,7 +283,7 @@ export class Vfx {
         return;
       }
       // 武器を振る絵と炎の蹴りの絵には軌跡が描き込まれている
-      if (attack.name.endsWith('Finish') || (f.swinging && !f.awakened) || f.flameKicking) return;
+      if (attack.name.endsWith('Finish') || f.swinging || f.flameKicking) return;
       const shape = PLAYER_SLASHES[attack.name];
       if (shape) this.slash(f, shape, f.awakened || attack.move.finisher ? '#ffb43a' : '#7ff0ff');
     } else if (f.isBoss || f.big) {
