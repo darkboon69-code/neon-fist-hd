@@ -19,6 +19,8 @@
 ## 開発・検証コマンド
 - 開発サーバー：`npm run dev`
 - 素材の加工：`npm run build:assets`（`assets/` のシートと WAV → `src/assets/hd/`・`src/assets/voice/`・`src/assets/se/`。Python 3・Pillow・numpy・ffmpeg が必要。加工結果もコミットする）
+- PS2 素材の取り込み：`npm run build:ps2`（`assets/ps2/` → `src/assets/ps2/`。足りない画像と名前違いを報告する。`python3 scripts/ps2_assets.py --preview <出力先>` で一覧画像も出す。ずれは `scripts/ps2_overrides.json` で直す。加工結果もコミットする）
+- PS2 素材の動きの確認：`npm run build && node scripts/preview-clips.mjs <出力先> [組の名前...]`（全クリップの動画と一覧画像。ffmpeg が必要）
 - 本番ビルド：`npm run build`（ビルド後に `dist/index.html` のファイルサイズを必ず確認する）
   - 直下の `index.html` は `dist/index.html` の写し（GitHub Pages 公開用の生成物）。直接編集しない。Vite の入口は `src/index.html`
 - 新しい技・覚醒・操作・音声の検査：`npm run test:moves`
@@ -27,7 +29,9 @@
 ## フォルダ
 - `assets/`：生成された元のシートと WAV。透過済みの追加シートは `assets/sprites/`、効果音は `assets/se/`
 - `src/assets/hd/`・`src/assets/voice/`・`src/assets/se/`：`npm run build:assets` の出力（`hd/bg/` と `player_portrait.webp` は対象外）
-- `src/game/render/looks.ts`：キャラクターの状態と HD コマの対応
+- `assets/ps2/`：Gemini で作った PS2 素材の置き場。`src/assets/ps2/` は `npm run build:ps2` の出力
+- `src/game/render/clips.ts`：PS2 素材のコマ割り（素材のそろった組だけで使う）
+- `src/game/render/looks.ts`：キャラクターの状態と HD コマの対応（PS2 素材がない組で使う）
 - `src/game/render/canal.ts`・`station.ts`・`park.ts`：STAGE 1（夜の小樽運河）・2（雨の小樽駅前）・3（夜明け前の札幌大通公園）の背景。SURVIVAL の屋上は `themes.ts`、共通の道具は `paint.ts`。見た目は `node scripts/preview-stage.mjs <出力先> [ステージ番号]` で撮影して確認する
 - `src/game/render/titleArt.ts`：タイトル・拠点・結果画面の絵（奥へ伸びる夜の小樽運河と主人公の立ち絵）
 - `src/game/config.ts`：技・闘気ゲージ・覚醒の数値

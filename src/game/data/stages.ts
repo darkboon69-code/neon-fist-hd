@@ -225,6 +225,7 @@ export const STAGES: Record<StageNo, StageDef> = {
 };
 
 const SURVIVAL_BOSSES: BossId[] = ['bancho', 'yojimbo', 'sosui'];
+const survivalBoss = (n: number): BossId => SURVIVAL_BOSSES[(n / 5 - 1) % 3];
 
 export const SURVIVAL: SurvivalDef = {
   id: 'survival',
@@ -242,7 +243,7 @@ export const SURVIVAL: SurvivalDef = {
       return {
         boss: true,
         scale: scale * 0.8,
-        groups: [[spawn(SURVIVAL_BOSSES[(n / 5 - 1) % 3], 'R')]],
+        groups: [[spawn(survivalBoss(n), 'R')]],
         reinforcement: [spawn('grunt', 'L')],
       };
     }
@@ -268,4 +269,14 @@ export function stageBaseScore(stage: StageDef): number {
     }
   }
   return total;
+}
+
+/** ステージに出る敵の種類。SURVIVAL のボスは、出番の 1 つ前のウェーブ（wave）から含める */
+export function foeTypes(stage: AnyStage, wave = 0): FoeId[] {
+  if (stage.survival) {
+    const boss = [wave, wave + 1].filter((n) => n > 0 && n % 5 === 0).map(survivalBoss);
+    return [...(Object.keys(ENEMIES) as EnemyId[]), ...boss];
+  }
+  const spawns = stage.waves.flatMap((w) => [...w.groups.flat(), ...(w.reinforcement || [])]);
+  return [...new Set(spawns.map((s) => s.type))];
 }

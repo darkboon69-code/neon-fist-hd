@@ -32,6 +32,8 @@ export interface Scene<P = void> {
   exit?(): void;
   update?(presses: Presses): void;
   render(ctx: CanvasRenderingContext2D): void;
+  /** 絵を開いている間 true。main.ts がゲームを進めずに待つ */
+  readonly busy?: boolean;
   /** 画面が隠れた・縦持ちになったとき */
   autoPause?(): void;
 }

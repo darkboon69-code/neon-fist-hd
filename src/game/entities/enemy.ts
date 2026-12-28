@@ -2,7 +2,7 @@ import { playSe } from '../../engine/audio/audio';
 import { ENEMY_FRAME } from '../config';
 import { ENEMIES, type EnemyDef, type EnemyId } from '../data/enemies';
 import { randomRange } from '../random';
-import type { DamageInfo, HitResult } from '../types';
+import type { DamageInfo, HitResult, Move } from '../types';
 import type { World } from '../world';
 import type { Boss } from './boss';
 import { Fighter } from './fighter';
@@ -36,7 +36,10 @@ export class Enemy extends Fighter {
   /** 待機位置のばらつき */
   private slot: number;
   private poise = 0;
-  private retreatT = 0;
+  /** 攻撃後に離れる残りフレーム */
+  retreatT = 0;
+  /** 予備動作の後に出す技。予備動作の絵を技ごとに変えるため、始めに決めておく */
+  next: Move | null = null;
   private evadeCool = 0;
 
   constructor(
@@ -105,7 +108,7 @@ export class Enemy extends Fighter {
     switch (this.state) {
       case 'idle':
       case 'walk':
-        if (!this.tryEvade(player)) this.think(player);
+        if (!this.tryEvade(player)) this.think(player, world);
         break;
       case 'windup':
         this.vx = this.vz = 0;
@@ -128,9 +131,14 @@ export class Enemy extends Fighter {
     }
   }
 
-  private beginAttack(): void {
+  private pickMove(): Move {
     let roll = Math.random();
-    const move = (this.d.moves.find(([weight]) => (roll -= weight) < 0) || this.d.moves[0])[1];
+    return (this.d.moves.find(([weight]) => (roll -= weight) < 0) || this.d.moves[0])[1];
+  }
+
+  private beginAttack(): void {
+    const move = this.next ?? this.pickMove();
+    this.next = null;
     this.startAttack(move);
     this.vx = this.face * (move.lunge || 0);
     if (move.leap) {
@@ -171,7 +179,7 @@ export class Enemy extends Fighter {
     return true;
   }
 
-  private think(player: Player): void {
+  private think(player: Player, world: World): void {
     const side = this.x < player.x ? -1 : 1;
     const playerDown = player.dead || DOWN_STATES.includes(player.state);
     const attacking = this.engaged && !playerDown && this.retreatT <= 0;
@@ -185,6 +193,8 @@ export class Enemy extends Fighter {
     const inRange = Math.abs(player.x - this.x) < this.d.range && Math.abs(player.z - this.z) < 6;
     if (attacking && this.cool <= 0 && inRange) {
       this.vx = this.vz = 0;
+      // 現行版は予備動作の後に抽選する。乱数の順番を合わせるため、classic では今のままにする
+      this.next = world.classic ? null : this.pickMove();
       this.setState('windup');
     }
   }

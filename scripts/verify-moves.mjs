@@ -573,6 +573,89 @@ async function controls() {
   await page.close();
 }
 
-await Promise.all([rules(), controls()]);
+/** PS2 素材のコマ割り。素材がなくても調べられる部分だけを見る */
+async function clips() {
+  const sheets = JSON.parse(readFileSync('docs/ps2/sheets.json', 'utf8')).filter((s) => s.kind === 'cells');
+  const page = await open();
+  const r = await page.evaluate((sheets) => {
+    window.requestAnimationFrame = () => 0;
+    const { clips, frameIndex } = window.__clips;
+    const out = { missing: [], unused: [], stride: [], attack: [] };
+    for (const [set, list] of Object.entries(clips)) {
+      const have = new Set(sheets.filter((s) => s.set === set).flatMap((s) => s.frames));
+      const used = new Set();
+      for (const [name, clip] of Object.entries(list)) {
+        for (const f of clip.frames) (used.add(f), have.has(f) || out.missing.push(`${set}/${f}`));
+        if (clip.kind === 'stride') {
+          const order = [];
+          for (let odo = 0; odo < clip.length; odo += 0.5) order.push(frameIndex(clip, { odo }));
+          const runs = order.filter((v, i) => v !== order[i - 1]).join();
+          if (runs !== clip.frames.map((_, i) => i).join()) out.stride.push(`${set}/${name}: ${runs}`);
+        }
+        if (clip.kind === 'attack') {
+          const move = { startup: 4, active: 5, recovery: 20 };
+          const at = Array.from({ length: 29 }, (_, t) => frameIndex(clip, { t, move }));
+          const last = clip.frames.length - 1;
+          const ok = at.slice(0, 4).every((i) => i === 0) && at.slice(4, 9).every((i) => i >= 1) && at[4] === 1;
+          if (!ok || at[28] !== last) out.attack.push(`${set}/${name}: ${at.join('')}`);
+        }
+      }
+      for (const f of have) if (!used.has(f)) out.unused.push(`${set}/${f}`);
+    }
+    const jab = clips.player.jab;
+    const counts = [0, 0, 0, 0];
+    for (let t = 0; t < 15; t++) counts[frameIndex(jab, { t, move: { startup: 3, active: 3, recovery: 9 } })]++;
+    out.jab = counts.join('・');
+
+    // 予備動作の始めに決めた技を、そのまま出すか。現行版の技では決めずに置く
+    const none = { atk: 0, jmp: 0, sp: 0, dash: 0, awake: 0, pause: 0, start: 0 };
+    const plan = (classic) => {
+      const game = window.__game;
+      game.classicRules = classic;
+      const seen = { windups: 0, planned: 0, kept: 0, attacks: 0, kinds: new Set() };
+      for (const id of [1, 2]) {
+        game.goto('stage', { id });
+        const w = game.scene.world;
+        const before = new Map();
+        for (let i = 0; i < 5000; i++) {
+          w.player.hp = w.player.maxHp;
+          window.__input.dx = w.enemies().length ? 0 : 1;
+          game.scene.update(none);
+          for (const f of w.enemies()) {
+            if (f.isBoss) continue;
+            const old = before.get(f);
+            if (f.state === 'windup' && old?.state !== 'windup') {
+              seen.windups++;
+              if (f.next) seen.planned++;
+            }
+            if (f.state === 'attack' && old?.state === 'windup') {
+              seen.attacks++;
+              if (f.attack.move === old.next) seen.kept++;
+              seen.kinds.add(`${f.type}/${f.attack.move.clip}`);
+            }
+            before.set(f, { state: f.state, next: f.next });
+          }
+        }
+      }
+      game.classicRules = false;
+      return { ...seen, kinds: seen.kinds.size };
+    };
+    out.plan = plan(false);
+    out.classic = plan(true);
+    return out;
+  }, sheets);
+  check('コマ割りの絵が、すべて sheets.json にある', !r.missing.length, r.missing.join(' '));
+  check('sheets.json の絵を、すべて使っている', !r.unused.length, r.unused.join(' '));
+  check('歩きは一巡で全コマが順に出る', !r.stride.length, r.stride.join(' / '));
+  check('打撃は、判定の間ずっと命中の絵', !r.attack.length, r.attack.join(' / '));
+  check('ジャブの割り当ては 3・3・4・5', r.jab === '3・3・4・5', r.jab);
+  const { plan, classic } = r;
+  check('予備動作の始めに技が決まる', plan.windups > 10 && plan.planned === plan.windups, JSON.stringify(plan));
+  check('決めた技をそのまま出す', plan.attacks > 10 && plan.kept === plan.attacks && plan.kinds >= 4);
+  check('現行版の技では、予備動作の後に決める', classic.windups > 10 && classic.planned === 0, JSON.stringify(classic));
+  await page.close();
+}
+
+await Promise.all([rules(), controls(), clips()]);
 await browser.close();
 process.exit(failed ? 1 : 0);

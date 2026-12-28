@@ -484,5 +484,8 @@ if __name__ == "__main__":
     build_images(args.preview)
     build_voices()
     build_sounds()
+    from ps2_assets import build_ps2  # 互いに読み込むため、ここで読む
+
+    build_ps2()
     if not args.assets:
         subprocess.run([shutil.which("npm") or "npm", "run", "build"], cwd=ROOT, check=True)

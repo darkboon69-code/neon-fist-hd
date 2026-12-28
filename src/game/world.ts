@@ -55,6 +55,10 @@ export interface Cutin {
 }
 const CUTIN_FRAMES = { rush: 18, ultimate: 34, awaken: 24 };
 
+const CLEAR_FRAMES = 150;
+/** 体の高さのこの割合より下に当たったら、腹に被弾した絵にする */
+const LOW_HIT = 0.6;
+
 export interface WorldHooks {
   banner(text: string, sub: string, frames: number): void;
   onFinish(result: StageResult): void;
@@ -67,6 +71,8 @@ const connects = (hit: WorldBox, hurt: WorldBox, depth = HIT_DEPTH) =>
 
 export class World {
   readonly hard: boolean;
+  /** 現行版の技と乱数の順番で動かす（scripts/verify-parity.mjs 用） */
+  readonly classic: boolean;
   readonly player: Player;
   readonly director: StageDirector;
   fighters: (Player | Foe)[];
@@ -111,6 +117,7 @@ export class World {
     opts: { hard?: boolean; startWave?: number; classic?: boolean } = {},
   ) {
     this.hard = !!opts.hard;
+    this.classic = !!opts.classic;
     const startWave = opts.startWave || 0;
     const startX = startWave > 0 ? stage.waves[startWave - 1].at! : 0;
     this.camX = startX;
@@ -125,6 +132,11 @@ export class World {
 
   get cleared(): boolean {
     return this.endKind === 'clear';
+  }
+
+  /** クリアしてからのフレーム数。クリア前は -1 */
+  get clearedFor(): number {
+    return this.cleared ? CLEAR_FRAMES - this.endT : -1;
   }
 
   /** 倒されていない敵 */
@@ -401,6 +413,7 @@ export class World {
     const x = (Math.max(box.x0, hurt.x0) + Math.min(box.x1, hurt.x1)) / 2;
     let y = (Math.max(box.y0, hurt.y0) + Math.min(box.y1, hurt.y1)) / 2;
     if (target.kind === 'prop') y = Math.min(y, 26);
+    else target.hurtLow = y - target.y < target.hurtH * LOW_HIT;
     const kind = target.kind === 'enemy' ? 'foe' : target.kind;
     this.events.push({ type: 'hit', x, y, z: target.z, dir, heavy, target: kind, dmg });
     this.effects.push(
@@ -488,9 +501,9 @@ export class World {
   }
 
   onStageClear(): void {
-    this.endT = 150;
+    this.endT = CLEAR_FRAMES;
     this.endKind = 'clear';
-    this.hooks.banner('STAGE CLEAR!', '', 150);
+    this.hooks.banner('STAGE CLEAR!', '', CLEAR_FRAMES);
     playBgm('jingle_clear', { then: 'bgm_title' });
   }
 

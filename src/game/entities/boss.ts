@@ -34,7 +34,8 @@ export class Boss extends Fighter {
   private cool = 60;
   private poise = 0;
   private reinforced = false;
-  private next: Exclude<BossMoveId, 'kick'> = 'swing';
+  /** 予備動作の後に出す技 */
+  next: Exclude<BossMoveId, 'kick'> = 'swing';
   private chargeDist = 0;
 
   constructor(

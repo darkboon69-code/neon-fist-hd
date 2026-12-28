@@ -1,8 +1,9 @@
 import { duckBgm, playBgm } from '../../engine/audio/audio';
 import { input, resetInput, showAwakeButton } from '../../engine/input';
 import { resetPerf } from '../../engine/perf';
+import { usePs2Sets } from '../../engine/sprites';
 import { VIEW_H, VIEW_W } from '../config';
-import { STAGES, SURVIVAL } from '../data/stages';
+import { foeTypes, STAGES, SURVIVAL } from '../data/stages';
 import type { Game, Scene, StageParams } from '../game';
 import { applyResult, evaluate } from '../progress';
 import { autoSave } from '../save';
@@ -29,6 +30,19 @@ export function createStageScene(game: Game): StageScene {
   let world: World | null = null;
   let vfx = new Vfx();
   let paused = false;
+  let busy = false;
+  /** 開いてある敵の種類。変わったときだけ開き直す */
+  let opened = '';
+
+  /** 出番のある敵の絵だけを開いておく */
+  function openFoes(current: World): Promise<void> | null {
+    // 倒れて消えるまでは画面に残るため、今いる敵も含める
+    const present = current.fighters.flatMap((f) => (f.kind === 'enemy' ? [f.type] : []));
+    const types = [...new Set([...foeTypes(current.stage, current.director.survivalWave), ...present])].sort();
+    if (types.join() === opened) return null;
+    opened = types.join();
+    return usePs2Sets(types);
+  }
 
   function finish(result: StageResult): void {
     const ev = evaluate(result);
@@ -73,6 +87,12 @@ export function createStageScene(game: Game): StageScene {
         { ...params, classic: game.classicRules },
       );
       vfx = new Vfx();
+      const current = world;
+      opened = '';
+      busy = true;
+      void openFoes(current)?.then(() => {
+        if (world === current) busy = false;
+      });
       resetPerf();
       prepareBackground(stage.bg);
       playBgm(stage.bgm);
@@ -92,6 +112,8 @@ export function createStageScene(game: Game): StageScene {
       pauseButton.onclick = null;
       hideBanner();
       world = null;
+      busy = false;
+      void usePs2Sets([]);
     },
     autoPause() {
       if (world && !paused) setPaused(true);
@@ -102,6 +124,7 @@ export function createStageScene(game: Game): StageScene {
       const current = world;
       current.update(input, presses);
       vfx.update(current);
+      if (current.stage.survival) void openFoes(current);
       showAwakeButton(current.player.canAwaken);
     },
     render(ctx) {
@@ -111,6 +134,9 @@ export function createStageScene(game: Game): StageScene {
         ctx.fillStyle = 'rgba(0,0,0,0.5)';
         ctx.fillRect(0, 0, VIEW_W, VIEW_H);
       }
+    },
+    get busy() {
+      return busy;
     },
     get world() {
       return world;

@@ -150,7 +150,7 @@ function drawReflections(g: Ctx, world: World, entities: Entity[], camX: number,
       drawSprite(g, e.sheet, e.frame, x, y, { alpha, sy: -0.62 });
       continue;
     }
-    const look = lookOf(e, world.cleared);
+    const look = lookOf(e, world.clearedFor);
     if (look) drawLook(g, { ...look, sy: look.sy * -0.62, dy: look.dy * -0.62 }, x, y, undefined, alpha);
   }
 }
@@ -166,7 +166,7 @@ function drawEntity(g: Ctx, world: World, e: Entity, camX: number, offY: number,
     drawSprite(g, e.sheet, e.frame, x, y, { flip, tint: e.flash > 0 ? '#ffffff' : undefined });
     return;
   }
-  const look = lookOf(e, world.cleared);
+  const look = lookOf(e, world.clearedFor);
   if (!look) return;
 
   let [left, right] = rim;
@@ -188,7 +188,7 @@ function drawEntity(g: Ctx, world: World, e: Entity, camX: number, offY: number,
   if (e.kind === 'enemy' && !e.isBoss && e.d.knife && !look.name) drawKnife(g, e, x, y);
   if (e.kind === 'player' && e.weapon && e.state !== 'sp') drawWeapon(g, e, look, x, y);
   // 覚醒中は食べる絵がないため、手元に食べ物を描き足す
-  if (e.kind === 'player' && e.state === 'heal' && e.awakened && e.meal && e.t < HEAL_MOTION.eat) {
+  if (e.kind === 'player' && e.state === 'heal' && e.awakened && !look.ps2 && e.meal && e.t < HEAL_MOTION.eat) {
     drawSprite(g, 'props', ITEMS[e.meal].frame, x + e.face * 12, y - 34, { flip });
   }
 }
@@ -231,6 +231,8 @@ function drawKnife(g: Ctx, foe: Foe, x: number, y: number): void {
 
 function drawWeapon(g: Ctx, player: Player, look: Look, x: number, y: number): void {
   const weapon = WEAPONS[player.weapon!.type];
+  // PS2 素材は、武器を持つ絵に武器が描き込まれている
+  if (look.ps2) return;
   const hand = look.name ? handOf(look) : WEAPON_HAND[player.frame];
   if (!hand) return;
   const [gripX, gripY] = weapon.grip;

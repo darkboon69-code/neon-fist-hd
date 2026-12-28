@@ -35,6 +35,13 @@ export class Fighter {
   minX = -Infinity;
   maxX = Infinity;
   hurtCount = 0;
+  // ここから 3 つは絵を選ぶためだけに使い、ゲームの判断には使わない
+  /** 進んだ距離の合計。後ずさりでは減る */
+  odo = 0;
+  /** 技を出したときの向き。回転技で裏返しながら進む face の代わりに使う */
+  aim = 1;
+  /** 最後の被弾が腹より下だった */
+  hurtLow = false;
 
   constructor(
     readonly sheet: SheetId,
@@ -49,6 +56,7 @@ export class Fighter {
 
   startAttack(move: Move, name = ''): void {
     this.attack = { move, name, t: 0, hit: new Set() };
+    this.aim = this.face;
     this.setState('attack');
   }
 
@@ -93,6 +101,7 @@ export class Fighter {
   protected physics(world: World): void {
     this.x += this.vx;
     this.z += this.vz;
+    this.odo += Math.hypot(this.vx, this.vz) * (this.vx * this.face < 0 ? -1 : 1);
     if (this.y > 0 || this.vy > 0) {
       this.vy -= GRAVITY;
       this.y += this.vy;
