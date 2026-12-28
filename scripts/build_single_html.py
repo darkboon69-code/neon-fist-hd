@@ -11,6 +11,7 @@ import argparse
 import json
 import shutil
 import subprocess
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -57,6 +58,7 @@ TRAILS = {"knife/attack": [[(0, 0), (384, 0), (384, 165), (0, 165)]]}
 ANCHOR_SHIFT = {
     "awaken/awakenStraight": -28,
     "player/omniCharge": -14, "player/omniRushA": -14, "player/omniRushB": -14,
+    "awaken/kick1": -14, "awaken/kick2": -14, "awaken/kick3": -14, "awaken/kick4": -14,
 }
 # あれば使う 1 コマだけの追加画像（白背景・右向き。シートのセルと同じ構図）
 EXTRAS = [("player", "highKick", 3.65, "player_normal_highkick")]
@@ -77,7 +79,7 @@ SPRITES = [
     ("05_player_heal_items_3f.png", 3, "trunk", [("player", "eatNikuman:9.1 eatRamen:9.1 healed:9.1")]),
     ("06_player_special_omni_rush_4f.png", 4, "head", [("player", "omniCharge:5 omniRushA:5 omniRushB:5 omniFinish:5")]),
     ("07_player_jump_tatsumaki_4f.png", 4, "head", [("player", "tatsumaki1:6.8 tatsumaki2:6.8 tatsumaki3:6.8 tatsumaki4:6.8")]),
-    ("08_awaken_jump_tatsumaki_4f.png", 4, "head", [("awaken", "tatsumaki1:6.8 tatsumaki2:6.8 tatsumaki3:6.8 tatsumaki4:6.8")]),
+    ("08_awaken_jump_tatsumaki_4f.png", 4, "head", [("awaken", "tatsumaki1:13.6 tatsumaki2:13.6 tatsumaki3:13.6 tatsumaki4:13.6")]),
     ("09_enemies_regular_walk_4x3.png", 3, "trunk", [
         ("grunt", "walk1:3.58 walk2:3.58 walk3:3.58"),
         ("heavy", "walk1:3.05 walk2:3.05 walk3:3.05"),
@@ -90,15 +92,26 @@ SPRITES = [
         ("sosui", "walk1:3.05 walk2:3.05 walk3:3.05"),
     ]),
     ("11_enemies_regular_down_getup_4x2.png", 2, "body", [
-        ("grunt", "down:4.6 getup:4.6"),
-        ("heavy", "down:3.9 getup:3.9"),
-        ("knife", "down:4.6 getup:4.6"),
-        ("speed", "down:4.6 getup:4.6"),
+        ("grunt", "down:9.2 getup:9.2"),
+        ("heavy", "down:7.8 getup:7.8"),
+        ("knife", "down:9.2 getup:9.2"),
+        ("speed", "down:9.2 getup:9.2"),
     ]),
     ("12_enemies_boss_down_getup_3x2.png", 2, "body", [
-        ("bancho", "down:4.9 getup:4.1"),
-        ("yojimbo", "down:4.9 getup:4.1"),
-        ("sosui", "down:4.9 getup:4.1"),
+        ("bancho", "down:9.8 getup:8.2"),
+        ("yojimbo", "down:9.8 getup:8.2"),
+        ("sosui", "down:9.8 getup:8.2"),
+    ]),
+    ("13_awaken_attack_kicks_4f.png", 4, "head", [("awaken", "kick1:10.3 kick2:10.3 kick3:10.3 kick4:10.3")]),
+    ("14_awaken_weapon_attack_2x2.png", 2, "body", [
+        ("awaken", "pipeWindup:9.7 pipeSwing:9.7"),
+        ("awaken", "bokkenWindup:9.7 bokkenSwing:9.7"),
+    ]),
+    ("15_awaken_pipe_idle_walk_4f.png", 4, "trunk", [
+        ("awaken", "pipeIdle:16.8 pipeWalk1:16.8 pipeWalk2:16.8 pipeWalk3:16.8"),
+    ]),
+    ("16_awaken_bokken_idle_walk_4f.png", 4, "trunk", [
+        ("awaken", "bokkenIdle:15.4 bokkenWalk1:15.4 bokkenWalk2:15.4 bokkenWalk3:15.4"),
     ]),
 ]
 # 書き出す細かさの上限（論理座標 1 あたりのピクセル数）
@@ -246,52 +259,74 @@ def components(mask):
     return labels
 
 
-def split_row(alpha, cols):
-    """1 行分を列ごとの持ち主（1〜cols）に分ける。腕や効果がセルの境目を越えていても切らない"""
-    w = alpha.shape[1] / cols
-    empty = ~(alpha > 8).any(axis=0)
-    cuts = []
-    for i in range(1, cols):
-        near = [x for x in range(int((i - 0.12) * w), int((i + 0.12) * w)) if empty[x]]
-        cuts.append(min(near, key=lambda x: abs(x - i * w)) if near else i * w)
+def spread_owner(owner, faint, steps):
+    """持ち主の決まった画素から、つながった淡い画素へ持ち主を広げる"""
+    for _ in range(steps):
+        spread = owner.copy()
+        for source, target in (
+            (np.s_[:-1, :], np.s_[1:, :]), (np.s_[1:, :], np.s_[:-1, :]),
+            (np.s_[:, :-1], np.s_[:, 1:]), (np.s_[:, 1:], np.s_[:, :-1]),
+        ):
+            spread[target] = np.where(spread[target] == 0, owner[source], spread[target])
+        owner = np.where(faint, spread, 0)
+    return owner
+
+
+def split_sheet(alpha, rows, cols):
+    """シートの画素をコマごとの持ち主（1〜rows*cols、左上から）に分ける。腕や炎がセルの境目を越えていても切らない"""
+    height, width = alpha.shape
+    ys, xs = np.arange(height), np.arange(width)
     labels = components(alpha > 150)
     count = np.bincount(labels.ravel())
-    center = np.bincount(labels.ravel(), np.tile(np.arange(alpha.shape[1]), alpha.shape[0])) / np.maximum(count, 1)
-    table = np.searchsorted(cuts, center) + 1
-    table[0] = 0
-    owner = table[labels]
-    # 輪郭のにじみや淡い効果は、いちばん近い持ち主に付ける
+    total = np.maximum(count, 1)
+    middle = np.bincount(labels.ravel(), np.repeat(ys, width)) / total
+    center = np.bincount(labels.ravel(), np.tile(xs, height)) / total
+    table = (middle * rows // height * cols + center * cols // width + 1).astype(np.int32)
+    table[0] = count[0] = 0
+    bodies = [int(np.argmax(np.where(table == i + 1, count, 0))) for i in range(rows * cols)]
+    # 小さな炎や火の粉は、セルの位置ではなく、いちばん近い大きな絵の持ち物とみなす
+    large = count >= count[bodies].min() * 0.02
+    spots = np.argwhere(large[labels[::4, ::4]]) * 4
+    near = labels[spots[:, 0], spots[:, 1]]
+    for label in np.flatnonzero((count > 0) & ~large):
+        gap = ((spots - (middle[label], center[label])) ** 2).sum(axis=1)
+        table[label] = table[near[gap.argmin()]]
+    # 輪郭のにじみや淡い効果も近い持ち主に付ける。遠くまでは粗い画像で広げる
     faint = alpha > 0
-    for _ in range(40):
-        spread = owner.copy()
-        for shifted, target in (
-            (owner[:-1], np.s_[1:, :]), (owner[1:], np.s_[:-1, :]),
-            (owner[:, :-1], np.s_[:, 1:]), (owner[:, 1:], np.s_[:, :-1]),
-        ):
-            spread[target] = np.where(spread[target] == 0, shifted, spread[target])
-        owner = np.where(faint, spread, 0)
-    rest = faint & (owner == 0)
-    owner[rest] = (np.searchsorted(cuts, np.arange(alpha.shape[1])) + 1)[np.nonzero(rest)[1]]
+    owner = spread_owner(table[labels], faint, 8)
+    small = (height // 4, width // 4)
+    crop = np.s_[:small[0] * 4, :small[1] * 4]
+    coarse = owner[crop].reshape(small[0], 4, small[1], 4).max(axis=(1, 3))
+    coarse = spread_owner(coarse, np.ones(small, bool), 40).repeat(4, axis=0).repeat(4, axis=1)
+    owner[crop] = np.where(faint[crop] & (owner[crop] == 0), coarse, owner[crop])
+    rest = np.nonzero(faint & (owner == 0))
+    owner[rest] = rest[0] * rows // height * cols + rest[1] * cols // width + 1
     return owner
+
+
+def sheet_cells(entry):
+    file, cols, anchor, layout = entry
+    path = SRC / "sprites" / file
+    if not path.exists():
+        print(f"素材なし（代わりの絵で動きます）: {path.relative_to(ROOT)}")
+        return []
+    sheet = np.asarray(Image.open(path).convert("RGBA"))
+    owner = split_sheet(sheet[..., 3], len(layout), cols)
+    out = []
+    for r, (group, names) in enumerate(layout):
+        for i, item in enumerate(names.split()):
+            name, density = item.split(":")
+            cell = sheet.copy()
+            cell[owner != r * cols + i + 1] = 0
+            out.append((f"{group}/{name}", *fit_sprite(cell, anchor, float(density))))
+    return out
 
 
 def sprite_cells():
     """透過済みシートのコマを (キー, 画像, 基準点, 細かさ) にして返す"""
-    for file, cols, anchor, layout in SPRITES:
-        path = SRC / "sprites" / file
-        if not path.exists():
-            print(f"素材なし（代わりの絵で動きます）: {path.relative_to(ROOT)}")
-            continue
-        sheet = np.asarray(Image.open(path).convert("RGBA"))
-        h = sheet.shape[0] // len(layout)
-        for r, (group, names) in enumerate(layout):
-            row = sheet[r * h:(r + 1) * h]
-            owner = split_row(row[..., 3], cols)
-            for i, item in enumerate(names.split()):
-                name, density = item.split(":")
-                cell = row.copy()
-                cell[owner != i + 1] = 0
-                yield (f"{group}/{name}", *fit_sprite(cell, anchor, float(density)))
+    with ProcessPoolExecutor() as pool:
+        for found in pool.map(sheet_cells, SPRITES):
+            yield from found
 
 
 def fit_sprite(rgba, anchor, density):

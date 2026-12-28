@@ -27,6 +27,8 @@ const CLASSIC_COMBO: ComboMove[] = ['jab', 'straight', 'upper'];
 const DOUBLE_TAP_FRAMES = 14;
 const HURT_FRAMES = 16;
 const SP_STATES = ['idle', 'walk', 'dash', 'hurt', 'attack', 'grab', 'heal'];
+/** 覚醒中、素手なら炎の蹴りになる攻撃 */
+const KICK_MOVES = [...COMBO, 'dashAtk'];
 const WEAPON_MOVES = ['jab', 'straight', 'dashAtk'];
 /** 行動の速さを変えない状態（変身の長さは演出に合わせて固定） */
 const FIXED_SPEED = 'awaken';
@@ -108,6 +110,11 @@ export class Player extends Fighter {
     return this.awakened ? AWAKEN.speed : 1;
   }
 
+  /** 覚醒中の炎の蹴りを出している */
+  get flameKicking(): boolean {
+    return this.awakened && this.state === 'attack' && !this.swinging && KICK_MOVES.includes(this.attack?.name ?? '');
+  }
+
   gainAura(amount: number): void {
     if (!this.awakened) this.aura = Math.min(AURA.max, this.aura + amount);
   }
@@ -119,6 +126,10 @@ export class Player extends Fighter {
       const { reach } = WEAPONS[this.weapon.type];
       if (this.face > 0) box.x1 += reach;
       else box.x0 -= reach;
+    }
+    if (box && this.flameKicking) {
+      if (this.face > 0) box.x1 = Math.max(box.x1, this.x + AWAKEN.kickReach);
+      else box.x0 = Math.min(box.x0, this.x - AWAKEN.kickReach);
     }
     return box;
   }
