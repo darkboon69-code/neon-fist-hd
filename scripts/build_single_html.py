@@ -57,6 +57,7 @@ TRAILS = {"knife/attack": [[(0, 0), (384, 0), (384, 165), (0, 165)]]}
 ANCHOR_SHIFT = {
     "awaken/awakenStraight": -28,
     "player/omniCharge": -14, "player/omniRushA": -14, "player/omniRushB": -14,
+    "awaken/kick1": -14, "awaken/kick2": -14, "awaken/kick3": -14, "awaken/kick4": -14,
 }
 # あれば使う 1 コマだけの追加画像（白背景・右向き。シートのセルと同じ構図）
 EXTRAS = [("player", "highKick", 3.65, "player_normal_highkick")]
@@ -100,6 +101,7 @@ SPRITES = [
         ("yojimbo", "down:9.8 getup:8.2"),
         ("sosui", "down:9.8 getup:8.2"),
     ]),
+    ("13_awaken_attack_kicks_4f.png", 4, "head", [("awaken", "kick1:10.3 kick2:10.3 kick3:10.3 kick4:10.3")]),
 ]
 # 書き出す細かさの上限（論理座標 1 あたりのピクセル数）
 SPRITE_DENSITY = 4.0

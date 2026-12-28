@@ -558,5 +558,25 @@
   "ax": 175.1,
   "ay": 261.0,
   "density": 4.0
+ },
+ "awaken/kick1": {
+  "ax": 63.3,
+  "ay": 278.8,
+  "density": 4.0
+ },
+ "awaken/kick2": {
+  "ax": 78.8,
+  "ay": 294.0,
+  "density": 4.0
+ },
+ "awaken/kick3": {
+  "ax": 70.1,
+  "ay": 297.5,
+  "density": 4.0
+ },
+ "awaken/kick4": {
+  "ax": 142.5,
+  "ay": 313.4,
+  "density": 4.0
  }
 }

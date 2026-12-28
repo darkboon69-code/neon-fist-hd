@@ -125,6 +125,14 @@ function strike(p: Player, a: boolean): Choice {
   const { name, t, move } = p.attack!;
   // 出だしは引いて、当たる瞬間に踏み込む
   const push: Pose = t < move.startup ? { dx: -2, rot: -0.04 } : { dx: Math.max(0, 3 - (t - move.startup) * 0.4) };
+  if (p.flameKicking && cell('awaken', 'kick1')) {
+    // コンボの 1 段目から順に: 踏み込み蹴り → 連続蹴り A → 連続蹴り B → 蹴り上げ。ダッシュ攻撃は踏み込み蹴り
+    let step = Math.max(0, ['jab', 'straight', 'highKick', 'upper'].indexOf(name)) + 1;
+    // 連続蹴りは A と B を素早く入れ替え、何度も蹴っているように見せる
+    const flurry = t < move.startup + move.active + 5 && ((t / 3) | 0) % 2 === 1;
+    if (flurry && (step === 2 || step === 3)) step = 5 - step;
+    return [`kick${step}`, push];
+  }
   if (p.swinging && !a) {
     const swing = p.swinging + (t < move.startup ? 'Windup' : 'Swing');
     if (cell('player', swing)) return [swing, push];
