@@ -83,7 +83,7 @@ export function createResultScene(game: Game): Scene<ResultParams> {
       );
     },
     render(ctx) {
-      ctx.drawImage(pictures.bg_title.img, 0, 0);
+      ctx.drawImage(pictures.bg_title, 0, 0, VIEW_W, VIEW_H);
       ctx.fillStyle = 'rgba(4,0,16,0.6)';
       ctx.fillRect(0, 0, VIEW_W, VIEW_H);
     },

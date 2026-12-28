@@ -17,7 +17,8 @@ function inlineIcon(): Plugin {
 }
 
 export default defineConfig({
+  root: 'src',
   base: './',
   plugins: [inlineIcon(), viteSingleFile()],
-  build: { target: ['es2020', 'safari15'] },
+  build: { outDir: '../dist', emptyOutDir: true, target: ['es2020', 'safari15'] },
 });

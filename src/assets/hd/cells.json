@@ -1,0 +1,242 @@
+{
+ "player/idle1": {
+  "ax": 76.0,
+  "ay": 260.0,
+  "density": 3.65
+ },
+ "player/walk1": {
+  "ax": 66.0,
+  "ay": 261.0,
+  "density": 3.65
+ },
+ "player/walk3": {
+  "ax": 67.0,
+  "ay": 262.0,
+  "density": 3.65
+ },
+ "player/dash": {
+  "ax": 111.0,
+  "ay": 222.0,
+  "density": 3.65
+ },
+ "player/jab": {
+  "ax": 91.0,
+  "ay": 251.0,
+  "density": 3.65
+ },
+ "player/straight": {
+  "ax": 109.0,
+  "ay": 245.0,
+  "density": 3.65
+ },
+ "player/upper": {
+  "ax": 69.0,
+  "ay": 269.0,
+  "density": 3.65
+ },
+ "player/jumpKick": {
+  "ax": 93.5,
+  "ay": 193.0,
+  "density": 3.65
+ },
+ "player/specialRush": {
+  "ax": 114.0,
+  "ay": 202.0,
+  "density": 3.65
+ },
+ "player/grab": {
+  "ax": 100.0,
+  "ay": 240.0,
+  "density": 3.65
+ },
+ "player/hurt": {
+  "ax": 73.0,
+  "ay": 248.0,
+  "density": 3.65
+ },
+ "player/down": {
+  "ax": 130.0,
+  "ay": 96.0,
+  "density": 3.65
+ },
+ "awaken/awakenTransform": {
+  "ax": 119.0,
+  "ay": 272.0,
+  "density": 3.65
+ },
+ "awaken/awakenIdle": {
+  "ax": 76.0,
+  "ay": 265.0,
+  "density": 3.65
+ },
+ "awaken/awakenWalk": {
+  "ax": 66.0,
+  "ay": 262.0,
+  "density": 3.65
+ },
+ "awaken/awakenDash": {
+  "ax": 142.0,
+  "ay": 222.0,
+  "density": 3.65
+ },
+ "awaken/highKick": {
+  "ax": 80.0,
+  "ay": 247.9,
+  "density": 3.65
+ },
+ "awaken/awakenJab": {
+  "ax": 136.0,
+  "ay": 245.0,
+  "density": 3.65
+ },
+ "awaken/awakenStraight": {
+  "ax": 111.0,
+  "ay": 248.0,
+  "density": 3.65
+ },
+ "awaken/awakenUpper": {
+  "ax": 87.0,
+  "ay": 274.0,
+  "density": 3.65
+ },
+ "awaken/awakenTornadoKick": {
+  "ax": 119.0,
+  "ay": 201.0,
+  "density": 3.65
+ },
+ "awaken/awakenSuperFinisher": {
+  "ax": 140.0,
+  "ay": 253.0,
+  "density": 3.65
+ },
+ "awaken/awakenHurt": {
+  "ax": 71.0,
+  "ay": 248.0,
+  "density": 3.65
+ },
+ "awaken/awakenVictory": {
+  "ax": 95.0,
+  "ay": 273.0,
+  "density": 3.65
+ },
+ "grunt/idle": {
+  "ax": 77.0,
+  "ay": 204.0,
+  "density": 2.85
+ },
+ "grunt/attack": {
+  "ax": 96.0,
+  "ay": 202.0,
+  "density": 2.85
+ },
+ "grunt/hurt": {
+  "ax": 82.0,
+  "ay": 199.0,
+  "density": 2.85
+ },
+ "knife/idle": {
+  "ax": 77.0,
+  "ay": 199.0,
+  "density": 2.85
+ },
+ "knife/attack": {
+  "ax": 115.0,
+  "ay": 184.0,
+  "density": 2.85
+ },
+ "knife/hurt": {
+  "ax": 74.0,
+  "ay": 195.0,
+  "density": 2.85
+ },
+ "heavy/idle": {
+  "ax": 85.0,
+  "ay": 202.0,
+  "density": 2.4
+ },
+ "heavy/attack": {
+  "ax": 88.0,
+  "ay": 202.0,
+  "density": 2.4
+ },
+ "heavy/hurt": {
+  "ax": 97.0,
+  "ay": 205.0,
+  "density": 2.4
+ },
+ "speed/idle": {
+  "ax": 87.0,
+  "ay": 167.0,
+  "density": 2.85
+ },
+ "speed/attack": {
+  "ax": 100.0,
+  "ay": 160.0,
+  "density": 2.85
+ },
+ "speed/hurt": {
+  "ax": 110.0,
+  "ay": 199.0,
+  "density": 2.85
+ },
+ "bancho/idle": {
+  "ax": 103.0,
+  "ay": 260.0,
+  "density": 3.0
+ },
+ "bancho/attack": {
+  "ax": 113.0,
+  "ay": 247.0,
+  "density": 3.0
+ },
+ "bancho/special": {
+  "ax": 136.0,
+  "ay": 244.0,
+  "density": 3.0
+ },
+ "bancho/hurt": {
+  "ax": 100.0,
+  "ay": 253.0,
+  "density": 3.0
+ },
+ "yojimbo/idle": {
+  "ax": 95.0,
+  "ay": 258.0,
+  "density": 3.0
+ },
+ "yojimbo/attack": {
+  "ax": 101.0,
+  "ay": 249.0,
+  "density": 3.0
+ },
+ "yojimbo/special": {
+  "ax": 133.0,
+  "ay": 212.0,
+  "density": 3.0
+ },
+ "yojimbo/hurt": {
+  "ax": 89.0,
+  "ay": 258.0,
+  "density": 3.0
+ },
+ "sosui/idle": {
+  "ax": 89.0,
+  "ay": 270.0,
+  "density": 3.0
+ },
+ "sosui/attack": {
+  "ax": 117.0,
+  "ay": 259.0,
+  "density": 3.0
+ },
+ "sosui/special": {
+  "ax": 120.0,
+  "ay": 265.0,
+  "density": 3.0
+ },
+ "sosui/hurt": {
+  "ax": 93.0,
+  "ay": 253.0,
+  "density": 3.0
+ }
+}

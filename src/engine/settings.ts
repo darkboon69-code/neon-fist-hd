@@ -15,6 +15,8 @@ const DEFAULTS = {
   btnX: 0,
   btnY: 0,
   alpha: 0.55,
+  /** standard: 960×540 / high: 1280×720 */
+  quality: 'standard',
 };
 
 export type RangeSetting = 'bgm' | 'se' | 'voice' | 'padX' | 'padY' | 'btnX' | 'btnY' | 'alpha';
@@ -44,6 +46,7 @@ export function loadSettings(): void {
     settings[key] = Math.min(max, Math.max(min, settings[key]));
   }
   if (settings.padMode !== 'fixed') settings.padMode = 'floating';
+  if (settings.quality !== 'high') settings.quality = 'standard';
 }
 
 export function saveSettings(): void {

@@ -45,10 +45,16 @@ export function openSettingsMenu(): void {
       commit();
       redraw();
     };
+    const toggleQuality = () => {
+      settings.quality = settings.quality === 'high' ? 'standard' : 'high';
+      commit();
+      redraw();
+    };
     body.append(
       h('div.bar', {}, [
         button(`サウンド: ${settings.muted ? 'OFF' : 'ON'}`, toggleSound, { sm: true }),
         button(`パッド: ${settings.padMode === 'fixed' ? '固定' : 'フローティング'}`, togglePad, { sm: true }),
+        button(`画質: ${settings.quality === 'high' ? '高画質' : '標準'}`, toggleQuality, { sm: true }),
       ]),
       slider('SE 音量', 'se', 0, 1, 0.05, () => playSe('hit')),
       slider('BGM 音量', 'bgm', 0, 1, 0.05),

@@ -1,7 +1,8 @@
-// 現行版（reference/）と dist/ に同じ乱数・同じ入力を与え、毎フレームのゲーム状態と、
-// 一定間隔の画面ピクセルが完全に一致するかを調べる。
-//   npm run build && npm run test:parity [-- --no-pixels]
-// 見た目や仕様を意図的に変えたあとは一致しなくなる。描画だけを変えた段階では --no-pixels を使う。
+// 現行版（reference/）と dist/ に同じ乱数・同じ入力を与え、毎フレームのゲーム状態が
+// 完全に一致するかを調べる。画面は HD 化で変わるため比べず、描画中に例外が出ないことだけを確かめる。
+// 主人公の技は HD 版で変わったため、新版は classicRules（現行版の技）で動かす。
+//   npm run build && npm run test:parity
+// 仕様を意図的に変えたあとは一致しなくなる。
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { execSync } from 'node:child_process';
@@ -16,7 +17,6 @@ try {
   playwright = require(join(execSync('npm root -g', { encoding: 'utf8' }).trim(), 'playwright'));
 }
 
-const checkPixels = !process.argv.includes('--no-pixels');
 const FRAMES = 20000;
 
 // tough は毎フレーム体力を戻し、最後まで通す。continues はエンディングの分岐を変える
@@ -38,12 +38,16 @@ const MUST_COVER =
 
 const reference = readFileSync('reference/neon_fist_brawler.html', 'utf8')
   // 参照されない攻撃 ID に乱数を使っており、乱数列がずれるため固定値にする
-  .replace('id:Math.random()', 'id:0');
+  .replace('id:Math.random()', 'id:0')
+  // HD 版で絵に合わせて変えた呼び名
+  .replaceAll('鉄パイプの番長', '番長')
+  .replaceAll('二刀流の用心棒', '用心棒');
 const current = readFileSync('dist/index.html', 'utf8');
 
 /** ページ内で実行する。実時間のループを止め、1 フレームずつ手動で進める */
-function runScenario({ params, seed, weak, tough, continues = 0, frames, checkPixels }) {
+function runScenario({ params, seed, weak, tough, continues = 0, frames }) {
   const game = window.__game;
+  game.classicRules = true;
   const input = window.__input;
   const makeRandom = (s) => () => {
     s = (s + 0x6d2b79f5) | 0;
@@ -66,7 +70,7 @@ function runScenario({ params, seed, weak, tough, continues = 0, frames, checkPi
   game.goto('stage', params);
   const ctx = document.getElementById('game').getContext('2d');
   const states = [];
-  const pixels = [];
+  let rendered = 0;
   const seen = new Set();
   const num = (v) => (typeof v === 'number' ? Math.round(v * 1e6) / 1e6 : v);
   const fighter = (f) =>
@@ -128,19 +132,15 @@ function runScenario({ params, seed, weak, tough, continues = 0, frames, checkPi
         document.getElementById('banner').textContent,
       ].join('|'),
     );
-    if (checkPixels && i % 10 === 0) {
-      ctx.imageSmoothingEnabled = false;
+    if (i % 20 === 0) {
       game.scene.render(ctx);
-      const data = new Uint32Array(ctx.getImageData(0, 0, 320, 180).data.buffer);
-      let h = 0;
-      for (const v of data) h = (Math.imul(h, 31) + v) | 0;
-      pixels.push(h);
+      rendered++;
     }
   }
   const { savedAt, ...progress } = game.progress;
   return {
     states,
-    pixels,
+    rendered,
     scene: game.sceneName,
     ui: document.getElementById('ui').innerText,
     progress: JSON.stringify(progress),
@@ -173,14 +173,12 @@ let failed = false;
 /** 新旧のページを 1 組開いて 1 シナリオを比較し、報告する行を返す */
 async function compare(scenario) {
   const [ref, cur] = await Promise.all([openGame(browser, reference), openGame(browser, current)]);
-  const args = { ...scenario, frames: FRAMES, checkPixels };
+  const args = { ...scenario, frames: FRAMES };
   const [a, b] = await Promise.all([ref, cur].map(({ page }) => page.evaluate(runScenario, args)));
   const problems = [];
   const at = a.states.findIndex((s, i) => s !== b.states[i]);
   if (at >= 0) problems.push(`状態が ${at} フレーム目で不一致\n  現行: ${a.states[at]}\n  新版: ${b.states[at]}`);
   if (a.states.length !== b.states.length) problems.push(`長さが違う: ${a.states.length} / ${b.states.length}`);
-  const px = a.pixels.findIndex((h, i) => h !== b.pixels[i]);
-  if (px >= 0) problems.push(`画面が ${px * 10} フレーム目で不一致`);
   for (const key of ['scene', 'ui', 'progress']) {
     if (a[key] !== b[key]) problems.push(`${key} が不一致\n  現行: ${a[key]}\n  新版: ${b[key]}`);
   }
@@ -188,7 +186,7 @@ async function compare(scenario) {
   b.seen.forEach((s) => covered.add(s));
   failed ||= problems.length > 0;
   await Promise.all([ref.page.close(), cur.page.close()]);
-  const count = `${b.states.length} フレーム / 画面 ${b.pixels.length} 枚`;
+  const count = `${b.states.length} フレーム / 描画 ${b.rendered} 回`;
   const title = b.ui.split('\n')[0];
   return [`${problems.length ? 'NG' : 'OK'} ${scenario.name}: ${count} → ${b.scene} ${title}`, ...problems];
 }

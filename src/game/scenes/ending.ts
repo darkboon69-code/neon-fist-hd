@@ -1,8 +1,8 @@
 import { playBgm } from '../../engine/audio/audio';
-import { pictures } from '../../engine/sprites';
 import { VIEW_H, VIEW_W } from '../config';
 import type { Game, Scene } from '../game';
 import type { EndingId } from '../progress';
+import { drawBackground } from '../render/background';
 import { at, button, clearUi, h, mount, u } from '../ui/dom';
 
 const STORY: Record<EndingId, string[]> = {
@@ -60,7 +60,7 @@ export function createEndingScene(game: Game): Scene<EndingId> {
       t++;
     },
     render(ctx) {
-      ctx.drawImage(pictures.bg_stage3.img, 0, 0);
+      drawBackground(ctx, 'rooftop', 300 + t * 0.15, 0, t);
       ctx.fillStyle = 'rgba(10,0,20,0.55)';
       ctx.fillRect(0, 0, VIEW_W, VIEW_H);
       // 夜明けの光が少しずつ差す

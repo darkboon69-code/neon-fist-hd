@@ -19,6 +19,10 @@ export interface HitSpec {
   finisher?: boolean;
   /** 画面の揺れ [強さ, フレーム数] */
   shake?: [number, number];
+  /** ヒットストップの長さ（省略時は重さで決まる） */
+  stop?: number;
+  /** 闘気ゲージの増え方（省略時は AURA.hit） */
+  aura?: number;
 }
 
 /** 発生・持続・硬直と攻撃判定を持つ技 */
@@ -33,6 +37,8 @@ export interface Move extends HitSpec {
   /** 飛びかかりの速度 [前方, 上方] */
   leap?: [number, number];
   spin?: boolean;
+  /** この間隔（フレーム）で同じ相手にもう一度当たる */
+  every?: number;
   /** 地を走る衝撃波を出す */
   wave?: boolean;
 }

@@ -18,11 +18,7 @@ function layout(): void {
   const h = bounds.height || window.innerHeight;
   const portrait = h > w;
 
-  // 整数倍を優先し、余白が大きくなりすぎるときだけ端数倍にする
-  const fit = Math.min(w / BASE_W, h / BASE_H);
-  let scale = Math.floor(fit);
-  if (scale < 1 || ((scale * BASE_W) / w < 0.8 && (scale * BASE_H) / h < 0.8)) scale = fit;
-
+  const scale = Math.min(w / BASE_W, h / BASE_H);
   const sw = Math.round(BASE_W * scale);
   const sh = Math.round(BASE_H * scale);
   const x = Math.round((w - sw) / 2);

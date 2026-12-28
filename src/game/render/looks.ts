@@ -1,0 +1,223 @@
+// キャラクターの状態から、描くコマと傾き・伸び縮みを決める。
+// 敵の HD 素材は 3〜4 コマしかないため、歩きや溜めは動きをつけて補う。
+import type { CellSet } from '../../assets/manifest';
+import { cell, hasCells, legacyFrame, type DrawOptions, type Frame } from '../../engine/sprites';
+import { BOSS_FRAME } from '../config';
+import type { Boss } from '../entities/boss';
+import type { Enemy, Foe } from '../entities/enemy';
+import type { Player } from '../entities/player';
+
+type Pose = Pick<DrawOptions, 'rot' | 'sx' | 'sy'> & { dx?: number; dy?: number; flip?: boolean };
+
+export interface Look {
+  frame: Frame;
+  flip: boolean;
+  rot: number;
+  sx: number;
+  sy: number;
+  /** 足元からのずれ（dx は向いている方向が正） */
+  dx: number;
+  dy: number;
+  /** HD のコマ名。既存スプライトなら空 */
+  name: string;
+}
+
+type Choice = [string, Pose?];
+
+/** 仰向けに倒れた姿勢。のけぞりのコマを寝かせ、縦につぶして手足の浮きを抑える */
+const LYING: Pose = { rot: -1.42, dx: 31, dy: -8, sy: 0.66 };
+const FOE_LYING: Pose = { rot: -1.2, dx: 31, dy: -4, sy: 0.66 };
+const SPEED_LYING: Pose = { rot: -0.95, dx: 29, dy: -2, sy: 0.7 };
+
+export function lookOf(f: Player | Foe, cleared = false): Look | null {
+  const set = setOf(f);
+  const [name, pose = {}]: Choice = set ? choose(f, cleared) : [''];
+  const frame = (set && cell(set, name)) || legacyFrame(f.sheet, f.frame);
+  if (!frame) return null;
+  const { rot = 0, sx = 1, sy = 1, dx = 0, dy = 0, flip = false } = pose;
+  return { frame, flip: f.face < 0 !== flip, rot, sx, sy, dx, dy, name };
+}
+
+function setOf(f: Player | Foe): CellSet | null {
+  if (f.kind === 'enemy') return hasCells(f.type) ? f.type : null;
+  const awakened = f.awakened && hasCells('awaken');
+  return awakened ? 'awaken' : hasCells('player') ? 'player' : null;
+}
+
+function choose(f: Player | Foe, cleared: boolean): Choice {
+  if (f.kind === 'player') return playerPose(f, cleared);
+  return f.isBoss ? bossPose(f) : enemyPose(f);
+}
+
+const breathe = (t: number): Pose => ({ sy: 1 + Math.sin(t * 0.09) * 0.012 });
+const stride = (t: number): Pose => ({ rot: Math.sin(t * 0.36) * 0.045, dy: -Math.abs(Math.sin(t * 0.36)) * 2.2 });
+
+function playerPose(p: Player, cleared: boolean): Choice {
+  const { t } = p;
+  const a = p.awakened;
+  const pick = (normal: string, awakened: string) => (a ? awakened : normal);
+  switch (p.state) {
+    case 'walk':
+      return a
+        ? ['awakenWalk', stride(t * 0.7)]
+        : [(t >> 3) % 2 ? 'walk1' : 'walk3', { dy: -Math.abs(Math.sin(t * 0.39)) }];
+    case 'dash':
+      return [pick('dash', 'awakenDash'), stride(t * 1.3)];
+    case 'attack':
+      return strike(p, a);
+    case 'jump':
+      if (p.attack?.name === 'tatsumaki') {
+        // 左右を素早く入れ替えて回転に見せる
+        return [pick('specialRush', 'awakenTornadoKick'), { flip: (t >> 2) % 2 === 1 }];
+      }
+      if (p.attack) return [pick('jumpKick', 'awakenTornadoKick')];
+      return [pick('dash', 'awakenDash'), { rot: p.vy > 0 ? -0.12 : 0.05 }];
+    case 'sp':
+      return special(p, a);
+    case 'awaken':
+      return ['awakenTransform', { dx: (t >> 1) % 2 ? 0.8 : -0.8 }];
+    case 'pickup':
+    case 'getup':
+      return [pick('grab', 'awakenIdle'), { sy: 0.84 }];
+    case 'grab':
+      return t < 7 && p.held && p.held.flash > 0
+        ? [pick('walk1', 'awakenWalk'), { rot: -0.1, dx: 5, dy: -2 }]
+        : [pick('grab', 'awakenIdle')];
+    case 'throw':
+      return [pick('straight', 'awakenStraight')];
+    case 'hurt':
+      return [pick('hurt', 'awakenHurt')];
+    case 'air':
+      if (p.vy > 0) return [pick('hurt', 'awakenHurt'), { rot: -0.35 }];
+      return a ? ['awakenHurt', LYING] : ['down'];
+    case 'lie':
+    case 'dying':
+      return a ? ['awakenHurt', LYING] : ['down'];
+    default:
+      if (cleared && a) return ['awakenVictory', breathe(t)];
+      return [pick('idle1', 'awakenIdle'), breathe(t)];
+  }
+}
+
+function strike(p: Player, a: boolean): Choice {
+  const { name, t, move } = p.attack!;
+  // 出だしは引いて、当たる瞬間に踏み込む
+  const push: Pose = t < move.startup ? { dx: -2, rot: -0.04 } : { dx: Math.max(0, 3 - (t - move.startup) * 0.4) };
+  switch (name) {
+    case 'jab':
+      return [a ? 'awakenJab' : 'jab', push];
+    case 'highKick':
+    case 'rise':
+      if (a || cell('player', 'highKick')) return ['highKick', push];
+      // 上着ありのハイキックの絵がない間は、飛び蹴りを起こして使う
+      return ['jumpKick', { rot: -0.52, dx: -3, dy: -5 }];
+    case 'upper':
+      return [a ? 'awakenUpper' : 'upper', { dy: t < move.startup ? 2 : -Math.max(0, 5 - (t - move.startup) * 0.4) }];
+    default:
+      return [a ? 'awakenStraight' : 'straight', push];
+  }
+}
+
+function special(p: Player, a: boolean): Choice {
+  const { name, t, move } = p.attack!;
+  const shake = (t % 3) - 1;
+  if (name === 'special') return [a ? 'awakenTornadoKick' : 'specialRush'];
+  if (name === 'rush' || name === 'ultRush') {
+    if (a) return ['awakenSuperFinisher', { dx: shake * 1.6, dy: (t >> 1) % 2 ? -0.8 : 0 }];
+    return [(t >> 1) % 2 ? 'jab' : 'straight', { dx: shake * 1.4 }];
+  }
+  if (t < move.startup) return [a ? 'awakenIdle' : 'idle1', { dx: -5, rot: -0.12 }];
+  return [a ? 'awakenStraight' : 'straight', { dx: 7 }];
+}
+
+/** 攻撃のコマは、判定が消えて少したったら構えに戻す */
+const swinging = (f: Foe, hold = 12) => f.attack!.t < f.attack!.move.startup + f.attack!.move.active + hold;
+const tremble = (t: number) => ((t >> 1) % 2 ? 0.7 : -0.7);
+
+function enemyPose(e: Enemy): Choice {
+  const { t } = e;
+  const lying = e.type === 'speed' ? SPEED_LYING : FOE_LYING;
+  switch (e.state) {
+    case 'walk':
+      return ['idle', stride(t)];
+    case 'windup':
+      return ['idle', { rot: -0.13, dx: tremble(t) - 3 }];
+    case 'attack':
+      return swinging(e) ? ['attack'] : ['idle', { rot: 0.08 }];
+    case 'evade':
+      return ['idle', { rot: -0.18 }];
+    case 'getup':
+      return ['idle', { sy: 0.8 }];
+    case 'grabbed':
+      return ['hurt', { rot: 0.22, dx: tremble(t) * 0.5 }];
+    case 'hurt':
+      return ['hurt', { dx: e.flash > 0 ? tremble(t) * 2 : 0 }];
+    case 'air':
+      return ['hurt', e.vy > 0 ? { rot: -0.4 } : lying];
+    case 'lie':
+    case 'dying':
+      return ['hurt', lying];
+    default:
+      return ['idle', breathe(t)];
+  }
+}
+
+function bossPose(b: Boss): Choice {
+  const { t } = b;
+  switch (b.state) {
+    case 'walk':
+      return ['idle', stride(t * 0.8)];
+    case 'windup':
+      return ['idle', { rot: -0.15, dx: tremble(t) - 5, sy: 1.02 }];
+    case 'chargeWindup':
+      return ['idle', { rot: 0.12, dx: tremble(t) - 4, sy: 0.93 }];
+    case 'charge':
+      return ['special', { dy: -Math.abs(Math.sin(t * 0.5)) * 2 }];
+    case 'attack': {
+      const { move } = b.attack!;
+      if (!swinging(b, 16)) return ['idle', { rot: 0.07 }];
+      // 地面に叩きつける技は前へ大きく倒す。用心棒と総帥は必殺のコマを使う
+      if (move.spin) return ['special'];
+      if (move.frame !== BOSS_FRAME.slam) return ['attack'];
+      return b.type === 'bancho' ? ['attack', { rot: 0.24, dx: 4 }] : ['special'];
+    }
+    case 'guard':
+    case 'getup':
+      return ['idle', { sy: 0.9, rot: -0.06 }];
+    case 'backstep':
+      return ['idle', { rot: -0.2 }];
+    case 'taunt':
+      return ['idle', { sy: 1 + Math.sin(t * 0.4) * 0.03 }];
+    case 'hurt':
+      return ['hurt', { dx: b.flash > 0 ? tremble(t) * 2 : 0 }];
+    case 'air':
+      return ['hurt', b.vy > 0 ? { rot: -0.4 } : FOE_LYING];
+    case 'lie':
+    case 'dying':
+      return ['hurt', FOE_LYING];
+    default:
+      return ['idle', breathe(t)];
+  }
+}
+
+/** HD のコマで武器を握る手の位置（足元基準） */
+const HANDS: Record<string, [number, number]> = {
+  idle1: [19, 51],
+  walk1: [18, 47],
+  walk3: [17, 31],
+  dash: [21, 39],
+  jab: [31, 50],
+  straight: [32, 50],
+  upper: [17, 71],
+  jumpKick: [20, 30],
+  grab: [26, 47],
+  hurt: [22, 44],
+  awakenIdle: [18, 53],
+  awakenWalk: [17, 31],
+  awakenDash: [21, 39],
+  awakenJab: [30, 50],
+  awakenStraight: [33, 45],
+  awakenUpper: [15, 71],
+  awakenHurt: [22, 44],
+};
+export const handOf = (look: Look): [number, number] | undefined => HANDS[look.name];

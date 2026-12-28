@@ -1,5 +1,7 @@
 # 『NEON FIST：紅蓮街 HD』技術・ゲーム設計書（SPEC.md）
 
+> 新しい技・覚醒・ボイス・スプライトは `docs/SPEC_AWAKENING_UPDATE.md` の仕様で実装済み。3.1〜3.2、4、5 の数値やファイル名が食い違うときは、そちらを優先する。3.3 の壁バウンド、見切りカウンター、4.3 の衣装破壊は未実装。
+
 ## 1. アーキテクチャと新規リポジトリ・HTML単体ビルド設計
 
 ### 1.1 リポジトリ・ビルド構成
@@ -12,8 +14,9 @@
   - `docs/PROPOSAL_NEON_FIST_HD.md` — 企画書
   - `docs/SPEC_NEON_FIST_HD.md` — 本設計書
   - `reference/neon_fist_brawler.html` — 現行版リファレンス（移植元）
-  - `assets_raw/` — Gemini生成の生素材（PNG / WAV）置き場
-  - `scripts/optimize-assets.mjs` — WebP / MP3 自動圧縮・マニフェスト生成スクリプト
+  - `reference/char_player_stand.png` — 主人公の外見の正本（Gemini生成時の必須参照画像）
+  - `assets/` — Gemini生成の元素材（スプライトシート JPEG / WAV）置き場
+  - `scripts/build_single_html.py` — シートの切り分け・透過・WebP 化、音声の MP3 化
   - `src/assets/` — 圧縮済み埋め込み用アセット＋`manifest.ts`
   - `src/engine/` — 描画・カメラ・エフェクト・音声・入力モジュール
   - `src/game/` — プレイヤー・敵・ステージ・覚醒・セーブ・UIモジュール
@@ -32,11 +35,32 @@
 | **合計見込み** | — | **約 8.5 MB** | **iPhone Safari 快適ライン内** |
 
 ### 1.3 アセット最適化パイプライン（ビルド前処理）
-- `assets_raw/` にGemini生成のPNG画像・WAV音声を配置。
-- `scripts/optimize-assets.mjs` で自動変換し `src/assets/` へ出力：
-  - 画像：リサイズ＋透過維持WebP変換＋スプライトシートパッキング（またはフレームJSON生成）。
-  - 音声：無音トリミング＋ラウドネス正規化（-14 LUFS目安）＋モノラルMP3化。
-- `src/assets/manifest.ts` にて全アセットを静的importし、未配置アセットは `null` としてフォールバック描画へ逃がす。
+- `assets/` にスプライトシート（白背景）と WAV を置き、`npm run build:assets`（`scripts/build_single_html.py`）で変換する。
+  - 画像：グリッド分割 → 白背景の透過 → 足元の基準点の計算 → WebP 化。結果は `src/assets/hd/<組>/<コマ名>.webp` と `src/assets/hd/cells.json`。
+  - 音声：使う区間の切り出し → 音量の統一 → モノラル MP3 化。結果は `src/assets/voice/`。
+- `src/assets/manifest.ts` が `cells.json` を読み、全コマを埋め込む。
+
+---
+
+### 1.4 HD画像の配置（`src/assets/manifest.ts`）
+
+| 種類 | 用意のしかた |
+| --- | --- |
+| キャラクター | `assets/` のシートを差し替えて `npm run build:assets`。シートの並び・コマ名・向き・拡大率は `scripts/build_single_html.py` の `SHEETS` に書く |
+| 1 コマだけの追加 | `EXTRAS` に登録した名前で `assets/` に置く（白背景・右向き・正方形）。現在は `player_normal_highkick.(png / jpg)` の 1 件 |
+| 背景 | `src/assets/hd/bg/<arcade / harbor / rooftop>_<far / mid / ground>.webp` を直接置く。16:9 で、`mid` と `ground` は透過。地面の始まりは高さの57%。左右反転しながら横に並ぶ。未配置・破損の層はコードで描く |
+| 拠点の立ち絵 | `src/assets/hd/player_portrait.webp`（`reference/char_player_stand.png` の切り抜き。配置済み） |
+
+`cells.json` の 1 項目は、`"<組>/<コマ名>": { "ax", "ay", "density" }`。`ax`・`ay` は足元の基準点（画像のピクセル）、`density` は論理座標 1 あたりのピクセル数。
+
+コマは組ごとに扱い、1 枚でも欠けるか壊れていれば、その組のキャラクター全体を既存スプライトで描く。
+
+- 主人公 `player`: `idle1 walk1 walk3 dash jab straight upper jumpKick specialRush grab hurt down`（任意で `highKick`）
+- 覚醒中 `awaken`: `awakenTransform awakenIdle awakenWalk awakenDash highKick awakenJab awakenStraight awakenUpper awakenTornadoKick awakenSuperFinisher awakenHurt awakenVictory`
+- 雑魚 `grunt knife heavy speed`: `idle attack hurt`
+- ボス `bancho yojimbo sosui`: `idle attack special hurt`
+
+状態とコマの対応は `src/game/render/looks.ts` にある。足りない動き（歩き・溜め・倒れ）は、傾きと伸び縮みで補う。
 
 ---
 
@@ -67,6 +91,17 @@
 ---
 
 ## 3. 主人公アクション＆フレーム設計
+
+### 3.0 主人公の外見仕様（正本：`reference/char_player_stand.png`）
+主人公は参照画像の人物をそのまま維持します。全フレーム・カットインで、下表から外れる顔・髪型・服装にしないこと。
+
+| 部位 | 通常時 | 覚醒時（上半身裸） |
+| :--- | :--- | :--- |
+| 顔 | 60代前後の日本人老拳士。皺のある精悍な顔立ち、太く濃いグレーの眉 | **変更なし** |
+| 髪型 | 広い額（後退した生え際）、側頭部〜後頭部に短い白髪・グレー髪 | **変更なし** |
+| 上半身 | 赤×ベージュのチェック柄ジップアップジャケット（リブ襟・リブ袖）、濃グレーのインナー | ジャケット（とインナー）が弾け飛び、傷跡のある鍛え抜かれた筋肉質の裸身＋紅蓮オーラ |
+| 下半身 | グレーのスウェットパンツ（裾リブ） | **変更なし** |
+| 靴 | 白ソールの黒スニーカー | **変更なし** |
 
 ### 3.1 スプライトフレーム一覧（Gemini生成ターゲット）
 現行12フレームから **20フレーム（通常衣装20枚＋覚醒上半身裸20枚）** へ拡張します。1コマ推奨サイズ：`256×256`（透過背景・右向き統一・足元基準線固定）。
@@ -118,9 +153,9 @@
 - 発動時シーケンス：
   1. `hitStop = 30f`（0.5秒）、背景暗転、カットイン表示（`cutin_awake.webp`）。
   2. `voice_awake`（咆哮）＋ `se_cloth_rip`（布が裂ける合成SE）を再生。
-  3. 胸元〜肩付近から **18〜24個のジャケット布切れパーティクル**（物理回転・重力落下）を生成。
+  3. 胸元〜肩付近から **18〜24個のジャケット布切れパーティクル**（物理回転・重力落下）を生成。色はジャケットに合わせた赤×ベージュ系のチェック柄とする。
   4. `player.shirtless = true`、`player.awakened = true`、`player.awakeTimer = 15.0`（秒）へ移行。
-  5. 主人公の描画シートを `player_normal` から `player_awake`（上半身裸）へ切替＋背後に揺らめく紅蓮オーラを描画。
+  5. 主人公の描画シートを `player_normal` から `player_awake`（上半身裸。顔・髪型・グレーのスウェットパンツ・黒スニーカーは通常時と同一）へ切替＋背後に揺らめく紅蓮オーラを描画。
 - 覚醒終了時（`awakeTimer <= 0`）：
   - オーラと強化ステータス（ATK `1.4x`、SPD `1.2x`、スーパーアーマー）は解除されるが、**`player.shirtless = true` はステージクリアまで維持**される。
 
@@ -161,8 +196,14 @@
 
 今後Geminiでアクション絵・背景・音声を生成する際は、以下の統一仕様で素材を揃えることでClaude Code側の組み込みがスムーズになります。
 
-- **キャラクタースプライト共通プロンプト指針**:
+- **参照画像ルール（必須）**: 主人公のHD 2Dスプライトとカットインを生成するときは、毎回必ず `reference/char_player_stand.png` を参照画像として添付・指定する。外見は 3.0 の表に従う。
+  - 参照画像から引き継ぐのは**人物の外見だけ**。ドット絵の質感とグレーの背景は引き継がない（パンツがグレーのため、グレー背景のままでは切り抜けない）。
+- **キャラクタースプライト共通プロンプト指針（全キャラ）**:
   - スタイル統一：`PlayStation 3 era high-definition 2D fighting game sprite art, thick painterly anime cel-shading with dramatic Hokuto no Ken style sharp ink lines, vibrant neon rim lighting, clean solid magenta (#FF00FF) or transparent background, side-scrolling beat em up view facing right, full body visible, consistent proportions`
-  - 覚醒モデル差分：上記に `torn shredded jacket, bare muscular torso with battle scars, glowing crimson fighting aura` を追加。
-- **カットイン画像**: 横長（`16:9` または `8:3`）、劇画調の顔アップ、右向き視線、紅蓮の集中線背景。
+- **主人公・通常時**（共通プロンプトに追加）：
+  - `Use the attached reference image (char_player_stand.png) as the exact character design; keep the same face, hairstyle, body proportions and outfit. Japanese martial artist man in his 60s, broad forehead with receding hairline, short white-gray hair on the sides and back of the head, thick dark gray eyebrows, weathered wrinkled stern face, red and beige plaid zip-up jacket with ribbed collar and ribbed cuffs over a dark gray inner shirt, gray sweatpants with ribbed ankle cuffs, black sneakers with white soles. Do not copy the pixel-art style or the gray background of the reference.`
+- **主人公・覚醒時**（共通プロンプトに追加）：
+  - `Use the attached reference image (char_player_stand.png) as the exact character design; keep the same face, hairstyle, gray sweatpants with ribbed ankle cuffs and black sneakers with white soles completely unchanged. Only the red and beige plaid jacket and inner shirt are gone: bare muscular torso of a well-trained 60s fighter with battle scars, glowing crimson fighting aura. Do not copy the pixel-art style or the gray background of the reference.`
+  - 覚醒発動ポーズ（`awakeBurst`）のみ追加：`torn scraps of the red and beige plaid jacket bursting outward`
+- **カットイン画像**: 横長（`16:9` または `8:3`）、劇画調の顔アップ、右向き視線、紅蓮の集中線背景。通常必殺技はジャケット着用、覚醒・覚醒奥義は上半身裸で、上記の主人公プロンプトと参照画像を必ず併用する。
 - **ステージ背景**: 横長 `16:9`、サイバーパンク×昭和レトロネオン商店街／夜の湾岸コンテナ倉庫／赤い月とネオンが照らす高層ビル屋上。
