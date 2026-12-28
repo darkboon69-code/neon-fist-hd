@@ -1,33 +1,37 @@
-# NEON FIST：紅蓮街 HD
+# NEON FIST：紅蓮街 HD 追加モーション＆SE素材パック
 
-横画面で遊ぶベルトスクロールアクション。ビルドすると、オフラインで動く単一の `dist/index.html` ができ、GitHub Pages 公開用にリポジトリ直下の `index.html` へもコピーされます。
+※初版の通常竜巻旋風脚（膝曲げ版）は除外済みです。
 
-```sh
-npm install
-npm run dev          # 開発サーバー
-npm run build        # 型検査 → ビルド → 容量・外部参照の検査
-npm run build:assets # assets/ の画像と音声を加工（要 Python 3・Pillow・numpy・ffmpeg）
-npm run test:moves   # 新しい技・覚醒・操作・音声の検査（要 Playwright）
-npm run test:parity  # 現行版（reference/）と挙動が一致するかの検証（要 Playwright）
-```
+## 1. スプライトシート（sprites/ 全12シート）
 
-| 操作 | キー |
-| --- | --- |
-| 移動 | 矢印 / `WASD` |
-| 攻撃・ジャンプ・必殺技 | `Z` `J`・`X` `K` `Space`・`C` `L` |
-| ダッシュ | 移動しながら `Shift`、または方向キー 2 度押し |
-| 覚醒（ゲージ 100%） | `E`、または止まって `Shift` |
-| ポーズ | `P` |
+1. `sprites/01_player_walk_4f.png`（横4コマ：1x4）
+   - 左から：walk1（構え歩行） / walk2（中間踏み替え） / walk3（腕振り歩行） / walk4（中間踏み替え）
+2. `sprites/02_player_weapon_attack_2x2.png`（2行x2列）
+   - 上段（pipe 鉄パイプ）：左＝振りかぶり / 右＝横薙ぎスイング
+   - 下段（bokken 木刀）：左＝上段振りかぶり / 右＝斜め袈裟斬り
+3. `sprites/03_player_pipe_idle_walk_4f.png`（横4コマ：1x4）
+   - 鉄パイプ所持：待機 / 歩行1 / 歩行中間 / 歩行2
+4. `sprites/04_player_bokken_idle_walk_4f.png`（横4コマ：1x4）
+   - 木刀所持：待機 / 歩行1 / 歩行中間 / 歩行2
+5. `sprites/05_player_heal_items_3f.png`（横3コマ：1x3）
+   - 左から：肉まん（nikuman） / ラーメン（ramen） / 回復完了（エフェクト付き）
+6. `sprites/06_player_special_omni_rush_4f.png`（横4コマ：1x4）
+   - 全方位百裂拳：気合溜め / 全方位ラッシュA / 全方位ラッシュB / 衝撃波フィニッシュ
+7. `sprites/07_player_jump_tatsumaki_4f.png`（横4コマ：1x4）
+   - 通常・竜巻旋風脚（参考画像準拠）：右向き（0°） / 正面（90°） / 左向き（180°） / 背面（270°）
+8. `sprites/08_awaken_jump_tatsumaki_4f.png`（横4コマ：1x4）
+   - 覚醒・炎の竜巻旋風脚：右向き（0°） / 正面（90°） / 左向き（180°） / 背面（270°）
+9. `sprites/09_enemies_regular_walk_4x3.png`（4行x3列）
+   - 行順：grunt / heavy / knife / speed（各行：踏み出し1 / 中間 / 踏み出し2）
+10. `sprites/10_enemies_boss_walk_3x3.png`（3行x3列）
+    - 行順：bancho / yojimbo / sosui（各行：踏み出し1 / 中間 / 踏み出し2）
+11. `sprites/11_enemies_regular_down_getup_4x2.png`（4行x2列）
+    - 行順：grunt / heavy / knife / speed（左列＝ダウン / 右列＝起き上がり）
+12. `sprites/12_enemies_boss_down_getup_3x2.png`（3行x2列）
+    - 行順：bancho / yojimbo / sosui（左列＝ダウン / 右列＝起き上がり）
 
-| 場所 | 内容 |
-| --- | --- |
-| `assets/` | 生成された元のスプライトシートと WAV |
-| `scripts/` | 素材の加工と検査 |
-| `src/engine/` | 描画、入力、音声、画面サイズ、端末設定 |
-| `src/game/` | ルール、敵、ステージ、セーブ、場面、メニュー |
-| `src/assets/` | 埋め込む素材。`bgm/`・`se/`・`voice/` に `bgm_stage.mp3` のような名前で置くと合成音の代わりに使われる |
-| `src/assets/hd/` | HD 画像。スプライトは `npm run build:assets` の出力、背景は手で置く（`docs/SPEC_NEON_FIST_HD.md` 1.4） |
-| `reference/` | 移植元の現行版 |
-| `docs/` | 企画書、設計書、実装指示書 |
+## 2. SE素材（se/ 全3ファイル・44.1kHz 16-bit ステレオ WAV）
 
-開発ルールは `CLAUDE.md` を参照してください。
+- `se/se_jump.wav`（約0.28秒）：ジャンプSE
+- `se/se_awaken.wav`（約1.45秒）：覚醒発動SE
+- `se/se_special_omni_rush.wav`（約1.55秒）：スペシャル技（全方位百裂拳）SE
