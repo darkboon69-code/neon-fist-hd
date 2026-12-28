@@ -1,13 +1,13 @@
 import { playBgm } from '../../engine/audio/audio';
 import { drawNeonLogo, drawText } from '../../engine/text';
-import { pictures } from '../../engine/sprites';
-import { VIEW_H, VIEW_W } from '../config';
+import { VIEW_H } from '../config';
 import type { Game, Scene } from '../game';
 import { newProgress } from '../progress';
 import { AUTO_KEY, loadableSaves, readSave } from '../save';
 import { at, button, clearUi, confirmDialog, h, isModalOpen, mount, u } from '../ui/dom';
 import { openSaveMenu } from '../ui/saveMenu';
 import { openSettingsMenu } from '../ui/settingsMenu';
+import { drawTitleArt } from '../render/titleArt';
 
 export function createTitleScene(game: Game): Scene {
   let t = 0;
@@ -58,7 +58,7 @@ export function createTitleScene(game: Game): Scene {
       else newGame();
     },
     render(ctx) {
-      ctx.drawImage(pictures.bg_title, 0, 0, VIEW_W, VIEW_H);
+      drawTitleArt(ctx);
       const shade = ctx.createLinearGradient(0, 0, 180, 0);
       shade.addColorStop(0, 'rgba(5,0,20,0.85)');
       shade.addColorStop(1, 'rgba(5,0,20,0)');

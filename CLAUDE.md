@@ -2,7 +2,7 @@
 
 ## 絶対制約
 1. **単一HTML出力の維持**: `vite-plugin-singlefile` により `dist/index.html` 1ファイルで完全オフライン動作させること。外部CDNや外部URL参照を一切追加しない。
-2. **容量バジェット管理**: ビルド後の `dist/index.html` は目標 10MB 以下、最大 15MB 未満を維持すること。画像は WebP、音声はモノラル MP3 に圧縮してから埋め込む。
+2. **容量バジェット管理**: ビルド後の `dist/index.html` は目標 12MB 以下、最大 15MB 未満を維持すること。画像は WebP、音声はモノラル MP3 に圧縮してから埋め込む。
 3. **既存仕様・セーブデータ互換**: `reference/neon_fist_brawler.html` に実装済みの全3ステージ、SURVIVAL、HARD、ガレージ強化、図鑑、実績10種、エンディング分岐、手動3スロット＋JSONセーブの仕様をすべて継承すること。
 4. **iPhone 16e 横持ち60fps最適化**: `100dvh` 横画面固定、マルチタッチ仮想パッド、iOS Safari での `AudioContext` 起動およびメモリ消費に配慮すること。
 5. **アセットフォールバック設計**: Gemini生成のHD画像・MP3ボイスがまだ `src/assets/` に存在しない場合でも、ビルドエラーにせず既存スプライトやプロシージャル演出で正常動作させること。
@@ -29,4 +29,5 @@
 - `src/assets/hd/`・`src/assets/voice/`・`src/assets/se/`：`npm run build:assets` の出力（`hd/bg/` と `player_portrait.webp` は対象外）
 - `src/game/render/looks.ts`：キャラクターの状態と HD コマの対応
 - `src/game/render/canal.ts`・`station.ts`・`park.ts`：STAGE 1（夜の小樽運河）・2（雨の小樽駅前）・3（夜明け前の札幌大通公園）の背景。SURVIVAL の屋上は `themes.ts`、共通の道具は `paint.ts`。見た目は `node scripts/preview-stage.mjs <出力先> [ステージ番号]` で撮影して確認する
+- `src/game/render/titleArt.ts`：タイトル・拠点・結果画面の絵（奥へ伸びる夜の小樽運河と主人公の立ち絵）
 - `src/game/config.ts`：技・闘気ゲージ・覚醒の数値

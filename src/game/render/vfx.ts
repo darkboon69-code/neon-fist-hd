@@ -283,8 +283,8 @@ export class Vfx {
         this.burst(f.x, f.z - f.y - 30, 26, '#ff6a3c', 3.6, 0);
         return;
       }
-      // 武器を振る絵には軌跡が描き込まれている
-      if (attack.name.endsWith('Finish') || (f.swinging && !f.awakened)) return;
+      // 武器を振る絵と炎の蹴りの絵には軌跡が描き込まれている
+      if (attack.name.endsWith('Finish') || f.swinging || f.flameKicking) return;
       const shape = PLAYER_SLASHES[attack.name];
       if (shape) this.slash(f, shape, f.awakened || attack.move.finisher ? '#ffb43a' : '#7ff0ff');
     } else if (f.isBoss || f.big) {

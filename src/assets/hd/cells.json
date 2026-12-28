@@ -364,6 +364,26 @@
   "ay": 304.7,
   "density": 4.0
  },
+ "awaken/tatsumaki1": {
+  "ax": 81.8,
+  "ay": 304.4,
+  "density": 4.0
+ },
+ "awaken/tatsumaki2": {
+  "ax": 80.3,
+  "ay": 305.0,
+  "density": 4.0
+ },
+ "awaken/tatsumaki3": {
+  "ax": 128.2,
+  "ay": 303.2,
+  "density": 4.0
+ },
+ "awaken/tatsumaki4": {
+  "ax": 83.2,
+  "ay": 304.4,
+  "density": 4.0
+ },
  "grunt/walk1": {
   "ax": 88.0,
   "ay": 256.0,
@@ -471,23 +491,23 @@
  },
  "grunt/down": {
   "ax": 146.1,
-  "ay": 125.2,
+  "ay": 124.8,
   "density": 4.0
  },
  "grunt/getup": {
-  "ax": 119.1,
+  "ax": 119.6,
   "ay": 215.7,
   "density": 4.0
  },
  "heavy/down": {
-  "ax": 165.0,
-  "ay": 159.0,
-  "density": 3.9
+  "ax": 169.7,
+  "ay": 163.6,
+  "density": 4.0
  },
  "heavy/getup": {
-  "ax": 132.0,
-  "ay": 261.0,
-  "density": 3.9
+  "ax": 135.9,
+  "ay": 268.2,
+  "density": 4.0
  },
  "knife/down": {
   "ax": 142.6,
@@ -495,13 +515,13 @@
   "density": 4.0
  },
  "knife/getup": {
-  "ax": 107.8,
-  "ay": 215.7,
+  "ax": 108.3,
+  "ay": 216.5,
   "density": 4.0
  },
  "speed/down": {
-  "ax": 163.5,
-  "ay": 127.7,
+  "ax": 163.0,
+  "ay": 127.8,
   "density": 4.0
  },
  "speed/getup": {
@@ -510,8 +530,8 @@
   "density": 4.0
  },
  "bancho/down": {
-  "ax": 194.3,
-  "ay": 141.2,
+  "ax": 193.5,
+  "ay": 141.6,
   "density": 4.0
  },
  "bancho/getup": {
@@ -520,8 +540,8 @@
   "density": 4.0
  },
  "yojimbo/down": {
-  "ax": 182.0,
-  "ay": 129.8,
+  "ax": 182.4,
+  "ay": 130.2,
   "density": 4.0
  },
  "yojimbo/getup": {
@@ -535,8 +555,88 @@
   "density": 4.0
  },
  "sosui/getup": {
-  "ax": 174.6,
-  "ay": 262.4,
+  "ax": 175.1,
+  "ay": 261.0,
+  "density": 4.0
+ },
+ "awaken/kick1": {
+  "ax": 63.3,
+  "ay": 278.8,
+  "density": 4.0
+ },
+ "awaken/kick2": {
+  "ax": 78.8,
+  "ay": 294.0,
+  "density": 4.0
+ },
+ "awaken/kick3": {
+  "ax": 70.1,
+  "ay": 297.5,
+  "density": 4.0
+ },
+ "awaken/kick4": {
+  "ax": 142.5,
+  "ay": 313.4,
+  "density": 4.0
+ },
+ "awaken/pipeWindup": {
+  "ax": 121.2,
+  "ay": 343.5,
+  "density": 4.0
+ },
+ "awaken/pipeSwing": {
+  "ax": 171.5,
+  "ay": 273.4,
+  "density": 4.0
+ },
+ "awaken/bokkenWindup": {
+  "ax": 186.0,
+  "ay": 359.2,
+  "density": 4.0
+ },
+ "awaken/bokkenSwing": {
+  "ax": 172.8,
+  "ay": 309.7,
+  "density": 4.0
+ },
+ "awaken/pipeIdle": {
+  "ax": 73.8,
+  "ay": 284.3,
+  "density": 4.0
+ },
+ "awaken/pipeWalk1": {
+  "ax": 73.8,
+  "ay": 288.3,
+  "density": 4.0
+ },
+ "awaken/pipeWalk2": {
+  "ax": 68.8,
+  "ay": 289.8,
+  "density": 4.0
+ },
+ "awaken/pipeWalk3": {
+  "ax": 75.7,
+  "ay": 289.5,
+  "density": 4.0
+ },
+ "awaken/bokkenIdle": {
+  "ax": 81.6,
+  "ay": 285.7,
+  "density": 4.0
+ },
+ "awaken/bokkenWalk1": {
+  "ax": 75.3,
+  "ay": 285.7,
+  "density": 4.0
+ },
+ "awaken/bokkenWalk2": {
+  "ax": 67.5,
+  "ay": 290.1,
+  "density": 4.0
+ },
+ "awaken/bokkenWalk3": {
+  "ax": 82.1,
+  "ay": 279.5,
   "density": 4.0
  }
 }

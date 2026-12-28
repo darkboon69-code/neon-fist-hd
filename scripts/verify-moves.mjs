@@ -290,6 +290,49 @@ async function rules() {
       out.spin = { normal: spin(false), awake: spin(true) };
     }
     {
+      // 覚醒中のコンボは炎の蹴り。足先の届く距離まで当たり、武器を持つと武器の攻撃になる
+      const combo = (weapon) => {
+        const { me, foe } = setup();
+        me.awakeT = 1000;
+        if (weapon) me.weapon = { type: 'pipe', dur: 99 };
+        const poses = {};
+        const reached = new Set();
+        until(
+          () => Object.keys(poses).length >= 4 && !me.attack,
+          300,
+          (i) => {
+            foe.x = me.x + 50;
+            if (me.attack) {
+              (poses[me.attack.name] ??= new Set()).add(look(me));
+              if (me.attack.hit.has(foe)) reached.add(me.attack.name);
+            }
+            return { atk: i % 4 === 0 && Object.keys(poses).length < 4 ? 1 : 0 };
+          },
+        );
+        return {
+          poses: Object.values(poses)
+            .map((p) => [...p].sort().join('+'))
+            .join(' '),
+          reached: reached.size,
+        };
+      };
+      const carry = (type) => {
+        const { me, foe } = setup();
+        foe.x = me.x + 250;
+        Object.assign(me, { awakeT: 1000, weapon: { type, dur: 99 } });
+        const poses = [look(me)];
+        input.dx = 1;
+        for (let i = 0; i < 30; i++) {
+          step();
+          if (poses.at(-1) !== look(me)) poses.push(look(me));
+        }
+        input.dx = 0;
+        return poses.join(' ');
+      };
+      out.carry = { pipe: carry('pipe'), bokken: carry('bokken') };
+      out.flame = { bare: combo(false), pipe: combo(true) };
+    }
+    {
       // 歩き・武器・回復
       const { me, foe, w } = setup();
       foe.x = me.x + 250;
@@ -413,9 +456,21 @@ async function rules() {
   check('覚醒中はジャンプが高い', awake.top / normal.top > 1.35 && awake.air > normal.air, `${normal.top.toFixed(0)} → ${awake.top.toFixed(0)}`); // prettier-ignore
   const spins = r.spin.normal.poses.slice(0, 5).join(' ');
   check('竜巻旋風脚は 4 コマで一回転', spins === 'tatsumaki1 tatsumaki2 tatsumaki3 tatsumaki4 tatsumaki1', spins);
-  check('覚醒の竜巻旋風脚も回転する', new Set(r.spin.awake.poses).size === 4, r.spin.awake.poses.slice(0, 5).join(' '));
+  check(
+    '覚醒の竜巻旋風脚も回転する',
+    r.spin.awake.poses.slice(0, 5).join(' ') === spins,
+    r.spin.awake.poses.slice(0, 5).join(' '),
+  );
   check('竜巻旋風脚は背後にも当たる', r.spin.normal.hits >= 3 && r.spin.awake.hits >= 3, `${r.spin.normal.hits} / ${r.spin.awake.hits}`); // prettier-ignore
 
+  check('覚醒中の 4 段コンボは炎の蹴り', r.flame.bare.poses === 'kick1 kick2+kick3 kick2+kick3 kick4' && r.flame.bare.reached === 4, JSON.stringify(r.flame.bare)); // prettier-ignore
+  check(
+    '覚醒中も武器を持てば武器の攻撃',
+    r.flame.pipe.poses === 'pipeSwing+pipeWindup pipeSwing+pipeWindup kick2+kick3 pipeSwing+pipeWindup',
+    r.flame.pipe.poses,
+  );
+  for (const w of ['pipe', 'bokken'])
+    check(`覚醒中に ${w} を持った待機と歩き`, r.carry[w].startsWith(`${w}Idle ${w}Walk1 ${w}Walk2 ${w}Walk3 ${w}Walk2`), r.carry[w]); // prettier-ignore
   check('歩きは 4 コマ', r.walk.bare.includes('walk1 walk2 walk3 walk4 walk1'), r.walk.bare);
   for (const w of ['pipe', 'bokken']) {
     check(`${w} を持った歩き`, r.walk[w].includes(`${w}Walk1 ${w}Walk2 ${w}Walk3 ${w}Walk2`), r.walk[w]);
