@@ -128,8 +128,8 @@ export const STAGES: Record<StageNo, StageDef> = {
   2: {
     id: 2,
     name: 'STAGE 2',
-    title: '湾岸コンテナ倉庫',
-    bg: 'harbor',
+    title: '小樽駅前',
+    bg: 'station',
     bgm: 'bgm_stage',
     length: 1560,
     par: 330,
@@ -169,8 +169,8 @@ export const STAGES: Record<StageNo, StageDef> = {
   3: {
     id: 3,
     name: 'STAGE 3',
-    title: '紅蓮ビル屋上',
-    bg: 'rooftop',
+    title: '札幌 大通公園',
+    bg: 'park',
     bgm: 'bgm_stage3',
     length: 1720,
     par: 390,
