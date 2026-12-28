@@ -8,6 +8,7 @@
 5. **アセットフォールバック設計**: Gemini生成のHD画像・MP3ボイスがまだ `src/assets/` に存在しない場合でも、ビルドエラーにせず既存スプライトやプロシージャル演出で正常動作させること。
 
 ## 設計リファレンス
+- **PS2 画質アップデート（進行中）**：`docs/ps2/README.md`。モーション・素材・描画・追加技は `docs/ps2/02_MOTION_REVIEW.md` と `03_SPEC.md` を最優先する。`05_GEMINI_PROMPTS.md` と `sheets.json` は `scripts/ps2-prompts.py` の生成物なので直接編集しない
 - 企画全体：`docs/PROPOSAL_NEON_FIST_HD.md`
 - 新しい技・覚醒・ボイス・素材：`docs/SPEC_AWAKENING_UPDATE.md`（下の詳細仕様と食い違うときはこちらを優先する）
 - 追加モーション・SE・覚醒の強化：`docs/SPEC_MOTION_SE_UPDATE.md`（上の仕様と食い違うときはこちらを優先する。末尾に実装時の判断を記録）
