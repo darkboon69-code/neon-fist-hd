@@ -1,9 +1,9 @@
 import { playBgm } from '../../engine/audio/audio';
-import { pictures } from '../../engine/sprites';
 import { VIEW_H, VIEW_W } from '../config';
 import type { StageNo } from '../data/stages';
 import type { Game, ResultParams, Scene } from '../game';
 import { at, button, clearUi, h, mount, row, u } from '../ui/dom';
+import { drawTitleArt } from '../render/titleArt';
 
 export function createResultScene(game: Game): Scene<ResultParams> {
   function actions({ result, ending }: ResultParams): HTMLElement[] {
@@ -83,7 +83,7 @@ export function createResultScene(game: Game): Scene<ResultParams> {
       );
     },
     render(ctx) {
-      ctx.drawImage(pictures.bg_title, 0, 0, VIEW_W, VIEW_H);
+      drawTitleArt(ctx);
       ctx.fillStyle = 'rgba(4,0,16,0.6)';
       ctx.fillRect(0, 0, VIEW_W, VIEW_H);
     },

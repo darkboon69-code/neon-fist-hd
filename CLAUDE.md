@@ -29,4 +29,5 @@
 - `src/assets/hd/`・`src/assets/voice/`・`src/assets/se/`：`npm run build:assets` の出力（`hd/bg/` と `player_portrait.webp` は対象外）
 - `src/game/render/looks.ts`：キャラクターの状態と HD コマの対応
 - `src/game/render/canal.ts`・`station.ts`・`park.ts`：STAGE 1（夜の小樽運河）・2（雨の小樽駅前）・3（夜明け前の札幌大通公園）の背景。SURVIVAL の屋上は `themes.ts`、共通の道具は `paint.ts`。見た目は `node scripts/preview-stage.mjs <出力先> [ステージ番号]` で撮影して確認する
+- `src/game/render/titleArt.ts`：タイトル・拠点・結果画面の絵（奥へ伸びる夜の小樽運河と主人公の立ち絵）
 - `src/game/config.ts`：技・闘気ゲージ・覚醒の数値
