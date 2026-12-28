@@ -4,5 +4,9 @@
   "P04": {
     "scale": 0.69,
     "cells": { "jab2": { "dx": 1.5 }, "straight2": { "dx": 5 }, "straight3": { "dx": 4 } }
+  },
+  "P05": {
+    "scale": 0.69,
+    "cells": { "highKick2": { "dx": 4 }, "upper3": { "dy": -5 } }
   }
 }
