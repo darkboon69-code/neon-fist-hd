@@ -10,20 +10,21 @@
 ## 設計リファレンス
 - 企画全体：`docs/PROPOSAL_NEON_FIST_HD.md`
 - 新しい技・覚醒・ボイス・素材：`docs/SPEC_AWAKENING_UPDATE.md`（下の詳細仕様と食い違うときはこちらを優先する）
+- 追加モーション・SE・覚醒の強化：`docs/SPEC_MOTION_SE_UPDATE.md`（上の仕様と食い違うときはこちらを優先する。末尾に実装時の判断を記録）
 - 詳細仕様：`docs/SPEC_NEON_FIST_HD.md`
 - 現行版リファレンス：`reference/neon_fist_brawler.html`
 - 主人公の外見の正本：`reference/char_player_stand.png`（HDスプライト・カットイン生成時は必ず参照画像に指定。詳細は設計書 3.0 と 6）
 
 ## 開発・検証コマンド
 - 開発サーバー：`npm run dev`
-- 素材の加工：`npm run build:assets`（`assets/` のシートと WAV → `src/assets/hd/`・`src/assets/voice/`。Python 3・Pillow・numpy・ffmpeg が必要。加工結果もコミットする）
+- 素材の加工：`npm run build:assets`（`assets/` のシートと WAV → `src/assets/hd/`・`src/assets/voice/`・`src/assets/se/`。Python 3・Pillow・numpy・ffmpeg が必要。加工結果もコミットする）
 - 本番ビルド：`npm run build`（ビルド後に `dist/index.html` のファイルサイズを必ず確認する）
   - 直下の `index.html` は `dist/index.html` の写し（GitHub Pages 公開用の生成物）。直接編集しない。Vite の入口は `src/index.html`
 - 新しい技・覚醒・操作・音声の検査：`npm run test:moves`
 - 現行版との挙動比較：`npm run test:parity`（ゲームの進行だけを比べる。新版は `classicRules` で現行版の技に戻して動かす。描画・演出のコードでは `Math.random` を使わないこと）
 
 ## フォルダ
-- `assets/`：生成された元のシートと WAV
-- `src/assets/hd/`・`src/assets/voice/`：`npm run build:assets` の出力（`hd/bg/` と `player_portrait.webp` は対象外）
+- `assets/`：生成された元のシートと WAV。透過済みの追加シートは `assets/sprites/`、効果音は `assets/se/`
+- `src/assets/hd/`・`src/assets/voice/`・`src/assets/se/`：`npm run build:assets` の出力（`hd/bg/` と `player_portrait.webp` は対象外）
 - `src/game/render/looks.ts`：キャラクターの状態と HD コマの対応
 - `src/game/config.ts`：技・闘気ゲージ・覚醒の数値

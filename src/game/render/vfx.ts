@@ -171,11 +171,17 @@ export class Vfx {
     if (e.type === 'finish') {
       const y = e.z - 40;
       this.flash = e.ultimate ? 0.85 : 0.4;
-      this.zoomTo(world, e.x + e.dir * 30, y, e.ultimate ? 0.18 : 0.12);
-      this.ring(e.x + e.dir * 34, y, e.ultimate ? 170 : 80, e.ultimate ? 32 : 22, '#ffb43a', 1);
+      this.zoomTo(world, e.x, y, e.ultimate ? 0.18 : 0.12);
+      this.ring(e.x, y, e.ultimate ? 170 : 80, e.ultimate ? 32 : 22, '#ffb43a', 1);
       this.ring(e.x, e.z, e.ultimate ? 240 : 100, e.ultimate ? 38 : 24, '#ff3a2a', 0.25);
-      this.burst(e.x + e.dir * 34, y, e.ultimate ? 70 : 34, '#ff8a3c', e.ultimate ? 6.5 : 4.6, e.dir);
-      if (e.ultimate) this.beams.push({ x: e.x, y, t: 0 });
+      this.burst(e.x, y, e.ultimate ? 70 : 34, '#ff8a3c', e.ultimate ? 6.5 : 4.6, 0);
+      if (e.ultimate) {
+        this.beams.push({ x: e.x, y, t: 0 });
+        // 遅れて広がる黄金の輪と、足元から噴き上がる炎
+        this.ring(e.x, y, 120, 44, '#ffe070', 1);
+        this.ring(e.x, e.z, 170, 48, '#ffd04a', 0.25);
+        this.flames(e.x, e.z, 46, 130);
+      }
       return;
     }
     if (e.type === 'ko') {
@@ -276,7 +282,8 @@ export class Vfx {
         this.burst(f.x, f.z - f.y - 30, 26, '#ff6a3c', 3.6, 0);
         return;
       }
-      if (attack.name.endsWith('Finish')) return;
+      // 武器を振る絵には軌跡が描き込まれている
+      if (attack.name.endsWith('Finish') || (f.swinging && !f.awakened)) return;
       const shape = PLAYER_SLASHES[attack.name];
       if (shape) this.slash(f, shape, f.awakened || attack.move.finisher ? '#ffb43a' : '#7ff0ff');
     } else if (f.isBoss || f.big) {
@@ -325,6 +332,15 @@ export class Vfx {
     if (player.attack?.name === 'tatsumaki' && this.time % 7 === 0) {
       this.ring(player.x, player.z - player.y - 26, 40, 15, player.awakened ? '#ff9a3c' : '#aef4ff', 0.3);
     }
+    if (player.attack?.name === 'tatsumaki' && player.awakened) {
+      // 炎の竜巻: 体のまわりを回る火の粉
+      const y = player.z - player.y;
+      this.flames(player.x, y - 6, 3, 60);
+      if (this.time % 4 === 0) this.ring(player.x, y - 40, 34, 12, '#ff5a2a', 0.3);
+    }
+    if (player.state === 'heal' && this.time % 3 === 0) {
+      this.add({ kind: 'ember', x: player.x + (rnd() - 0.5) * 44, y: player.z - rnd() * 30, vx: 0, vy: -0.8 - rnd() * 0.6, gravity: 0, life: 30, size: 0.8 + rnd(), color: rnd() < 0.5 ? '#9affb0' : '#fff0a0' }); // prettier-ignore
+    }
     if (player.attack && player.state === 'sp' && player.attack.name !== 'special') this.punches(player);
     const aura = player.state === 'sp' || player.state === 'awaken' ? 3 : player.awakened && this.time % 2 ? 1 : 0;
     if (aura) {
@@ -334,26 +350,42 @@ export class Vfx {
     }
   }
 
-  /** 連打の拳圧。前方へ無数の筋を飛ばす */
+  /** 連打の拳圧。全方位へ無数の筋を飛ばす */
   private punches(p: Player): void {
-    if (!p.attack || p.attack.move.every === undefined) return;
+    if (!p.attack || p.attack.move.every === undefined || p.attack.t < p.attack.move.startup) return;
     const { rnd } = this;
     const color = p.awakened ? '#ffb43a' : '#ffe0a0';
-    for (let i = 0; i < 3; i++) {
-      const y = p.z - 26 - rnd() * 38;
+    const chest = p.z - 42;
+    for (let i = 0; i < (p.awakened ? 6 : 4); i++) {
+      const angle = rnd() * Math.PI * 2;
+      const [cos, sin] = [Math.cos(angle), Math.sin(angle)];
+      const from = 20 + rnd() * 18;
+      const v = 5 + rnd() * 5;
       this.add({
         kind: 'spark',
-        x: p.x + p.face * (16 + rnd() * 22),
-        y,
-        vx: p.face * (5 + rnd() * 5),
-        vy: (rnd() - 0.5) * 0.8,
+        x: p.x + cos * from,
+        y: chest + sin * from * 0.8,
+        vx: cos * v,
+        vy: sin * v * 0.7,
         gravity: 0,
         life: 8 + rnd() * 5,
         size: 1 + rnd() * 1.6,
         color,
       });
     }
-    if (this.time % 4 === 0) this.ring(p.x + p.face * (36 + rnd() * 16), p.z - 28 - rnd() * 32, 13, 8, color, 1);
+    if (this.time % (p.awakened ? 2 : 3) === 0) {
+      const angle = rnd() * Math.PI * 2;
+      this.ring(p.x + Math.cos(angle) * 46, chest + Math.sin(angle) * 30, p.awakened ? 18 : 13, 8, color, 1);
+    }
+    if (p.awakened && this.time % 8 === 0) this.ring(p.x, p.z, 84, 16, '#ff5a2a', 0.27);
+  }
+
+  /** 立ちのぼる炎の粒 */
+  private flames(x: number, y: number, count: number, width: number): void {
+    const { rnd } = this;
+    for (let i = 0; i < count; i++) {
+      this.add({ kind: 'ember', x: x + (rnd() - 0.5) * width, y: y - rnd() * 50, vx: (rnd() - 0.5) * 1.6, vy: -1.2 - rnd() * 2.4, gravity: 0, life: 18 + rnd() * 16, size: 1.2 + rnd() * 1.8, color: ['#ff3a1a', '#ff8a2a', '#ffd04a'][(rnd() * 3) | 0] }); // prettier-ignore
+    }
   }
 
   private add(p: Omit<Particle, 't'>): void {

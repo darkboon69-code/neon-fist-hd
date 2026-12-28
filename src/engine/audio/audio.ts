@@ -218,6 +218,7 @@ export const audioStatus = () => ({
   files: Object.keys(FILES),
   sec: playing?.src.buffer?.duration ?? 0,
   voice: speaking?.priority ?? 0,
+  se: seLog.slice(),
 });
 
 function playFile(c: AudioContext, id: string, bus: GainNode): void {
@@ -227,7 +228,8 @@ function playFile(c: AudioContext, id: string, bus: GainNode): void {
       const src = c.createBufferSource();
       src.buffer = buffer;
       src.connect(bus);
-      src.start();
+      // MP3 の先頭に入る無音を飛ばして、動きとのずれをなくす
+      src.start(0, trimSilence(buffer)[0]);
     },
     () => {},
   );
@@ -277,7 +279,22 @@ function burst(c: AudioContext, sec: number, vol: number, cutoff: number): void 
   src.stop(at + sec + 0.05);
 }
 
-const SYNTH_SE = {
+export type SeId =
+  | 'hit'
+  | 'hitHeavy'
+  | 'special'
+  | 'special_omni_rush'
+  | 'awaken'
+  | 'jump'
+  | 'pickup'
+  | 'break'
+  | 'go'
+  | 'hurt'
+  | 'ko'
+  | 'ui'
+  | 'swing';
+/** 音源があればそちらを、なければこの合成音を鳴らす（両方は鳴らさない） */
+const SYNTH_SE: Record<SeId, (c: AudioContext) => void> = {
   hit(c: AudioContext) {
     burst(c, 0.08, 0.5, 2200);
     tone(c, 'square', 180, 60, 0.07, 0.2);
@@ -289,6 +306,12 @@ const SYNTH_SE = {
   special(c: AudioContext) {
     tone(c, 'sawtooth', 200, 900, 0.25, 0.25);
     burst(c, 0.3, 0.4, 3000);
+  },
+  special_omni_rush(c: AudioContext) {
+    SYNTH_SE.special(c);
+  },
+  awaken(c: AudioContext) {
+    SYNTH_SE.special(c);
   },
   jump(c: AudioContext) {
     tone(c, 'square', 300, 700, 0.1, 0.15);
@@ -320,15 +343,18 @@ const SYNTH_SE = {
     burst(c, 0.05, 0.12, 5000);
   },
 };
-export type SeId = keyof typeof SYNTH_SE;
-
+/** 直近に鳴らした効果音（検証用） */
+const seLog: string[] = [];
 const lastPlayed: Partial<Record<SeId, number>> = {};
 
 export function playSe(id: SeId): void {
   if (!isRunning(ctx) || settings.muted) return;
   if (ctx.currentTime - (lastPlayed[id] ?? -1) < 0.03) return;
   lastPlayed[id] = ctx.currentTime;
-  if (FILES[`se_${id}`]) playFile(ctx, `se_${id}`, seBus);
+  const fromFile = !!FILES[`se_${id}`];
+  seLog.push(fromFile ? `${id}:file` : id);
+  if (seLog.length > 40) seLog.shift();
+  if (fromFile) playFile(ctx, `se_${id}`, seBus);
   else SYNTH_SE[id](ctx);
 }
 

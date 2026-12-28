@@ -1,7 +1,7 @@
 // World の状態を論理座標（320×180）で描画する。実際の解像度は canvas の変換行列が受け持つ。
 import { perf } from '../../engine/perf';
 import { drawFrame, drawSprite } from '../../engine/sprites';
-import { ENEMY_FRAME, PROP_FRAME, VIEW_H, VIEW_W, WEAPON_HAND, WEAPONS } from '../config';
+import { ENEMY_FRAME, HEAL_MOTION, ITEMS, PROP_FRAME, VIEW_H, VIEW_W, WEAPON_HAND, WEAPONS } from '../config';
 import type { Foe } from '../entities/enemy';
 import type { Effect, Item, Prop } from '../entities/objects';
 import type { Player } from '../entities/player';
@@ -187,6 +187,10 @@ function drawEntity(g: Ctx, world: World, e: Entity, camX: number, offY: number,
   drawLook(g, look, x, y, e.flash > 0 && !armored ? '#ffffff' : undefined);
   if (e.kind === 'enemy' && !e.isBoss && e.d.knife && !look.name) drawKnife(g, e, x, y);
   if (e.kind === 'player' && e.weapon && e.state !== 'sp') drawWeapon(g, e, look, x, y);
+  // 覚醒中は食べる絵がないため、手元に食べ物を描き足す
+  if (e.kind === 'player' && e.state === 'heal' && e.awakened && e.meal && e.t < HEAL_MOTION.eat) {
+    drawSprite(g, 'props', ITEMS[e.meal].frame, x + e.face * 12, y - 34, { flip });
+  }
 }
 
 function drawLook(g: Ctx, look: Look, x: number, y: number, tint?: string, alpha = 1): void {

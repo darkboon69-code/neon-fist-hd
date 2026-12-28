@@ -152,27 +152,29 @@ export const PLAYER_MOVES = {
     launch: 2.2,
     finisher: false,
   },
-  /** 竜巻旋風脚: 浮いたまま前進し、最大 4 回当たる */
+  /** 竜巻旋風脚: 回りながら浮いたまま前進し、前後の敵に最大 4 回当たる */
   tatsumaki: {
     mult: 0.55,
     startup: 3,
     active: 33,
     recovery: 0,
     every: 9,
-    box: { ox: -26, oy: 4, w: 64, h: 38 },
+    box: { ox: -38, oy: 4, w: 76, h: 40 },
+    depth: 18,
     frame: PLAYER_FRAME.spin,
     kb: 2.4,
     stop: 2,
     aura: 2,
   },
-  /** 紅蓮百裂拳の連打と締め */
+  /** 八三次百裂拳！ の気合溜め（startup）・全方位の連打・衝撃波の締め */
   rush: {
     mult: 0.2,
-    startup: 4,
+    startup: 8,
     active: 48,
     recovery: 0,
     every: 6,
-    box: { ox: -14, oy: 6, w: 74, h: 60 },
+    box: { ox: -62, oy: 0, w: 124, h: 70 },
+    depth: 34,
     frame: PLAYER_FRAME.spin,
     kb: 0.4,
     stop: 1,
@@ -183,7 +185,8 @@ export const PLAYER_MOVES = {
     startup: 5,
     active: 8,
     recovery: 18,
-    box: { ox: -60, oy: 0, w: 124, h: 70 },
+    box: { ox: -84, oy: 0, w: 168, h: 80 },
+    depth: 60,
     frame: PLAYER_FRAME.straight,
     kb: 4.4,
     launch: 4,
@@ -191,14 +194,15 @@ export const PLAYER_MOVES = {
     stop: 10,
     shake: [5, 14],
   },
-  /** 覚醒中の超必殺技 */
+  /** 覚醒中の 超八三次百裂拳！ */
   ultRush: {
     mult: 0.25,
-    startup: 4,
+    startup: 8,
     active: 84,
     recovery: 0,
     every: 6,
-    box: { ox: -24, oy: 4, w: 96, h: 66 },
+    box: { ox: -78, oy: 0, w: 156, h: 78 },
+    depth: 46,
     frame: PLAYER_FRAME.spin,
     kb: 0.3,
     stop: 1,
@@ -210,6 +214,7 @@ export const PLAYER_MOVES = {
     active: 10,
     recovery: 24,
     box: { ox: -320, oy: 0, w: 640, h: 90 },
+    depth: 60,
     frame: PLAYER_FRAME.straight,
     kb: 5.4,
     launch: 4.6,
@@ -256,7 +261,12 @@ export const AURA = { max: 100, hit: 4, kill: 15, hurt: 6 };
 export const AWAKEN = {
   frames: 18 * 60,
   atk: 1.5,
-  speed: 1.25,
+  /** 移動と、すべての行動の進む速さ */
+  speed: 1.3,
+  /** ジャンプの初速 */
+  jump: 1.2,
+  /** 空中で向きを変えられる強さ */
+  airControl: 0.25,
   /** ヒットストップの倍率 */
   stop: 0.6,
   /** 変身の長さと、衝撃波が出るまで */
@@ -267,6 +277,12 @@ export const AWAKEN = {
   waveRange: 150,
   wave: { mult: 0.8, kb: 4.4, launch: 3, finisher: true, shake: [6, 16], aura: 0 } satisfies HitSpec,
 };
+
+/** 必殺技の名前。カットインと技の一覧で使う */
+export const SPECIAL_NAMES = { rush: '八三次百裂拳！', ultimate: '超八三次百裂拳！' };
+
+/** 食べ物を食べる動き。eat までが食事、残りが回復完了。cancel 以降は攻撃かジャンプで打ち切れる */
+export const HEAL_MOTION = { eat: 17, total: 27, cancel: 10 };
 
 /** 掴みの成立範囲・持続・投げの巻き込み範囲 */
 export const GRAB = { dx: 23, dz: 6, hold: 90, knees: 2, cooldown: 30, splash: 24, splashPlus: 40 };

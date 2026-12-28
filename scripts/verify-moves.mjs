@@ -42,6 +42,11 @@ async function rules() {
     const game = window.__game;
     const input = window.__input;
     const ctx = document.getElementById('game').getContext('2d');
+    // 画面に描かれた文字を記録する
+    const drawn = new Set();
+    const fillText = ctx.fillText.bind(ctx);
+    ctx.fillText = (text, ...rest) => (drawn.add(text), fillText(text, ...rest));
+    const look = (f) => window.__look(f)?.name;
     let n = 0;
     const step = (press = {}) => {
       game.scene.update({ atk: 0, jmp: 0, sp: 0, dash: 0, awake: 0, pause: 0, start: 0, ...press });
@@ -200,6 +205,171 @@ async function rules() {
       out.power = { strong, weak, fast, slow: me.vx, armor };
       input.dx = 0;
     }
+    {
+      // 全方位: 背後・手前・奥の敵にも当たる
+      const reach = (awake, dx, dz) => {
+        const { me, foe } = setup();
+        if (awake) me.awakeT = 1000;
+        Object.assign(foe, { x: me.x + dx, z: 140 + dz });
+        drawn.clear();
+        const poses = [];
+        step({ sp: 1 });
+        until(
+          () => me.state === 'idle',
+          400,
+          () => (poses.at(-1) !== look(me) && poses.push(look(me)), {}),
+        );
+        return {
+          hits: foe.hits,
+          launch: foe.last?.launch ?? 0,
+          names: [...drawn].filter((s) => /百裂/.test(s)),
+          poses,
+        };
+      };
+      const at = [[40, 0], [-40, 0], [10, -28], [-10, 28]]; // prettier-ignore
+      out.omni = at.map(([x, z]) => reach(false, x, z));
+      out.omniAwake = at.map(([x, z]) => reach(true, x, z));
+    }
+    {
+      // 覚醒の速さとジャンプの高さ
+      const measure = (awake) => {
+        const { me, foe } = setup();
+        foe.x = me.x + 200;
+        const reset = () => (awake && (me.awakeT = 1000), until(() => me.state === 'idle', 60));
+        const time = (press, done) => (reset(), step(press), until(done, 400) + 1);
+        const jab = time({ atk: 1 }, () => !me.attack);
+        until(() => me.comboStep < 0, 40);
+        reset();
+        input.dx = 1;
+        step();
+        step();
+        input.dx = 0;
+        const walk = me.vx;
+        reset();
+        let top = 0;
+        step({ jmp: 1 });
+        const air = until(
+          () => me.state !== 'jump',
+          200,
+          () => ((top = Math.max(top, me.y)), {}),
+        );
+        reset();
+        me.setState('lie');
+        const rise = until(() => me.state === 'idle', 100);
+        reset();
+        step({ jmp: 1 });
+        for (let i = 0; i < 8; i++) step();
+        step({ atk: 1 });
+        const kick = until(() => !me.attack, 100);
+        return { jab, walk, top, air, rise, kick };
+      };
+      out.tempo = { normal: measure(false), awake: measure(true) };
+    }
+    {
+      // 竜巻旋風脚の回転と、背後への判定
+      const spin = (awake) => {
+        const { me, foe } = setup();
+        if (awake) me.awakeT = 1000;
+        const poses = [];
+        step({ jmp: 1 });
+        for (let i = 0; i < 8; i++) step();
+        step({ atk: 1 });
+        until(
+          () => !me.attack,
+          100,
+          () => {
+            foe.x = me.x - 30;
+            const l = window.__look(me);
+            const pose = `${l.name}${l.sx === 1 ? '' : l.sx}`;
+            if (poses.at(-1) !== pose) poses.push(pose);
+            return {};
+          },
+        );
+        return { hits: foe.hits, poses };
+      };
+      out.spin = { normal: spin(false), awake: spin(true) };
+    }
+    {
+      // 歩き・武器・回復
+      const { me, foe, w } = setup();
+      foe.x = me.x + 250;
+      const walkPoses = () => {
+        const poses = [look(me)];
+        input.dx = 1;
+        me.t = 0;
+        for (let i = 0; i < 34; i++) {
+          step();
+          if (poses.at(-1) !== look(me)) poses.push(look(me));
+        }
+        input.dx = 0;
+        step();
+        me.x = w.camX + 100;
+        return poses.join(' ');
+      };
+      const take = (drop) => {
+        me.hp = 10;
+        w.onPropBroken({ x: me.x, z: me.z, drop });
+        for (let i = 0; i < 40; i++) step();
+        step({ atk: 1 });
+        w.items = []; // 持ち替えで落とした武器を拾い直さないようにする
+      };
+      out.walk = { bare: walkPoses() };
+      for (const type of ['pipe', 'bokken']) {
+        take(type);
+        until(() => me.state === 'idle', 60);
+        out.walk[type] = walkPoses();
+        const poses = [];
+        step({ atk: 1 });
+        until(
+          () => !me.attack,
+          60,
+          () => (poses.at(-1) !== look(me) && poses.push(look(me)), {}),
+        );
+        out.walk[type + 'Attack'] = poses.join(' ');
+        until(() => me.comboStep < 0, 60);
+      }
+      for (const type of ['nikuman', 'ramen']) {
+        take(type);
+        const poses = [];
+        const safe = !me.canBeHit();
+        const frames = until(
+          () => me.state !== 'heal',
+          90,
+          () => (poses.at(-1) !== look(me) && poses.push(look(me)), {}),
+        );
+        out[type] = { poses: poses.join(' '), frames, safe, healed: me.hp > 10 };
+      }
+      take('nikuman');
+      for (let i = 0; i < 14; i++) step();
+      step({ atk: 1 });
+      out.cancel = me.attack?.name;
+    }
+    {
+      // 敵 7 種の歩き・ダウン・起き上がり（左右とも）
+      out.foes = ['grunt', 'heavy', 'knife', 'speed', 'bancho', 'yojimbo', 'sosui'].map((type) => {
+        const isBoss = ['bancho', 'yojimbo', 'sosui'].includes(type);
+        const base = {
+          kind: 'enemy',
+          type,
+          isBoss,
+          hp: 10,
+          lieTime: 40,
+          vy: 0,
+          t: 0,
+          flash: 0,
+          sheet: 'grunt',
+          frame: 0,
+        };
+        const poses = [];
+        for (let t = 0; t < 48; t++) {
+          const name = look({ ...base, face: 1, state: 'walk', t });
+          if (poses.at(-1) !== name) poses.push(name);
+        }
+        const flips = [1, -1].map((face) => window.__look({ ...base, face, state: 'lie' }).flip).join();
+        const rest = [['air', 0], ['lie', 5], ['dying', 5], ['getup', 5]].map(([state, t]) => look({ ...base, face: 1, state, t })); // prettier-ignore
+        return { type, walk: poses.slice(0, 5).join(' '), rest: rest.join(' '), flips };
+      });
+    }
     return out;
   });
   check('4 段コンボの順番', r.combo === 'jab straight highKick upper jab', r.combo);
@@ -213,10 +383,49 @@ async function rules() {
   check('変身は約 0.8 秒で無敵', !r.awaken.guard && Math.abs(r.awaken.frames - 48) <= 2, `${r.awaken.frames} フレーム`);
   check('変身の衝撃波で敵が吹き飛ぶ', r.awaken.pushed === 1 && r.awaken.launch > 0);
   check('攻撃力 1.5 倍', Math.abs((r.power.strong + 0.8) / (r.power.weak + 0.8) - 1.5) < 0.1, `${r.power.weak} → ${r.power.strong}`); // prettier-ignore
-  check('移動速度 1.25 倍', Math.abs(r.power.fast / r.power.slow - 1.25) < 0.01, `${r.power.slow} → ${r.power.fast}`);
+  check('移動速度 1.3 倍', Math.abs(r.power.fast / r.power.slow - 1.3) < 0.01, `${r.power.slow} → ${r.power.fast}`);
   check('覚醒中はひるまない', r.power.armor.state !== 'air' && r.power.armor.lost > 0, JSON.stringify(r.power.armor));
   check('超必殺技は HP を使わず覚醒時間を使う', r.ultimate.kind === 'ultimate' && r.ultimate.hits >= 13 && r.ultimate.hp === 0 && r.ultimate.time >= 300, JSON.stringify(r.ultimate)); // prettier-ignore
   check('覚醒が終わるとゲージは 0 から', r.ended.aura === 0, `${r.ended.aura}`);
+
+  const [omni, omniAwake] = [r.omni, r.omniAwake].map((list) => list.map((o) => o.hits));
+  check('八三次百裂拳！ は前後・手前・奥に当たる', omni.every((h) => h >= 8) && r.omni.every((o) => o.launch > 0), omni.join(' ')); // prettier-ignore
+  check(
+    '超八三次百裂拳！ も全方位で、ヒット数が多い',
+    omniAwake.every((h, i) => h > omni[i]),
+    omniAwake.join(' '),
+  );
+  const names = (list) => [...new Set(list.flatMap((o) => o.names))].join(' ');
+  check('通常の技名の表示', names(r.omni) === '八三次百裂拳！', names(r.omni));
+  check('覚醒の技名の表示', names(r.omniAwake) === '超八三次百裂拳！', names(r.omniAwake));
+  const flow = r.omni[0].poses.join(' ');
+  check('気合溜め → ラッシュ A/B → 衝撃波', /^omniCharge (omniRush[AB] )+omniCharge omniFinish/.test(flow), flow.slice(0, 60)); // prettier-ignore
+
+  const { normal, awake } = r.tempo;
+  const ratio = (key) => normal[key] / awake[key];
+  for (const [key, label] of [
+    ['jab', '攻撃'],
+    ['rise', 'ダウンからの復帰'],
+    ['kick', '竜巻旋風脚'],
+  ])
+    // prettier-ignore
+    check(`覚醒中は${label}が速い`, ratio(key) >= 1.2 && ratio(key) <= 1.42, `${normal[key]} → ${awake[key]} フレーム`);
+  check('覚醒中はジャンプが高い', awake.top / normal.top > 1.35 && awake.air > normal.air, `${normal.top.toFixed(0)} → ${awake.top.toFixed(0)}`); // prettier-ignore
+  const spins = r.spin.normal.poses.slice(0, 5).join(' ');
+  check('竜巻旋風脚は 4 コマで一回転', spins === 'tatsumaki1 tatsumaki2 tatsumaki3 tatsumaki4 tatsumaki1', spins);
+  check('覚醒の竜巻旋風脚も回転する', new Set(r.spin.awake.poses).size === 4, r.spin.awake.poses.slice(0, 5).join(' '));
+  check('竜巻旋風脚は背後にも当たる', r.spin.normal.hits >= 3 && r.spin.awake.hits >= 3, `${r.spin.normal.hits} / ${r.spin.awake.hits}`); // prettier-ignore
+
+  check('歩きは 4 コマ', r.walk.bare.includes('walk1 walk2 walk3 walk4 walk1'), r.walk.bare);
+  for (const w of ['pipe', 'bokken']) {
+    check(`${w} を持った歩き`, r.walk[w].includes(`${w}Walk1 ${w}Walk2 ${w}Walk3 ${w}Walk2`), r.walk[w]);
+    check(`${w} の攻撃`, r.walk[`${w}Attack`] === `${w}Windup ${w}Swing`, r.walk[`${w}Attack`]);
+  }
+  for (const [item, eat] of [['nikuman', 'eatNikuman'], ['ramen', 'eatRamen']]) // prettier-ignore
+    check(`${item} の回復`, r[item].poses === `${eat} healed` && r[item].safe && r[item].healed && r[item].frames >= 21 && r[item].frames <= 30, JSON.stringify(r[item])); // prettier-ignore
+  check('回復は攻撃で打ち切れる', r.cancel === 'jab', r.cancel);
+  for (const f of r.foes)
+    check(`${f.type} の歩き・ダウン・起き上がり`, f.walk.startsWith('walk1 walk2 walk3 walk2') && f.rest === 'down down down getup' && f.flips === 'false,true', `${f.walk} / ${f.rest}`); // prettier-ignore
   await page.close();
 }
 
@@ -242,6 +451,8 @@ async function controls() {
   await page.keyboard.press('KeyE');
   await page.waitForTimeout(150);
   check('E キーで覚醒', (await player('awakeT')) > 0);
+  const sounds = () => page.evaluate(() => window.__audio().se);
+  check('覚醒の効果音', (await sounds()).includes('awaken:file') && !(await sounds()).includes('special'));
   check('覚醒ボイスは最優先', (await page.evaluate(() => window.__audio().voice)) === 5);
   await page.waitForTimeout(1600);
   await page.keyboard.press('KeyJ');
@@ -286,6 +497,24 @@ async function controls() {
     '覚醒中の SP は超必殺技',
     (await page.evaluate(() => window.__game.scene.world.player.attack?.name)) === 'ultRush',
   );
+  check('百裂拳の効果音', (await sounds()).includes('special_omni_rush:file') && !(await sounds()).includes('special'));
+
+  await start();
+  await page.keyboard.press('KeyX');
+  await page.waitForTimeout(120);
+  check('ジャンプの効果音', (await sounds()).at(-1) === 'jump:file', (await sounds()).at(-1));
+  await page.waitForTimeout(900);
+  // 設定画面でサウンドを切ると、同じ操作をしても鳴らない
+  await page.keyboard.press('KeyP');
+  await page.getByRole('button', { name: '設定' }).click();
+  await page.getByRole('button', { name: 'サウンド: ON' }).click();
+  const muted = await page.getByRole('button', { name: 'サウンド: OFF' }).isVisible();
+  const before = (await sounds()).join();
+  await start();
+  await page.keyboard.press('KeyX');
+  await page.waitForTimeout(120);
+  const jumped = (await player('state')) === 'jump';
+  check('サウンド OFF では鳴らない', muted && jumped && (await sounds()).join() === before);
   await page.close();
 }
 

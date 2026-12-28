@@ -1,14 +1,19 @@
 // 必殺技・覚醒の瞬間に挟むカットイン。暗転と集中線の上に、主人公の上半身を大きく流す。
 import { cell, drawFrame, legacyFrame } from '../../engine/sprites';
-import { PLAYER_FRAME, VIEW_H, VIEW_W } from '../config';
+import { PLAYER_FRAME, SPECIAL_NAMES, VIEW_H, VIEW_W } from '../config';
 import type { Cutin } from '../world';
 import { seededRandom } from './random';
 
 type Ctx = CanvasRenderingContext2D;
 
 const STYLE = {
-  rush: { cells: ['player', 'straight'], text: '紅蓮百裂拳', color: '#ffb43a', deep: '#a01828' },
-  ultimate: { cells: ['awaken', 'awakenSuperFinisher'], text: '超・紅蓮百裂拳', color: '#ffe070', deep: '#d01018' },
+  rush: { cells: ['player', 'omniCharge'], text: SPECIAL_NAMES.rush, color: '#ffb43a', deep: '#a01828' },
+  ultimate: {
+    cells: ['awaken', 'awakenSuperFinisher'],
+    text: SPECIAL_NAMES.ultimate,
+    color: '#ffe070',
+    deep: '#d01018',
+  },
   awaken: { cells: ['awaken', 'awakenTransform'], text: '覚　醒', color: '#ff7a3a', deep: '#b00820' },
 } as const;
 
@@ -72,7 +77,7 @@ export function drawCutin(g: Ctx, { kind, t, life }: Cutin): void {
   if (frame) drawFrame(g, frame, 78 + (1 - k) * -90 + t * 0.7, mid + 118, { sx: 2.35, sy: 2.35 });
   g.restore();
 
-  const size = kind === 'ultimate' ? 23 : 27;
+  const size = { rush: 23, ultimate: 20, awaken: 27 }[kind];
   g.save();
   g.globalAlpha = k * (1 - out);
   g.font = `900 ${size}px ${JP}`;

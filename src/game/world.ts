@@ -62,7 +62,8 @@ export interface WorldHooks {
 
 const overlaps = (a: WorldBox, b: WorldBox) => a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
 /** 奥行きも含めて当たっているか */
-const connects = (hit: WorldBox, hurt: WorldBox) => Math.abs(hurt.z - hit.z) <= HIT_DEPTH && overlaps(hit, hurt);
+const connects = (hit: WorldBox, hurt: WorldBox, depth = HIT_DEPTH) =>
+  Math.abs(hurt.z - hit.z) <= depth && overlaps(hit, hurt);
 
 export class World {
   readonly hard: boolean;
@@ -248,12 +249,12 @@ export class World {
     const { attack } = player;
     if (!box || !attack) return;
     for (const foe of this.foes()) {
-      if (!foe.canBeHit() || attack.hit.has(foe) || !connects(box, foe.hurtBox())) continue;
+      if (!foe.canBeHit() || attack.hit.has(foe) || !connects(box, foe.hurtBox(), attack.move.depth)) continue;
       attack.hit.add(foe);
       this.playerHitsEnemy(foe, attack.move, box);
     }
     for (const prop of this.props) {
-      if (!prop.canBeHit() || attack.hit.has(prop) || !connects(box, prop.hurtBox())) continue;
+      if (!prop.canBeHit() || attack.hit.has(prop) || !connects(box, prop.hurtBox(), attack.move.depth)) continue;
       attack.hit.add(prop);
       prop.hit(this);
       this.hitFx(box, prop, false, player.face);
@@ -438,8 +439,8 @@ export class World {
     this.items.push(new Item(prop.drop, prop.x, prop.z + 1));
   }
 
-  /** 足元の食べ物・武器を拾う */
-  tryPickup(player: Player): boolean {
+  /** 足元の食べ物・武器を拾い、拾ったものを返す */
+  tryPickup(player: Player): Item | null {
     let found: Item | null = null;
     let nearest = Infinity;
     for (const item of this.items) {
@@ -451,7 +452,7 @@ export class World {
         nearest = dx + dz;
       }
     }
-    if (!found) return false;
+    if (!found) return null;
     const { heal, weapon } = found.def;
     if (heal) {
       player.hp = Math.min(player.maxHp, player.hp + Math.round(player.maxHp * heal));
@@ -465,7 +466,7 @@ export class World {
     found.remove = true;
     this.addScore(100);
     playSe('pickup');
-    return true;
+    return found;
   }
 
   private collectAutoItems(): void {
