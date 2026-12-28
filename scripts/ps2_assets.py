@@ -8,6 +8,7 @@
 ずれの直しは scripts/ps2_overrides.json に書く:
   {"P02": {"scale": 1.05, "cells": {"walk3": {"dx": 2, "dy": -1}}}}
   scale … 絵が小さく描かれていたら 1 より大きくする ／ dx（前へ）・dy（下へ）… 論理座標でずらす
+  holes … true にすると、白などの単色背景の絵で、足の間などに残った小さなすき間も抜く
 """
 import argparse
 import json
@@ -76,7 +77,22 @@ def is_checker(edge):
     return bool(near.mean() > 0.85)
 
 
-def cut_background(image):
+def spread(c, solid, steps):
+    """solid の色を、周りへ 1px ずつ平均しながら延ばす"""
+    c, known = c.copy(), solid.copy()
+    for _ in range(steps):
+        total, weight = np.zeros_like(c), np.zeros(known.shape, np.float32)
+        for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0), (1, 1), (1, -1), (-1, 1), (-1, -1)):
+            k = np.roll(known, (dy, dx), (0, 1))
+            total += np.roll(c, (dy, dx), (0, 1)) * k[..., None]
+            weight += k
+        new = ~known & (weight > 0)
+        c[new] = total[new] / weight[new][:, None]
+        known |= new
+    return c
+
+
+def cut_background(image, holes=False):
     """透過 PNG はそのまま、単色の背景は抜いて RGBA にする"""
     a = np.asarray(image.convert("RGBA")).copy()
     edge = border(a)
@@ -101,16 +117,18 @@ def cut_background(image):
         exact = np.bincount(labels.ravel(), (diff < 10).ravel()) / np.maximum(count, 1)
         # 腕や足に囲まれた部分は、ほぼ背景そのものの色で、ある程度広いときだけ抜く
         back = (count > paper.size * 0.0002) & (exact > 0.9)
+        if holes:
+            back |= (count >= 8) & (exact > 0.6)  # 足の間などに残った小さなすき間も抜く
         back[rim] = True
         back[0] = False
         outside = back[labels]
-    # 縁の 2px は、背景の色が混ざった分だけ透かし、混ざった色を取り除く
-    fringe = grow(outside, 2) & ~outside
-    alpha = np.ones_like(diff)
-    alpha[outside] = 0
-    alpha[fringe] = np.clip(diff[fringe] / 110, 0, 1)
-    safe = np.maximum(alpha, 0.05)[..., None]
-    c = np.where(fringe[..., None], (c - (1 - safe) * key) / safe, c)
+    # 縁の 3px は、すぐ内側の色を延ばして本来の色とみなし、背景の色が混ざった割合だけ透かす
+    fringe = grow(outside, 3) & ~outside
+    body = spread(c, ~outside & ~fringe, 6)
+    line = body - key
+    mix = ((c - key) * line).sum(axis=2) / np.maximum((line ** 2).sum(axis=2), 1)
+    alpha = np.where(outside, 0, np.where(fringe, np.clip(mix, 0, 1), 1)).astype(np.float32)
+    c = np.where(fringe[..., None], body, c)
     if key[1] > key[0] + 80 and key[1] > key[2] + 80:
         near = grow(outside, 4)
         c[..., 1] = np.where(near, np.minimum(c[..., 1], np.maximum(c[..., 0], c[..., 2])), c[..., 1])
@@ -184,7 +202,7 @@ def do_cells(entry, parts, tweak):
     set_, notes, result, heights = entry["set"], [], [], []
     cells = []
     for image, rows in parts:
-        a = cut_background(image)
+        a = cut_background(image, tweak.get("holes", False))
         cell_h = a.shape[0] / 2 if rows == 2 else a.shape[1] / 4 * CELL_RATIO
         cells += [(c, cell_h) for c in split_cells(a, rows)]
     for (cell, cell_h), name in zip(cells, entry["frames"], strict=True):
