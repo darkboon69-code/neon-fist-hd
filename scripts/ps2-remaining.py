@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """残りの主人公素材の依頼を、コピーしやすい1枚の HTML にまとめる
 
-  python3 scripts/ps2-remaining.py   docs/ps2/09_REMAINING_PLAYER.html を書き出す
+  python3 scripts/ps2-remaining.py   docs/ps2/09_REMAINING_PLAYER.html と、
+                                     Gemini に渡す docs/ps2/10_GEMINI_AUTO.txt を書き出す
 
 依頼文は 05_GEMINI_PROMPTS.md から取り、制作中に分かったコツを足す。届いた番号は ITEMS から消して作り直す。
 """
@@ -90,8 +91,87 @@ def fixes(rows):
     return "".join(f'<li><p>{html.escape(a)}</p><div class="copy"><pre>{html.escape(b)}</pre><button type="button">コピー</button></div></li>' for a, b in rows)
 
 
+def write_auto(source):
+    """Gemini に添付し、「次」と送るだけで1枚ずつ進めてもらう指示書"""
+    prompt = source[next(iter(ITEMS))][2]
+    who = re.search(r"【人物】.*", prompt)[0]
+    rules = prompt[prompt.index("【画風】"):prompt.index("【動き】")].rstrip()
+    jobs = []
+    for i, (number, (face, extra, look, _)) in enumerate(ITEMS.items(), 1):
+        title, _, text = source[number]
+        move = text[text.index("【動き】"):].replace("湯気の立つ肉まん", "肉まん")
+        jobs.append(f"■ {i}枚目　{number}　{title}\n【表情】{face}\n{move}\n{extra}\n【確かめる点】\n" + "\n".join("・" + x for x in look))
+    order = " → ".join(ITEMS)
+    out = DOCS / "10_GEMINI_AUTO.txt"
+    out.write_text(AUTO.replace("@COUNT@", str(len(ITEMS))).replace("@ORDER@", order).replace("@FIRST@", next(iter(ITEMS)))
+                   .replace("@WHO@", who).replace("@RULES@", rules).replace("@JOBS@", "\n\n".join(jobs)), encoding="utf-8")
+    print(f"{out.relative_to(ROOT)}: {len(out.read_text(encoding='utf-8'))} 字")
+
+
+AUTO = '''ゲーム素材の連続制作　指示書
+
+あなたは、2Dアクションゲームの素材を作る担当です。この指示書に従い、主人公の画像を全部で@COUNT@枚、1枚ずつ順番に作ってください。
+順番：@ORDER@
+
+========================================
+1. 添付した画像の役割
+========================================
+・M01_player_model.png ＝ 設計図。人物の顔・髪・服・体格は、いつもこの画像に合わせる。前に作った画像ではなく、必ずこの設計図を見本にする
+・guide_grid_4x2.png ＝ コマの枠の見本。8人を置く位置と、足をそろえる赤い線を示す。枠線・番号・線は完成画像に描かない
+
+========================================
+2. 進め方
+========================================
+・1回の返事で、画像を1枚だけ作る。文章で説明するだけで終わらせず、必ず画像を生成する
+・1枚の画像の中に、横4人×縦2人＝8人を並べる。8枚に分けない
+・画像を作るたびに、「4. 毎回かならず守ること」の全文と、その番号の【表情】【動き】を、省略も言い換えもせずに使う
+・作ったら、【確かめる点】と「5. 共通の確認」で自分の画像を見直す。外れた点があれば、合っているふりをせず、何コマ目がどう違うかを正直に書く
+・画像のあとに、次の形で短く報告する
+　　P00 できました（0/@COUNT@枚）
+　　確認：問題なし　または　直したほうがよい点：0コマ目の〇〇
+　　次は P00（題名）です。「次」と送ってください
+・質問や確認は返さず、そのまま作業を進める。迷ったら、この指示書の書き方に従う
+・画像の作成回数の上限に達したら、次に作る番号を書いて止まる
+
+========================================
+3. 合図の言葉
+========================================
+・「開始」　　　　　　@FIRST@ を作る
+・「次」　　　　　　　順番で次の番号を作る
+・「やり直し」　　　　今の番号を、最初から作り直す
+・「直す：〇〇」　　　今の画像の、言われた所だけを直す。ほかのコマは変えない
+・「P12」など番号だけ　その番号を作る。そのあとの「次」は、その番号の次へ進む
+・「一覧」　　　　　　できた番号と、残りの番号を書く（このときだけ画像は作らない）
+
+========================================
+4. 毎回かならず守ること
+========================================
+@WHO@
+@RULES@
+
+========================================
+5. 共通の確認
+========================================
+・8人いて、上に4人、下に4人で並んでいる
+・8人とも、設計図と同じ顔・同じ服・同じ体の大きさ
+・腕は2本、足は2本
+・手足や持ち物が、隣の人・上下の人・画像の端に触れていない
+・背景が本当に透明。灰色と白の市松模様を絵として描いていない
+・枠線・番号・文字・影・炎・光が残っていない
+
+========================================
+6. 作る画像（@COUNT@枚）
+========================================
+@JOBS@
+
+========================================
+指示書はここまでです。「開始」と送られたら、@FIRST@ から始めてください。
+'''
+
+
 def main():
     source, cards = load(), []
+    write_auto(source)
     for number, (face, extra, look, rows) in ITEMS.items():
         title, file, prompt = source[number]
         head, tail = prompt.split("【画風】", 1)
