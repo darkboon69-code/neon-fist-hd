@@ -8,6 +8,7 @@
 ずれの直しは scripts/ps2_overrides.json に書く:
   {"P02": {"scale": 1.05, "cells": {"walk3": {"dx": 2, "dy": -1}}}}
   scale … 絵が小さく描かれていたら 1 より大きくする ／ dx（前へ）・dy（下へ）… 論理座標でずらす
+  "off": ["player"] と書くと、素材がそろっていても、そのキャラは今の絵のまま動かす
   holes … true にすると、白などの単色背景の絵で、足の間などに残った小さなすき間も抜く
 """
 import argparse
@@ -330,6 +331,7 @@ def build_ps2(preview=None):
     """取り込んで報告する。読めない画像があれば False"""
     table = json.loads(TABLE.read_text())
     overrides = json.loads(OVERRIDES.read_text())
+    off = set(overrides.get("off", []))
     found = {e["id"]: files_of(e) for e in table}
     jobs = [(e, found[e["id"]], overrides.get(e["id"], {})) for e in table if found[e["id"]] and e["kind"] in KINDS]
     with ProcessPoolExecutor() as pool:
@@ -357,7 +359,7 @@ def build_ps2(preview=None):
             print(f"注意 {e['id']} {e['title']}: {note}")
         if preview and e["kind"] == "cells":
             write_preview(Path(preview), e, done)
-        if e["kind"] == "cells" and e["set"] in blocked:
+        if e["kind"] == "cells" and (e["set"] in blocked or e["set"] in off):
             continue
         for key, image, info, quality in done:
             path = OUT / f"{key}.webp"
@@ -381,8 +383,10 @@ def build_ps2(preview=None):
         for set_, (n, all_, lacking) in blocked.items():
             if n or any(id_ in errors for id_ in lacking):
                 print(f"  {set_}: {n} / {all_} 枚。そろうまで今の絵で動きます（残り: {', '.join(lacking)}）")
-        done = [s for s in HEIGHT if s not in blocked]
+        done = [s for s in HEIGHT if s not in blocked and s not in off]
         print(f"  新しい絵で動くキャラ: {', '.join(done) or 'なし'}")
+        if off:
+            print(f"  今の絵のまま使うキャラ（off の指定）: {', '.join(sorted(off))}")
     return not errors
 
 

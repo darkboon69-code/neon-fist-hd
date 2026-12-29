@@ -1,4 +1,5 @@
 {
+  "off": ["player"],
   "P02": { "scale": 0.75, "holes": true },
   "P03": { "scale": 0.72, "holes": true },
   "P04": {
