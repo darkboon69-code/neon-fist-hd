@@ -2,7 +2,9 @@
 """主人公の「2D・コマ増量」素材の依頼書を作る
 
   python3 scripts/request-2d.py   docs/2d/ref/（Gemini に添付する見本）と
-                                  docs/2d/01_REQUEST_PLAYER.html（送る文と見本を1つにまとめた依頼書）を書き出す
+                                  docs/2d/01_REQUEST_PLAYER.html（送る文と見本を1つにまとめた依頼書）と
+                                  docs/2d/02_GEMINI_AUTO_1.txt・_2.txt（「次」と送るだけで進める指示書）を書き出す
+  python3 scripts/request-2d.py --zip <出力先>   指示書と見本を、組ごとの zip にもまとめる
 
 ポーズは assets/ps2/ の 3DCG 風の絵をそのまま使い、絵柄だけを今の2Dに描き直してもらう。
 色や質感が移らないよう、ポーズの見本は白黒にする。動きの説明は docs/ps2/05_GEMINI_PROMPTS.md から取る。
@@ -11,9 +13,11 @@ import base64
 import html
 import re
 import runpy
+import sys
+import zipfile
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs/2d"
@@ -106,12 +110,15 @@ def style():
 HEADS = ((95, 112, 225, 228), (460, 112, 590, 228), (1112, 112, 1242, 228))
 
 
-def pose(old):
+def pose(old, number):
     path = next((ROOT / "assets/ps2").glob(f"{old}_*"))
     im = Image.open(path).convert("RGBA")
     page = Image.new("RGBA", im.size, "white")
     page.alpha_composite(im)
-    return page.convert("L").resize((1920, 1080), Image.LANCZOS)
+    page = page.convert("L").resize((1920, 1080), Image.LANCZOS)
+    # Gemini がファイル名を読めなくても見分けられるよう、左上のすみに番号を入れる
+    ImageDraw.Draw(page).text((14, 8), number, fill=90, font=ImageFont.load_default(size=40))
+    return page
 
 
 def picture(name, alt):
@@ -123,14 +130,17 @@ def picture(name, alt):
 def main():
     (DOCS / "ref").mkdir(parents=True, exist_ok=True)
     style().save(DOCS / "ref/style_player.jpg", quality=93)
-    source, cards, nav = OLD["load"](), [], []
+    source, cards, nav, jobs = OLD["load"](), [], [], {}
     for number, (old, name, move, extra, look, rows) in ITEMS.items():
         title, _, text = source[old]
         before = OLD["ITEMS"].get(old)
         move = move or text[text.index("【動き】") + 4:].split("\n", 1)[1].replace("湯気の立つ肉まん", "肉まん")
-        prompt = PROMPT.replace("@FACE@", before[0] if before else ANGRY).replace("@MOVE@", f"{title}\n{move.strip()}" + (f"\n{extra}" if extra else ""))
+        face = before[0] if before else ANGRY
+        move = move.strip() + (f"\n{extra}" if extra else "")
+        prompt = PROMPT.replace("@FACE@", face).replace("@MOVE@", f"{title}\n{move}")
         ref = f"pose_{number}_{name}.jpg"
-        pose(old).save(DOCS / "ref" / ref, quality=88)
+        pose(old, number).save(DOCS / "ref" / ref, quality=88)
+        jobs[number] = (title, ref, f"【表情】{face}\n【動き】\n{move}\n【確かめる点】\n" + "\n".join("・" + x for x in look or before[2]))
         note = {"D01": "<b>まずこの1枚だけ作ってください。</b>絵柄がそろうと確かめてから、残りへ進みます。",
                 "D15": "これから作る新しい技の絵です。いちばん最後で構いません。"}.get(number)
         cards.append(f'''<section id="{number}"><h2><span>{number}</span>{html.escape(title)}</h2>{f'<p class="note">{note}</p>' if note else ""}
@@ -146,6 +156,92 @@ def main():
     out.write_text(PAGE.replace("@CSS@", css).replace("@JS@", js).replace("@COUNT@", str(len(ITEMS))).replace("@STYLE@", picture("style_player.jpg", "主人公の絵柄の見本"))
                    .replace("@NAV@", "".join(nav)).replace("@CARDS@", "\n".join(cards)).replace("@COMMON@", OLD["fixes"](COMMON)), encoding="utf-8")
     print(f"{out.relative_to(ROOT)}: {len(ITEMS)} 枚、{out.stat().st_size // 1024} KB")
+    write_auto(jobs)
+
+
+def write_auto(jobs):
+    """Gemini に見本ごと添付し、「次」と送るだけで進めてもらう指示書。1回に添付できる10個に収まるよう2組に分ける"""
+    rules = PROMPT[PROMPT.index("【やること】"):].split("【表情】")[0].rstrip() + "\n" + PROMPT[PROMPT.index("【構成】"):]
+    rules = rules.replace("2枚目に並んだ", "ポーズの見本に並んだ").replace("2枚目", "ポーズの見本").replace("1枚目", "絵柄の見本")
+    numbers = list(jobs)
+    for part, group in enumerate((numbers[:8], numbers[8:]), 1):
+        body = "\n\n".join(f"■ {i}枚目　{n}　{jobs[n][0]}\n【使うポーズの見本】{jobs[n][1]}（左上に {n} と書いてある画像）\n"
+                           + jobs[n][2].replace("2枚目の", "ポーズの見本の") for i, n in enumerate(group, 1))
+        text = AUTO.replace("@PART@", "前半" if part == 1 else "後半").replace("@COUNT@", str(len(group))).replace("@ORDER@", " → ".join(group))
+        text = text.replace("@FIRST@", group[0]).replace("@LAST@", group[-1]).replace("@RULES@", rules).replace("@JOBS@", body)
+        out = DOCS / f"02_GEMINI_AUTO_{part}.txt"
+        out.write_text(text, encoding="utf-8")
+        files = [out, DOCS / "ref/style_player.jpg", *(DOCS / "ref" / jobs[n][1] for n in group)]
+        print(f"{out.relative_to(ROOT)}: {len(group)} 枚分、{len(text)} 字、添付 {len(files)} 個")
+        if "--zip" in sys.argv:
+            with zipfile.ZipFile(Path(sys.argv[sys.argv.index("--zip") + 1]) / f"gemini_2d_set{part}.zip", "w") as z:
+                for f in files:
+                    z.write(f, f.name)
+
+
+AUTO = '''ゲーム素材の連続制作　指示書（@PART@）
+
+あなたは、2Dアクションゲームの素材を作る担当です。この指示書に従い、主人公の画像を@COUNT@枚、1枚ずつ順番に作ってください。
+順番：@ORDER@
+
+========================================
+1. 添付した画像の役割
+========================================
+・style_player.jpg ＝ 絵柄と人物の見本（色つき）。顔・髪・服・色・線・塗り方は、いつもこの絵に合わせる
+・pose_D00_〇〇.jpg ＝ ポーズの見本（白黒の下書き）。左上に番号が書いてある。姿勢と並べ方だけを使い、色と質感はまねない
+・左上の番号は見分けるための印。完成画像には描かない
+
+========================================
+2. 進め方
+========================================
+・1回の返事で、画像を1枚だけ作る。文章で説明するだけで終わらせず、必ず画像を生成する
+・作る前に、その番号のポーズの見本と style_player.jpg を必ず見直し、この2枚を元に描く。前に作った画像は元にしない
+・1枚の画像の中に8人を並べる。8枚に分けない
+・毎回、「4. 毎回かならず守ること」の全文と、その番号の【表情】【動き】を、省略も言い換えもせずに使う
+・作ったら、【確かめる点】と「5. 共通の確認」で自分の画像を見直す。外れた点があれば、合っているふりをせず、何コマ目がどう違うかを正直に書く
+・画像のあとに、次の形で短く報告する
+　　D00 できました（0/@COUNT@枚）
+　　確認：問題なし　または　直したほうがよい点：0コマ目の〇〇
+　　次は D00（題名）です。「次」と送ってください
+・@LAST@ まで終わったら、「全部できました」と書く
+・質問や確認は返さず、そのまま作業を進める。迷ったら、この指示書の書き方に従う
+・画像の作成回数の上限に達したら、次に作る番号を書いて止まる
+
+========================================
+3. 合図の言葉
+========================================
+・「開始」　　　　　　@FIRST@ を作る
+・「次」　　　　　　　順番で次の番号を作る
+・「やり直し」　　　　今の番号を、見本から最初から作り直す
+・「直す：〇〇」　　　今の画像の、言われた所だけを直す。ほかのコマは変えない
+・「@LAST@」など番号だけ　その番号を作る。そのあとの「次」は、その番号の次へ進む
+・「一覧」　　　　　　できた番号と、残りの番号を書く（このときだけ画像は作らない）
+
+========================================
+4. 毎回かならず守ること
+========================================
+@RULES@
+
+========================================
+5. 共通の確認
+========================================
+・8人いて、上に4人、下に4人で並んでいる
+・こげ茶のはっきりした輪郭線と、くっきりした影の、手描きの絵になっている。3DCG風や白黒になっていない
+・8人とも、絵柄の見本と同じ顔・同じ服・同じ頭の大きさ・同じ体の太さ
+・8人の姿勢が、ポーズの見本の同じ番号のコマと同じ
+・腕は2本、足は2本
+・手足や持ち物が、隣の人・上下の人・画像の端に触れていない
+・背景が透明か真っ白。灰色と白の市松模様を絵として描いていない
+・番号・文字・枠線・影・炎・光が残っていない
+
+========================================
+6. 作る画像（@COUNT@枚）
+========================================
+@JOBS@
+
+========================================
+指示書はここまでです。「開始」と送られたら、@FIRST@ から始めてください。
+'''
 
 
 PAGE = '''<!DOCTYPE html>

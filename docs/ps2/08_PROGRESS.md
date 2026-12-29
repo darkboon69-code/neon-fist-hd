@@ -41,7 +41,7 @@
 
 ## 次にすること
 
-1. `docs/2d/01_REQUEST_PLAYER.html`（`python3 scripts/request-2d.py` の生成物）で `D01` 歩きを1枚だけ作ってもらい、絵柄が今の2Dと合うか確かめる
+1. `docs/2d/01_REQUEST_PLAYER.html`（`python3 scripts/request-2d.py` の生成物）で `D01` 歩きを1枚だけ作ってもらい（「次」で進める指示書は `docs/2d/02_GEMINI_AUTO_1.txt`・`_2.txt`。`--zip` で見本ごとまとめて渡せる）、絵柄が今の2Dと合うか確かめる
 2. 合えば `D02`〜`D15` を頼む。番号と元のシートの対応は `scripts/request-2d.py` の `ITEMS`
 3. 主人公がそろったら、覚醒と敵を同じ考え方で頼む。敵はポーズの見本がないので、見本の作り方から決める
 4. 背景は今の2Dの絵を使い続ける。フェーズ2（画面）は素材を待たずに進められる
