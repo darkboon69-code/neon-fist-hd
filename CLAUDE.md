@@ -30,7 +30,7 @@
 ## フォルダ
 - `assets/`：生成された元のシートと WAV。透過済みの追加シートは `assets/sprites/`、効果音は `assets/se/`
 - `src/assets/hd/`・`src/assets/voice/`・`src/assets/se/`：`npm run build:assets` の出力（`hd/bg/` と `player_portrait.webp` は対象外）
-- `assets/ps2/`：Gemini で作った PS2 素材の置き場。`src/assets/ps2/` は `npm run build:ps2` の出力
+- `assets/ps2/`：Gemini で作ったコマ素材の置き場（主人公は2Dの絵柄。`3d/` は使わなくなった 3DCG 風の絵で、ポーズの見本用）。`src/assets/ps2/` は `npm run build:ps2` の出力
 - `src/game/render/clips.ts`：PS2 素材のコマ割り（素材のそろった組だけで使う）
 - `src/game/render/looks.ts`：キャラクターの状態と HD コマの対応（PS2 素材がない組で使う）
 - `src/game/render/canal.ts`・`station.ts`・`park.ts`：STAGE 1（夜の小樽運河）・2（雨の小樽駅前）・3（夜明け前の札幌大通公園）の背景。SURVIVAL の屋上は `themes.ts`、共通の道具は `paint.ts`。見た目は `node scripts/preview-stage.mjs <出力先> [ステージ番号]` で撮影して確認する

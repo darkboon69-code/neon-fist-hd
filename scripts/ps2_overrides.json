@@ -1,7 +1,6 @@
 {
-  "off": ["player"],
-  "P02": { "scale": 0.75, "holes": true },
-  "P03": { "scale": 0.72, "holes": true },
+  "P02": { "scale": 0.72 },
+  "P03": { "scale": 0.69 },
   "P04": {
     "scale": 0.69,
     "cells": { "jab2": { "dx": 1.5 }, "straight2": { "dx": 5 }, "straight3": { "dx": 4 } }

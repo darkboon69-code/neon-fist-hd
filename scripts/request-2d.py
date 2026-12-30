@@ -6,7 +6,7 @@
                                   docs/2d/02_GEMINI_AUTO_1.txt・_2.txt（「次」と送るだけで進める指示書）を書き出す
   python3 scripts/request-2d.py --zip <出力先>   指示書と見本を、組ごとの zip にもまとめる
 
-ポーズは assets/ps2/ の 3DCG 風の絵をそのまま使い、絵柄だけを今の2Dに描き直してもらう。
+ポーズは assets/ps2/3d/ の 3DCG 風の絵をそのまま使い、絵柄だけを今の2Dに描き直してもらう。
 色や質感が移らないよう、ポーズの見本は白黒にする。動きの説明は docs/ps2/05_GEMINI_PROMPTS.md から取る。
 """
 import base64
@@ -111,7 +111,7 @@ HEADS = ((95, 112, 225, 228), (460, 112, 590, 228), (1112, 112, 1242, 228))
 
 
 def pose(old, number):
-    path = next((ROOT / "assets/ps2").glob(f"{old}_*"))
+    path = next((ROOT / "assets/ps2/3d").glob(f"{old}_*"))
     im = Image.open(path).convert("RGBA")
     page = Image.new("RGBA", im.size, "white")
     page.alpha_composite(im)
