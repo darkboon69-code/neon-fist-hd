@@ -1,6 +1,6 @@
 import { drawSprite } from '../../engine/sprites';
 import { drawText } from '../../engine/text';
-import { AURA, AWAKEN, VIEW_W, WEAPONS } from '../config';
+import { CHAR_SIZE, AURA, AWAKEN, VIEW_W, WEAPONS } from '../config';
 import type { World } from '../world';
 
 type Ctx = CanvasRenderingContext2D;
@@ -95,6 +95,8 @@ function drawAura(g: Ctx, world: World): void {
   if (ready) drawText(g, '覚醒 OK!', 102, 12, { color: blink ? '#fff' : '#ff7a3a' });
 }
 
+/** ボスの絵のおよその背の高さ */
+const BOSS_TALL = 88 * CHAR_SIZE;
 /** ボス、または最後に殴った敵の体力 */
 function drawTargetStatus(g: Ctx, world: World): void {
   const recent = world.targetT > 0 && world.target && !world.target.remove ? world.target : null;
@@ -102,6 +104,11 @@ function drawTargetStatus(g: Ctx, world: World): void {
   if (!foe) return;
   const right = 280;
   const width = foe.isBoss ? 104 : 62;
+  // 奥に立つ大きなボスの顔に重なる間は、薄くする
+  const x = foe.x - world.camX;
+  const covering = foe.isBoss && foe.z - foe.y - BOSS_TALL < 19 && x > right - width - 12 && x < right + 12;
+  g.save();
+  if (covering) g.globalAlpha = 0.35;
   drawText(g, foe.name, right, 4, { color: foe.isBoss ? '#ff7fcb' : '#fff', align: 'right' });
   drawBar(
     g,
@@ -117,4 +124,5 @@ function drawTargetStatus(g: Ctx, world: World): void {
     g.fillStyle = '#c040ff';
     g.fillRect(right - i * 6, 18.5, 5, 2.5);
   }
+  g.restore();
 }

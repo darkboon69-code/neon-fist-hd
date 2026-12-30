@@ -1,7 +1,20 @@
 // ステージ 1 回分の状態と、当たり判定・スコア・カメラの更新
 import { playBgm, playSe, playVoice } from '../engine/audio/audio';
 import type { InputState, Presses } from '../engine/input';
-import { AURA, AWAKEN, COMBO, GRAB, GRAB_HITS, HARD, HIT_DEPTH, PLAYER, PROP_FRAME, VIEW_W, WEAPONS } from './config';
+import {
+  AURA,
+  AWAKEN,
+  CHAR_SIZE,
+  COMBO,
+  GRAB,
+  GRAB_HITS,
+  HARD,
+  HIT_DEPTH,
+  PLAYER,
+  PROP_FRAME,
+  VIEW_W,
+  WEAPONS,
+} from './config';
 import { BOSSES, type BossId, type FoeId } from './data/enemies';
 import type { AnyStage } from './data/stages';
 import { StageDirector, SurvivalDirector } from './director';
@@ -149,6 +162,7 @@ export class World {
   }
 
   addEnemy(foe: Foe, scale = 1): void {
+    if (!this.classic) foe.size = CHAR_SIZE;
     const hp = scale * (this.hard ? HARD.hp : 1);
     const atk = (1 + (scale - 1) * 0.6) * (this.hard ? HARD.atk : 1);
     foe.maxHp = foe.hp = Math.round(foe.hp * hp);
@@ -300,7 +314,8 @@ export class World {
   }
 
   kneeEnemy(player: Player, foe: Foe): void {
-    const box = { x0: foe.x - 10, x1: foe.x + 6, y0: 26, y1: 42, z: foe.z };
+    const k = player.size;
+    const box = { x0: foe.x - 10 * k, x1: foe.x + 6 * k, y0: 26 * k, y1: 42 * k, z: foe.z };
     this.playerHitsEnemy(foe, GRAB_HITS.knee, box, player.face);
     if (foe.hp > 0) {
       foe.vx = 0;
@@ -452,12 +467,12 @@ export class World {
     this.items.push(new Item(prop.drop, prop.x, prop.z + 1));
   }
 
-  /** 足元の食べ物・武器を拾い、拾ったものを返す */
-  tryPickup(player: Player): Item | null {
+  /** 足元の武器を拾う（現行版の技では食べ物も）。拾ったら true */
+  tryPickup(player: Player): boolean {
     let found: Item | null = null;
     let nearest = Infinity;
     for (const item of this.items) {
-      if (item.def.auto || item.y > 2) continue;
+      if (item.def.auto || item.y > 2 || (item.def.heal && !this.classic)) continue;
       const dx = Math.abs(item.x - player.x);
       const dz = Math.abs(item.z - player.z);
       if (dx < 18 && dz < 10 && dx + dz < nearest) {
@@ -465,12 +480,9 @@ export class World {
         nearest = dx + dz;
       }
     }
-    if (!found) return null;
+    if (!found) return false;
     const { heal, weapon } = found.def;
-    if (heal) {
-      player.hp = Math.min(player.maxHp, player.hp + Math.round(player.maxHp * heal));
-      this.flashBanner(`HP +${Math.round(heal * 100)}%`, 40);
-    }
+    if (heal) this.healPlayer(heal);
     if (weapon) {
       if (player.weapon) this.items.push(new Item(player.weapon.type, player.x - player.face * 10, player.z));
       player.weapon = { type: weapon, dur: WEAPONS[weapon].dur };
@@ -479,18 +491,42 @@ export class World {
     found.remove = true;
     this.addScore(100);
     playSe('pickup');
-    return found;
+    return true;
   }
 
+  private healPlayer(ratio: number): void {
+    const { player } = this;
+    player.hp = Math.min(player.maxHp, player.hp + Math.round(player.maxHp * ratio));
+    this.flashBanner(`HP +${Math.round(ratio * 100)}%`, 40);
+  }
+
+  /** 触れるだけで取れる物。食べ物は、HP が減っているときだけ取る（満タンなら残しておける） */
   private collectAutoItems(): void {
     const { player } = this;
     if (player.dead) return;
+    if (!this.classic) this.collectFood();
     for (const item of this.items) {
       if (!item.def.auto || item.remove || player.y >= 20) continue;
       if (Math.abs(item.x - player.x) >= 14 || Math.abs(item.z - player.z) >= 9) continue;
       item.remove = true;
       this.creditsEarned += item.def.credits || 0;
       this.addScore(item.def.score || 0);
+      playSe('pickup');
+    }
+  }
+
+  private collectFood(): void {
+    const { player } = this;
+    for (const item of this.items) {
+      const { heal } = item.def;
+      // 出てきた物が見えるよう、地面に落ちるまでは取らない
+      if (!heal || item.remove || item.y > 0 || player.y >= 20) continue;
+      if (player.hp <= 0 || player.hp >= player.maxHp) return;
+      if (Math.abs(item.x - player.x) >= 18 || Math.abs(item.z - player.z) >= 10) continue;
+      item.remove = true;
+      this.healPlayer(heal);
+      player.eat(item.type === 'ramen' ? 'ramen' : 'nikuman');
+      this.addScore(100);
       playSe('pickup');
     }
   }

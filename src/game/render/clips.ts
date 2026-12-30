@@ -14,8 +14,11 @@ export type Clip =
   | { kind: 'loop'; frames: string[]; hold: number }
   /** 歩き・ダッシュ: length 進むと一巡する */
   | { kind: 'stride'; frames: string[]; length: number }
-  /** 打撃: 発生・持続・硬直の前半（split の割合）・残り。flurry は持続の間、2 枚目以降を 2 フレームずつ繰り返す */
-  | { kind: 'attack'; frames: string[]; split: number; flurry?: boolean }
+  /**
+   * 打撃: 発生・持続・硬直の前半（split の割合）・残り。flurry は持続の間、2 枚目以降を 2 フレームずつ繰り返す。
+   * lead があれば、発生に最初の lead 枚、持続に次の 1 枚、硬直に残りを均等に割り当てる
+   */
+  | { kind: 'attack'; frames: string[]; split: number; flurry?: boolean; lead?: number }
   /** 投げ・起き上がり: 最後のコマで止まる */
   | { kind: 'once'; frames: string[]; holds: number[] };
 
@@ -103,6 +106,8 @@ export const CLIPS: Record<CellSet, Record<string, Clip>> = {
     straight: attack('straight'),
     highKick: attack('highKick'),
     upper: attack('upper'),
+    // 構え・背中を向ける・膝を上げる → 蹴り → 足を下ろして構えに戻る
+    backKick: { kind: 'attack', frames: seq('backKick', 8), split: 0, lead: 3 },
   },
   awaken: {
     ...HERO,
@@ -144,8 +149,15 @@ export function frameIndex(clip: Clip, { t = 0, odo = 0, move }: ClipTime): numb
     case 'stride':
       return Math.min(n - 1, Math.floor((wrap(odo, clip.length) / clip.length) * n));
     case 'attack': {
-      if (!move || t < move.startup) return 0;
+      if (!move) return 0;
       const active = t - move.startup;
+      if (clip.lead) {
+        const { lead } = clip;
+        if (active < 0) return Math.floor((t / move.startup) * lead);
+        if (active < move.active) return lead;
+        return Math.min(n - 1, lead + 1 + Math.floor(((active - move.active) / move.recovery) * (n - lead - 1)));
+      }
+      if (active < 0) return 0;
       if (active < move.active) return clip.flurry ? 1 + (Math.floor(active / 2) % (n - 1)) : 1;
       const half = Math.round(move.recovery * clip.split);
       return Math.min(n - 1, active - move.active < half ? 2 : 3);
@@ -188,7 +200,7 @@ function damageCue(f: Player | Foe): Cue | null {
   }
 }
 
-const KICKS: Record<string, string> = { jab: 'kickA', straight: 'kickB', highKick: 'kickC', upper: 'kickD' };
+const KICKS: Record<string, string> = { jab: 'kickA', straight: 'kickB', highKick: 'kickC', backKick: 'kickD' };
 
 function playerCue(p: Player, clearedFor: number): Cue {
   const { t, odo } = p;
@@ -217,10 +229,6 @@ function playerCue(p: Player, clearedFor: number): Cue {
     }
     case 'awaken':
       return { clip: 'transform', t };
-    case 'heal': {
-      const eat = p.meal === 'ramen' ? 'eatRamen' : 'eatNikuman';
-      return t < HEAL_MOTION.eat ? { clip: eat, t } : { clip: 'healed', t: t - HEAL_MOTION.eat };
-    }
     case 'grab':
       return p.kneeT > 0 ? { clip: 'knee', t: 12 - p.kneeT } : { clip: 'grab' };
     case 'throw':
@@ -230,6 +238,11 @@ function playerCue(p: Player, clearedFor: number): Cue {
     default:
       // 倒し切ったときの構えから、立ち止まってからの時間で始める
       if (clearedFor >= 0) return { clip: 'victory', t: Math.min(t, clearedFor) };
+      if (p.mealT > 0) {
+        const eating = HEAL_MOTION.total - p.mealT;
+        if (eating >= HEAL_MOTION.eat) return { clip: 'healed', t: eating - HEAL_MOTION.eat };
+        return { clip: p.meal === 'ramen' ? 'eatRamen' : 'eatNikuman', t: eating };
+      }
       return held ? { clip: `${held}Idle` } : { clip: 'idle', t };
   }
 }

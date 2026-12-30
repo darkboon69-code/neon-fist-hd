@@ -1,7 +1,17 @@
 // World の状態を論理座標（320×180）で描画する。実際の解像度は canvas の変換行列が受け持つ。
 import { perf } from '../../engine/perf';
 import { drawFrame, drawSprite } from '../../engine/sprites';
-import { ENEMY_FRAME, HEAL_MOTION, ITEMS, PROP_FRAME, VIEW_H, VIEW_W, WEAPON_HAND, WEAPONS } from '../config';
+import {
+  CHAR_SIZE,
+  ENEMY_FRAME,
+  HEAL_MOTION,
+  ITEMS,
+  PROP_FRAME,
+  VIEW_H,
+  VIEW_W,
+  WEAPON_HAND,
+  WEAPONS,
+} from '../config';
 import type { Foe } from '../entities/enemy';
 import type { Effect, Item, Prop } from '../entities/objects';
 import type { Player } from '../entities/player';
@@ -43,6 +53,8 @@ function softDisc(color: string): HTMLCanvasElement {
 const shadow = softDisc('rgba(0,0,6,0.62)');
 const auraGlow = softDisc('rgba(255,90,30,0.42)');
 const dust = softDisc('rgba(200,196,214,0.5)');
+
+const BIG = { sx: CHAR_SIZE, sy: CHAR_SIZE };
 
 let vignette: CanvasGradient | null = null;
 
@@ -90,7 +102,7 @@ export function renderWorld(g: Ctx, world: World, vfx: Vfx): void {
 function drawOverlay(g: Ctx, world: World, vfx: Vfx): void {
   const { player } = world;
   if (player.state === 'sp' && player.attack?.move.every) {
-    const y = player.z - 40;
+    const y = player.z - 40 * CHAR_SIZE;
     drawFocusLines(g, vfx.time >> 1, 0.34, player.awakened ? '#ffb060' : '#fff', player.x - world.camX, y);
   }
   if (vfx.flash > 0.02) {
@@ -125,9 +137,9 @@ function drawFireEdge(g: Ctx, time: number): void {
 }
 
 function shadowRadius(e: Entity): number {
-  if (e.kind === 'item') return 8;
-  if (e.kind === 'prop') return e.type === 'drum' ? 15 : 20;
-  return e.kind === 'enemy' && e.isBoss ? 27 : 20;
+  if (e.kind === 'item') return 8 * CHAR_SIZE;
+  if (e.kind === 'prop') return (e.type === 'drum' ? 15 : 20) * CHAR_SIZE;
+  return (e.kind === 'enemy' && e.isBoss ? 27 : 20) * CHAR_SIZE;
 }
 
 const isGone = (e: Entity): boolean => e.remove || (e.kind === 'prop' && !!e.broken);
@@ -147,7 +159,7 @@ function drawReflections(g: Ctx, world: World, entities: Entity[], camX: number,
     const y = e.z + e.y + offY;
     const alpha = wet * 0.42;
     if (e.kind === 'prop') {
-      drawSprite(g, e.sheet, e.frame, x, y, { alpha, sy: -0.62 });
+      drawSprite(g, e.sheet, e.frame, x, y, { alpha, sx: CHAR_SIZE, sy: -0.62 * CHAR_SIZE });
       continue;
     }
     const look = lookOf(e, world.clearedFor);
@@ -163,7 +175,7 @@ function drawEntity(g: Ctx, world: World, e: Entity, camX: number, offY: number,
   const flip = e.face < 0;
 
   if (e.kind === 'prop' || e.kind === 'item') {
-    drawSprite(g, e.sheet, e.frame, x, y, { flip, tint: e.flash > 0 ? '#ffffff' : undefined });
+    drawSprite(g, e.sheet, e.frame, x, y, { flip, tint: e.flash > 0 ? '#ffffff' : undefined, ...BIG });
     return;
   }
   const look = lookOf(e, world.clearedFor);
@@ -188,23 +200,25 @@ function drawEntity(g: Ctx, world: World, e: Entity, camX: number, offY: number,
   if (e.kind === 'enemy' && !e.isBoss && e.d.knife && !look.name) drawKnife(g, e, x, y);
   if (e.kind === 'player' && e.weapon && e.state !== 'sp') drawWeapon(g, e, look, x, y);
   // 覚醒中は食べる絵がないため、手元に食べ物を描き足す
-  if (e.kind === 'player' && e.state === 'heal' && e.awakened && !look.ps2 && e.meal && e.t < HEAL_MOTION.eat) {
-    drawSprite(g, 'props', ITEMS[e.meal].frame, x + e.face * 12, y - 34, { flip });
+  const eating = e.kind === 'player' && e.state === 'idle' && e.mealT > HEAL_MOTION.total - HEAL_MOTION.eat;
+  if (eating && e.awakened && !look.ps2) {
+    drawSprite(g, 'props', ITEMS[e.meal].frame, x + e.face * 12 * CHAR_SIZE, y - 34 * CHAR_SIZE, { flip, ...BIG });
   }
 }
 
 function drawLook(g: Ctx, look: Look, x: number, y: number, tint?: string, alpha = 1): void {
+  const k = CHAR_SIZE;
   const { frame, flip, rot, sx, sy, dx, dy } = look;
-  drawFrame(g, frame, x + (flip ? -dx : dx), y + dy, { flip, rot, sx, sy, tint, alpha });
+  drawFrame(g, frame, x + (flip ? -dx : dx) * k, y + dy * k, { flip, rot, sx: sx * k, sy: sy * k, tint, alpha });
 }
 
 /** 足元から立ちのぼる紅蓮のオーラ */
 function drawAura(g: Ctx, x: number, y: number, time: number): void {
   g.save();
   g.globalCompositeOperation = 'lighter';
-  const r = 46 + Math.sin(time * 0.25) * 4;
+  const r = (46 + Math.sin(time * 0.25) * 4) * CHAR_SIZE;
   g.globalAlpha = 0.5;
-  g.drawImage(auraGlow, x - r, y - 40 - r * 1.15, r * 2, r * 2.3);
+  g.drawImage(auraGlow, x - r, y - 40 * CHAR_SIZE - r * 1.15, r * 2, r * 2.3);
   g.restore();
 }
 
@@ -213,7 +227,7 @@ function drawKnife(g: Ctx, foe: Foe, x: number, y: number): void {
   if (!hand) return;
   g.save();
   g.translate(x, y);
-  g.scale(foe.face, 1);
+  g.scale(foe.face * CHAR_SIZE, CHAR_SIZE);
   g.translate(hand[0], -hand[1]);
   g.beginPath();
   g.moveTo(0, 0);
@@ -236,9 +250,17 @@ function drawWeapon(g: Ctx, player: Player, look: Look, x: number, y: number): v
   const hand = look.name ? handOf(look) : WEAPON_HAND[player.frame];
   if (!hand) return;
   const [gripX, gripY] = weapon.grip;
-  drawSprite(g, 'props', weapon.frame, x + player.face * (hand[0] - gripX), y - hand[1] + gripY, {
-    flip: player.face < 0,
-  });
+  drawSprite(
+    g,
+    'props',
+    weapon.frame,
+    x + player.face * (hand[0] - gripX) * CHAR_SIZE,
+    y + (gripY - hand[1]) * CHAR_SIZE,
+    {
+      flip: player.face < 0,
+      ...BIG,
+    },
+  );
 }
 
 /** 地を走る衝撃波を炎の柱として描く */

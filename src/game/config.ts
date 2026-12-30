@@ -9,6 +9,8 @@ export const Z_MAX = 168;
 /** 攻撃が当たる奥行きの許容差 */
 export const HIT_DEPTH = 14;
 export const GRAVITY = 0.25;
+/** キャラクターと小物を描く大きさ。当たり判定と間合いも同じ倍率にする（現行版の技で動かすときは 1 倍） */
+export const CHAR_SIZE = 1.2;
 
 /** 主人公スプライトのコマ番号 */
 export const PLAYER_FRAME = {
@@ -128,6 +130,19 @@ export const PLAYER_MOVES = {
     kb: 1.4,
     stop: 5,
     shake: [2, 4],
+  },
+  /** コンボの締めの後ろ回し蹴り。背中を向けて回る分、出だしが長い */
+  backKick: {
+    mult: 1.8,
+    startup: 9,
+    active: 5,
+    recovery: 20,
+    box: { ox: 3, oy: 28, w: 40, h: 40 },
+    frame: PLAYER_FRAME.jumpKick,
+    kb: 3,
+    launch: 3.4,
+    finisher: true,
+    shake: [3, 6],
   },
   dashAtk: {
     mult: 1.6,
@@ -283,8 +298,8 @@ export const AWAKEN = {
 /** 必殺技の名前。カットインと技の一覧で使う */
 export const SPECIAL_NAMES = { rush: '八三次百裂拳！', ultimate: '超八三次百裂拳！' };
 
-/** 食べ物を食べる動き。eat までが食事、残りが回復完了。cancel 以降は攻撃かジャンプで打ち切れる */
-export const HEAL_MOTION = { eat: 17, total: 27, cancel: 10 };
+/** 食べ物に触れた後、立ち止まっていれば見せる動き。eat までが食事、残りが回復完了。操作は止めない */
+export const HEAL_MOTION = { eat: 17, total: 27 };
 
 /** 掴みの成立範囲・持続・投げの巻き込み範囲 */
 export const GRAB = { dx: 23, dz: 6, hold: 90, knees: 2, cooldown: 30, splash: 24, splashPlus: 40 };

@@ -225,7 +225,9 @@ export class Boss extends Fighter {
 
   private pickMove(dist: number): BossMoveId {
     const weights = (this.form > 1 && this.d.moves2) || this.d.moves;
-    const options = (Object.entries(weights) as [BossMoveId, number][]).filter(([id]) => id !== 'kick' || dist < 42);
+    const options = (Object.entries(weights) as [BossMoveId, number][]).filter(
+      ([id]) => id !== 'kick' || dist < 42 * this.size,
+    );
     let roll = Math.random() * options.reduce((sum, [, w]) => sum + w, 0);
     return (options.find(([, w]) => (roll -= w) < 0) || options[0])[0];
   }
@@ -245,7 +247,7 @@ export class Boss extends Fighter {
         } else this.setState('chargeWindup');
         return;
       }
-      if (dist < 57 && Math.abs(dz) < 8) {
+      if (dist < 57 * this.size && Math.abs(dz) < 8) {
         this.vx = this.vz = 0;
         const id = this.pickMove(dist);
         if (id === 'kick') this.swing(BOSS_ATTACKS.kick);
@@ -256,7 +258,7 @@ export class Boss extends Fighter {
         return;
       }
     }
-    const goal = player.x - Math.sign(dx || 1) * 45;
+    const goal = player.x - Math.sign(dx || 1) * 45 * this.size;
     this.vx = Math.abs(goal - this.x) > 4 ? Math.sign(goal - this.x) * this.speed : 0;
     this.vz = Math.abs(dz) > 2 ? Math.sign(dz) * this.speed * 0.72 : 0;
     this.state = this.vx || this.vz ? 'walk' : 'idle';

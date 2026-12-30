@@ -95,6 +95,23 @@ async function rules() {
       out.combo = seen.slice(0, 5).join(' ');
     }
     {
+      // 4 段目の絵の流れ
+      const { me, foe } = setup();
+      const poses = [];
+      until(
+        () => me.attack?.name === 'backKick',
+        200,
+        (i) => ({ atk: i % 4 === 0 ? 1 : 0 }),
+      );
+      foe.hits = 0;
+      until(
+        () => me.attack?.name !== 'backKick',
+        90,
+        () => (poses.at(-1) !== look(me) && poses.push(look(me)), {}),
+      );
+      out.finisher = { poses: poses.join(' '), hits: foe.hits, launch: foe.last.launch };
+    }
+    {
       const { me, foe } = setup();
       foe.x = me.x + 60;
       const x = me.x;
@@ -372,20 +389,51 @@ async function rules() {
         until(() => me.comboStep < 0, 60);
       }
       for (const type of ['nikuman', 'ramen']) {
-        take(type);
+        // ボタンを押さず、歩いて触れるだけで回復する。足は止まらない
+        const touch = (hp, dash) => {
+          w.items = [];
+          Object.assign(me, { hp, x: w.camX + 100, mealT: 0 });
+          w.onPropBroken({ x: me.x + 60, z: me.z, drop: type });
+          for (let i = 0; i < 40; i++) step();
+          const early = me.hp !== hp;
+          input.dx = 1;
+          input.held.dash = dash;
+          let stopped = false;
+          const frames = until(
+            () => !w.items.length,
+            60,
+            () => ((stopped ||= !['walk', 'dash'].includes(me.state) && me.x > w.camX + 105), {}),
+          );
+          step();
+          stopped ||= !['walk', 'dash'].includes(me.state);
+          input.dx = 0;
+          input.held.dash = false;
+          return { early, taken: !w.items.length, frames, stopped, gained: Math.round(((me.hp - hp) / me.maxHp) * 100) };
+        };
+        const walk = touch(10, false);
         const poses = [];
-        const safe = !me.canBeHit();
-        const frames = until(
-          () => me.state !== 'heal',
+        until(
+          () => me.mealT <= 0,
           90,
           () => (poses.at(-1) !== look(me) && poses.push(look(me)), {}),
         );
-        out[type] = { poses: poses.join(' '), frames, safe, healed: me.hp > 10 };
+        const dash = touch(10, true);
+        const full = touch(me.maxHp, false);
+        out[type] = { poses: poses.join(' '), walk, dash, full };
       }
-      take('nikuman');
-      for (let i = 0; i < 14; i++) step();
+      w.items = [];
+      Object.assign(me, { hp: 10, x: w.camX + 100, mealT: 0 });
+      w.onPropBroken({ x: me.x, z: me.z, drop: 'nikuman' });
+      until(() => me.hp > 10, 60);
       step({ atk: 1 });
       out.cancel = me.attack?.name;
+      // 倒されて飛んでいる間は回復しない
+      w.items = [];
+      for (let i = 0; i < 90; i++) step();
+      Object.assign(me, { hp: 0, y: 5, vy: 0, state: 'air' });
+      w.onPropBroken({ x: me.x, z: me.z, drop: 'ramen' });
+      for (let i = 0; i < 40; i++) step();
+      out.downed = { hp: me.hp, left: w.items.length };
     }
     {
       // 敵 7 種の歩き・ダウン・起き上がり（左右とも）
@@ -415,7 +463,7 @@ async function rules() {
     }
     return out;
   });
-  check('4 段コンボの順番', r.combo === 'jab straight highKick upper jab', r.combo);
+  check('4 段コンボの順番', r.combo === 'jab straight highKick backKick jab', r.combo);
   check('竜巻旋風脚は 3〜4 回当たる', r.tatsumaki.name === 'tatsumaki' && [3, 4].includes(r.tatsumaki.hits), JSON.stringify(r.tatsumaki)); // prettier-ignore
   check('竜巻旋風脚で前へ進む', r.tatsumaki.moved > 70, `${r.tatsumaki.moved}`);
   check('百裂拳は連打から締めへ', r.rush.names === 'rush rushFinish' && r.rush.hits >= 7, JSON.stringify(r.rush));
@@ -484,9 +532,16 @@ async function rules() {
     check(`${w} を持った歩き`, r.walk[w].includes(`${w}Walk1 ${w}Walk2 ${w}Walk3 ${w}Walk${ps2 ? '4' : '2'}`), r.walk[w]);
     check(`${w} の攻撃`, r.walk[`${w}Attack`] === (ps2 ? `${w}Swing1 ${w}Swing2 ${w}Swing3` : `${w}Windup ${w}Swing`), r.walk[`${w}Attack`]);
   }
-  for (const [item, eat] of [['nikuman', 'eatNikuman'], ['ramen', 'eatRamen']]) // prettier-ignore
-    check(`${item} の回復`, r[item].poses === (ps2 ? `${eat}1 ${eat}2 ${eat}3 healed1 healed2` : `${eat} healed`) && r[item].safe && r[item].healed && r[item].frames >= 21 && r[item].frames <= 30, JSON.stringify(r[item])); // prettier-ignore
-  check('回復は攻撃で打ち切れる', r.cancel === 'jab', r.cancel);
+  for (const [item, eat, gain] of [['nikuman', 'eatNikuman', 35], ['ramen', 'eatRamen', 70]]) { // prettier-ignore
+    const { poses, walk, dash, full } = r[item];
+    for (const [label, o] of [['歩いて', walk], ['ダッシュで', dash]]) // prettier-ignore
+      check(`${item} は${label}触れただけで回復`, o.taken && !o.early && !o.stopped && o.gained === gain, JSON.stringify(o));
+    check(`${item} は HP 満タンなら残る`, !full.taken && full.gained === 0, JSON.stringify(full));
+    check(`${item} を食べる絵`, (ps2 ? `${eat}1 ${eat}2 ${eat}3 healed1 healed2` : `${eat} healed`) === poses.replace(/^\w*Walk\d /, ''), poses); // prettier-ignore
+  }
+  check('回復の直後でも、すぐ攻撃できる', r.cancel === 'jab', r.cancel);
+  check('倒された後は回復しない', r.downed.hp === 0 && r.downed.left === 1, JSON.stringify(r.downed));
+  check('締めの後ろ回し蹴りは、絵が 1 コマ目から順に出て吹き飛ばす', (ps2 ? r.finisher.poses === [1, 2, 3, 4, 5, 6, 7, 8].map((i) => `backKick${i}`).join(' ') : true) && r.finisher.hits === 1 && r.finisher.launch > 0, JSON.stringify(r.finisher)); // prettier-ignore
   for (const f of r.foes)
     check(`${f.type} の歩き・ダウン・起き上がり`, f.walk.startsWith('walk1 walk2 walk3 walk2') && f.rest === 'down down down getup' && f.flips === 'false,true', `${f.walk} / ${f.rest}`); // prettier-ignore
   await page.close();
@@ -604,7 +659,8 @@ async function clips() {
           const move = { startup: 4, active: 5, recovery: 20 };
           const at = Array.from({ length: 29 }, (_, t) => frameIndex(clip, { t, move }));
           const last = clip.frames.length - 1;
-          const ok = at.slice(0, 4).every((i) => i === 0) && at.slice(4, 9).every((i) => i >= 1) && at[4] === 1;
+          const lead = clip.lead ?? 1; // 発生で見せる枚数
+          const ok = at.slice(0, 4).every((i) => i < lead) && at.slice(4, 9).every((i) => i >= lead) && at[4] === lead;
           if (!ok || at[28] !== last) out.attack.push(`${set}/${name}: ${at.join('')}`);
         }
       }

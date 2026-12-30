@@ -32,6 +32,8 @@ export class Fighter {
   dead = false;
   remove = false;
   lieTime = 40;
+  /** 当たり判定と間合いの倍率。描く大きさ（CHAR_SIZE）に合わせる */
+  size = 1;
   minX = -Infinity;
   maxX = Infinity;
   hurtCount = 0;
@@ -65,14 +67,14 @@ export class Fighter {
     if (!this.attack) return null;
     const { move, t } = this.attack;
     if (t < move.startup || t >= move.startup + move.active) return null;
-    const { ox, oy, w, h } = move.box;
+    const [ox, oy, w, h] = [move.box.ox, move.box.oy, move.box.w, move.box.h].map((v) => v * this.size);
     const x0 = this.face > 0 ? this.x + ox : this.x - ox - w;
     return { x0, x1: x0 + w, y0: this.y + oy, y1: this.y + oy + h, z: this.z };
   }
 
   hurtBox(): WorldBox {
-    const half = this.hurtW / 2;
-    return { x0: this.x - half, x1: this.x + half, y0: this.y, y1: this.y + this.hurtH, z: this.z };
+    const half = (this.hurtW * this.size) / 2;
+    return { x0: this.x - half, x1: this.x + half, y0: this.y, y1: this.y + this.hurtH * this.size, z: this.z };
   }
 
   canBeHit(): boolean {

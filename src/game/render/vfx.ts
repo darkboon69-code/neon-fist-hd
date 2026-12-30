@@ -1,7 +1,7 @@
 // 見た目だけの演出: 火花・衝撃波リング・攻撃の軌跡・残像・天候・カメラのズームと暗転。
 // World を読むだけで書き換えないため、ここを変えてもゲームの進行は変わらない。
 import { perf } from '../../engine/perf';
-import { BOSS_FRAME, VIEW_H, VIEW_W } from '../config';
+import { BOSS_FRAME, CHAR_SIZE, VIEW_H, VIEW_W } from '../config';
 import type { Attack } from '../entities/fighter';
 import type { Foe } from '../entities/enemy';
 import type { Player } from '../entities/player';
@@ -91,6 +91,7 @@ const PLAYER_SLASHES: Record<string, SlashShape> = {
   highKick: { cx: 2, cy: 46, rx: 44, ry: 32, from: 1.3, to: -0.75, width: 10, life: 13 },
   straight: { cx: 4, cy: 47, rx: 37, ry: 7, from: -1.7, to: 0.4, width: 4.5, life: 8 },
   upper: { cx: 4, cy: 44, rx: 27, ry: 34, from: 1.35, to: -1.5, width: 9, life: 12 },
+  backKick: { cx: 2, cy: 53, rx: 42, ry: 13, from: 2.7, to: -0.1, width: 9, life: 12 },
   dashAtk: { cx: 2, cy: 38, rx: 36, ry: 17, from: -1.4, to: 1.1, width: 8, life: 12 },
   jumpKick: { cx: 0, cy: 28, rx: 38, ry: 17, from: -1.1, to: 0.9, width: 7, life: 13 },
   rise: { cx: 0, cy: 24, rx: 35, ry: 13, from: -3.1, to: 2.6, width: 8, life: 13 },
@@ -159,18 +160,18 @@ export class Vfx {
     if (e.type === 'awaken') {
       this.tearJacket(e.x, e.z);
       this.flash = 0.7;
-      this.zoomTo(world, e.x, e.z - 36, 0.16);
+      this.zoomTo(world, e.x, e.z - 36 * CHAR_SIZE, 0.16);
       this.ring(e.x, e.z, 150, 34, '#ff5a2a', 0.27);
-      this.ring(e.x, e.z - 36, 110, 26, '#ffc24a', 1);
-      this.burst(e.x, e.z - 36, 40, '#ff9a3c', 5, 0);
+      this.ring(e.x, e.z - 36 * CHAR_SIZE, 110, 26, '#ffc24a', 1);
+      this.burst(e.x, e.z - 36 * CHAR_SIZE, 40, '#ff9a3c', 5, 0);
       return;
     }
     if (e.type === 'awakenEnd') {
-      this.ring(e.x, e.z - 34, 40, 18, '#ffb43a', 1);
+      this.ring(e.x, e.z - 34 * CHAR_SIZE, 40, 18, '#ffb43a', 1);
       return;
     }
     if (e.type === 'finish') {
-      const y = e.z - 40;
+      const y = e.z - 40 * CHAR_SIZE;
       this.flash = e.ultimate ? 0.85 : 0.4;
       this.zoomTo(world, e.x, y, e.ultimate ? 0.18 : 0.12);
       this.ring(e.x, y, e.ultimate ? 170 : 80, e.ultimate ? 32 : 22, '#ffb43a', 1);
@@ -186,7 +187,7 @@ export class Vfx {
       return;
     }
     if (e.type === 'ko') {
-      const y = e.z - 34;
+      const y = e.z - 34 * CHAR_SIZE;
       this.ring(e.x, e.z, e.boss ? 120 : 52, e.boss ? 34 : 20, '#ff5a3c', 0.26);
       this.burst(e.x, y, e.boss ? 46 : 14, '#ffb45a', 3.4, 0);
       if (e.boss) {
@@ -264,7 +265,7 @@ export class Vfx {
     if (special && this.punch < 0.03) {
       // 必殺技の間は主人公へゆっくり寄る
       this.focus.x += (player.x - world.camX - this.focus.x) * 0.25;
-      this.focus.y += (player.z - player.y - 36 - this.focus.y) * 0.25;
+      this.focus.y += (player.z - player.y - 36 * CHAR_SIZE - this.focus.y) * 0.25;
     }
     // 背景の拡大は GPU の弱い端末で特に重いため、処理が追いつかないときは省く
     this.zoom = perf.level < 2 ? 1 : 1 + Math.min(0.18, this.punch + this.hold);
@@ -279,8 +280,8 @@ export class Vfx {
       if (attack.name === 'rush' || attack.name === 'ultRush') return;
       if (attack.name === 'special') {
         this.ring(f.x, f.z, 70, 24, '#ff3a4a', 0.28);
-        this.ring(f.x, f.z - f.y - 34, 62, 20, '#ffc24a', 0.34);
-        this.burst(f.x, f.z - f.y - 30, 26, '#ff6a3c', 3.6, 0);
+        this.ring(f.x, f.z - f.y - 34 * CHAR_SIZE, 62, 20, '#ffc24a', 0.34);
+        this.burst(f.x, f.z - f.y - 30 * CHAR_SIZE, 26, '#ff6a3c', 3.6, 0);
         return;
       }
       // 武器を振る絵と炎の蹴りの絵には軌跡が描き込まれている
@@ -305,7 +306,7 @@ export class Vfx {
       if (f.state === 'sp') color = '#ff3a4a';
       else if (f.attack?.name === 'tatsumaki') color = f.awakened ? '#ff7a2a' : '#5fe0ff';
       else if (f.state === 'dash' || f.attack?.name === 'dashAtk') color = '#2ff3ff';
-      else if (f.attack?.name === 'jumpKick' || f.attack?.name === 'upper') color = '#ff2fa8';
+      else if (f.attack?.name === 'jumpKick' || f.attack?.name === 'backKick') color = '#ff2fa8';
     } else if (f.state === 'charge' || f.state === 'backstep' || f.thrown) color = '#ff5a3c';
     else if (f.state === 'evade' || (f.attack?.move.leap && f.y > 0)) color = '#a06bff';
     if (!color) return;
@@ -331,7 +332,7 @@ export class Vfx {
     }
     const { player } = world;
     if (player.attack?.name === 'tatsumaki' && this.time % 7 === 0) {
-      this.ring(player.x, player.z - player.y - 26, 40, 15, player.awakened ? '#ff9a3c' : '#aef4ff', 0.3);
+      this.ring(player.x, player.z - player.y - 26 * CHAR_SIZE, 40, 15, player.awakened ? '#ff9a3c' : '#aef4ff', 0.3);
     }
     if (player.attack?.name === 'tatsumaki' && player.awakened) {
       // 炎の竜巻: 体のまわりを回る火の粉
@@ -339,7 +340,7 @@ export class Vfx {
       this.flames(player.x, y - 6, 3, 60);
       if (this.time % 4 === 0) this.ring(player.x, y - 40, 34, 12, '#ff5a2a', 0.3);
     }
-    if (player.state === 'heal' && this.time % 3 === 0) {
+    if (player.mealT > 0 && this.time % 3 === 0) {
       this.add({ kind: 'ember', x: player.x + (rnd() - 0.5) * 44, y: player.z - rnd() * 30, vx: 0, vy: -0.8 - rnd() * 0.6, gravity: 0, life: 30, size: 0.8 + rnd(), color: rnd() < 0.5 ? '#9affb0' : '#fff0a0' }); // prettier-ignore
     }
     if (player.attack && player.state === 'sp' && player.attack.name !== 'special') this.punches(player);
@@ -356,7 +357,7 @@ export class Vfx {
     if (!p.attack || p.attack.move.every === undefined || p.attack.t < p.attack.move.startup) return;
     const { rnd } = this;
     const color = p.awakened ? '#ffb43a' : '#ffe0a0';
-    const chest = p.z - 42;
+    const chest = p.z - 42 * CHAR_SIZE;
     for (let i = 0; i < (p.awakened ? 6 : 4); i++) {
       const angle = rnd() * Math.PI * 2;
       const [cos, sin] = [Math.cos(angle), Math.sin(angle)];
@@ -611,7 +612,7 @@ function drawSlash(g: Ctx, s: Slash): void {
   const at = (i: number) => s.from + (s.to - s.from) * (tail + ((head - tail) * i) / STEPS);
   g.save();
   g.translate(s.owner.x, s.owner.z - s.owner.y);
-  g.scale(s.face, 1);
+  g.scale(s.face * CHAR_SIZE, CHAR_SIZE);
   g.translate(s.cx, -s.cy);
   for (const [grow, alpha, color] of [
     [1.5, 0.28, s.color],

@@ -97,14 +97,6 @@ function playerPose(p: Player, cleared: boolean): Choice {
       return special(p, a);
     case 'awaken':
       return ['awakenTransform', { dx: (t >> 1) % 2 ? 0.8 : -0.8 }];
-    case 'heal': {
-      const eating = t < HEAL_MOTION.eat;
-      if (a) return eating ? ['awakenIdle', { sy: 1 + Math.sin(t * 0.9) * 0.015 }] : ['awakenVictory'];
-      const name = eating ? (p.meal === 'ramen' ? 'eatRamen' : 'eatNikuman') : 'healed';
-      // もぐもぐと小さく上下させる
-      if (cell('player', name)) return [name, { sy: 1 + (eating ? Math.sin(t * 0.9) * 0.012 : 0) }];
-      return ['grab', { sy: 0.84 }];
-    }
     case 'pickup':
     case 'getup':
       return [pick('grab', 'awakenIdle'), { sy: 0.84 }];
@@ -124,8 +116,19 @@ function playerPose(p: Player, cleared: boolean): Choice {
       return a ? ['awakenHurt', LYING] : ['down'];
     default:
       if (cleared && a) return ['awakenVictory', breathe(t)];
+      if (p.mealT > 0) return meal(p, a);
       return [armed(p, 'Idle') ?? pick('idle1', 'awakenIdle'), breathe(t)];
   }
+}
+
+function meal(p: Player, a: boolean): Choice {
+  const { mealT } = p;
+  const eating = mealT > HEAL_MOTION.total - HEAL_MOTION.eat;
+  if (a) return eating ? ['awakenIdle', { sy: 1 + Math.sin(mealT * 0.9) * 0.015 }] : ['awakenVictory'];
+  const name = eating ? (p.meal === 'ramen' ? 'eatRamen' : 'eatNikuman') : 'healed';
+  // もぐもぐと小さく上下させる
+  if (cell('player', name)) return [name, { sy: 1 + (eating ? Math.sin(mealT * 0.9) * 0.012 : 0) }];
+  return ['grab', { sy: 0.84 }];
 }
 
 function strike(p: Player, a: boolean): Choice {
@@ -134,7 +137,7 @@ function strike(p: Player, a: boolean): Choice {
   const push: Pose = t < move.startup ? { dx: -2, rot: -0.04 } : { dx: Math.max(0, 3 - (t - move.startup) * 0.4) };
   if (p.flameKicking && cell('awaken', 'kick1')) {
     // コンボの 1 段目から順に: 踏み込み蹴り → 連続蹴り A → 連続蹴り B → 蹴り上げ。ダッシュ攻撃は踏み込み蹴り
-    let step = Math.max(0, ['jab', 'straight', 'highKick', 'upper'].indexOf(name)) + 1;
+    let step = Math.max(0, ['jab', 'straight', 'highKick', 'backKick'].indexOf(name)) + 1;
     // 連続蹴りは A と B を素早く入れ替え、何度も蹴っているように見せる
     const flurry = t < move.startup + move.active + 5 && ((t / 3) | 0) % 2 === 1;
     if (flurry && (step === 2 || step === 3)) step = 5 - step;
@@ -148,6 +151,7 @@ function strike(p: Player, a: boolean): Choice {
     case 'jab':
       return [a ? 'awakenJab' : 'jab', push];
     case 'highKick':
+    case 'backKick':
     case 'rise':
       if (a || cell('player', 'highKick')) return ['highKick', push];
       // 上着ありのハイキックの絵がない間は、飛び蹴りを起こして使う

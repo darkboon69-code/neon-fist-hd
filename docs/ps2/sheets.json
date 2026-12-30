@@ -387,6 +387,27 @@
   "derive": null
  },
  {
+  "id": "P16",
+  "file": "P16_player_back_kick.png",
+  "wave": 1,
+  "title": "後ろ回し蹴り（コンボの締め）",
+  "kind": "cells",
+  "set": "player",
+  "cols": 4,
+  "rows": 2,
+  "frames": [
+   "backKick1",
+   "backKick2",
+   "backKick3",
+   "backKick4",
+   "backKick5",
+   "backKick6",
+   "backKick7",
+   "backKick8"
+  ],
+  "derive": null
+ },
+ {
   "id": "A01",
   "file": "A01_awaken_transform.png",
   "wave": 3,

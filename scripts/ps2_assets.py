@@ -37,7 +37,7 @@ STAND = 0.55
 # コマの縦横比（16:9 を 4×2 に分けたもの）。半分ずつ作った横長の画像でも縮尺を求められるようにする
 CELL_RATIO = 9 / 8
 # 書き出す細かさ（論理座標 1 あたりのピクセル数）
-DENSITY = {"player": 3.2, "awaken": 3.2, "bancho": 3.2, "yojimbo": 3.2, "sosui": 3.2}
+DENSITY = {"player": 3.8, "awaken": 3.8, "bancho": 3.2, "yojimbo": 3.2, "sosui": 3.2}
 FOE_DENSITY = 3.0
 # なくても、その組を使える（見切りの絵は dash で代用する）
 OPTIONAL = {"P15", "A16"}

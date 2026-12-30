@@ -183,14 +183,14 @@ export class Enemy extends Fighter {
     const side = this.x < player.x ? -1 : 1;
     const playerDown = player.dead || DOWN_STATES.includes(player.state);
     const attacking = this.engaged && !playerDown && this.retreatT <= 0;
-    const gap = attacking ? this.d.stand : 76 + this.slot * 16 + (this.retreatT > 0 ? 20 : 0);
+    const gap = attacking ? this.d.stand * this.size : 76 + this.slot * 16 + (this.retreatT > 0 ? 20 : 0);
     const dx = player.x + side * gap - this.x;
     const dz = (attacking ? player.z : player.z + this.slot * 22) - this.z;
     this.vx = Math.abs(dx) > 3 ? Math.sign(dx) * this.speed : 0;
     this.vz = Math.abs(dz) > 2 ? Math.sign(dz) * this.speed * 0.65 : 0;
     this.face = player.x > this.x ? 1 : -1;
     this.state = this.vx || this.vz ? 'walk' : 'idle';
-    const inRange = Math.abs(player.x - this.x) < this.d.range && Math.abs(player.z - this.z) < 6;
+    const inRange = Math.abs(player.x - this.x) < this.d.range * this.size && Math.abs(player.z - this.z) < 6;
     if (attacking && this.cool <= 0 && inRange) {
       this.vx = this.vz = 0;
       // 現行版は予備動作の後に抽選する。乱数の順番を合わせるため、classic では今のままにする

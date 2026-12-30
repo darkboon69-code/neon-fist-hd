@@ -16,7 +16,7 @@ const KICK_OF: Record<string, keyof typeof PLAYER_MOVES> = {
   kickA: 'jab',
   kickB: 'straight',
   kickC: 'highKick',
-  kickD: 'upper',
+  kickD: 'backKick',
   pipeSwing: 'straight',
   bokkenSwing: 'straight',
   omniFinish: 'rushFinish',

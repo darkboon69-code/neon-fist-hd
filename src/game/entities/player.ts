@@ -3,6 +3,7 @@ import type { InputState, Presses } from '../../engine/input';
 import {
   AURA,
   AWAKEN,
+  CHAR_SIZE,
   GRAB,
   HEAL_MOTION,
   PLAYER,
@@ -20,16 +21,16 @@ import type { World } from '../world';
 import type { Foe } from './enemy';
 import { Fighter, type Attack } from './fighter';
 
-type ComboMove = 'jab' | 'straight' | 'highKick' | 'upper';
-const COMBO: ComboMove[] = ['jab', 'straight', 'highKick', 'upper'];
+type ComboMove = 'jab' | 'straight' | 'highKick' | 'upper' | 'backKick';
+const COMBO: ComboMove[] = ['jab', 'straight', 'highKick', 'backKick'];
 const CLASSIC_COMBO: ComboMove[] = ['jab', 'straight', 'upper'];
 /** 方向キーの 2 度押しをダッシュとみなす間隔 */
 const DOUBLE_TAP_FRAMES = 14;
 const HURT_FRAMES = 16;
-const SP_STATES = ['idle', 'walk', 'dash', 'hurt', 'attack', 'grab', 'heal'];
+const SP_STATES = ['idle', 'walk', 'dash', 'hurt', 'attack', 'grab'];
 /** 覚醒中、素手なら炎の蹴りになる攻撃 */
 const KICK_MOVES = [...COMBO, 'dashAtk'];
-const WEAPON_MOVES = ['jab', 'straight', 'dashAtk'];
+const WEAPON_MOVES = ['jab', 'straight', 'backKick', 'dashAtk'];
 /** 行動の速さを変えない状態（変身の長さは演出に合わせて固定） */
 const FIXED_SPEED = 'awaken';
 
@@ -42,8 +43,9 @@ export class Player extends Fighter {
   weapon: { type: WeaponId; dur: number } | null = null;
   /** 今の攻撃で振っている武器。途中で壊れても、振り終わるまで絵を変えない */
   swinging: WeaponId | null = null;
-  /** 食べている物 */
-  meal: 'nikuman' | 'ramen' | null = null;
+  /** 最後に食べた物と、食べる動きの残りフレーム。見た目だけに使う */
+  meal: 'nikuman' | 'ramen' = 'nikuman';
+  mealT = 0;
   gameOver = false;
   /** 闘気ゲージ */
   aura = 0;
@@ -92,10 +94,11 @@ export class Player extends Fighter {
     this.hurtW = PLAYER.hurtW;
     this.hurtH = PLAYER.hurtH;
     this.lieTime = 36;
+    if (!classic) this.size = CHAR_SIZE;
   }
 
   override canBeHit(): boolean {
-    return !['sp', 'awaken', 'heal'].includes(this.state) && super.canBeHit();
+    return !['sp', 'awaken'].includes(this.state) && super.canBeHit();
   }
 
   get awakened(): boolean {
@@ -116,21 +119,26 @@ export class Player extends Fighter {
     return this.awakened && this.state === 'attack' && !this.swinging && KICK_MOVES.includes(this.attack?.name ?? '');
   }
 
+  /** 食べ物に触れた。歩きや攻撃は止めない */
+  eat(meal: 'nikuman' | 'ramen'): void {
+    this.meal = meal;
+    this.mealT = HEAL_MOTION.total;
+  }
+
   gainAura(amount: number): void {
     if (!this.awakened) this.aura = Math.min(AURA.max, this.aura + amount);
   }
 
   override hitBox(): WorldBox | null {
     const box = super.hitBox();
-    const reaches = (name: string) => WEAPON_MOVES.includes(name) || (name === 'upper' && !this.classic);
-    if (box && this.weapon && this.attack && reaches(this.attack.name)) {
-      const { reach } = WEAPONS[this.weapon.type];
+    if (box && this.weapon && this.attack && WEAPON_MOVES.includes(this.attack.name)) {
+      const reach = WEAPONS[this.weapon.type].reach * this.size;
       if (this.face > 0) box.x1 += reach;
       else box.x0 -= reach;
     }
     if (box && this.flameKicking) {
-      if (this.face > 0) box.x1 = Math.max(box.x1, this.x + AWAKEN.kickReach);
-      else box.x0 = Math.min(box.x0, this.x - AWAKEN.kickReach);
+      if (this.face > 0) box.x1 = Math.max(box.x1, this.x + AWAKEN.kickReach * this.size);
+      else box.x0 = Math.min(box.x0, this.x - AWAKEN.kickReach * this.size);
     }
     return box;
   }
@@ -176,6 +184,7 @@ export class Player extends Fighter {
       playVoice('kick');
     }
     if (this.grabCool > 0) this.grabCool--;
+    if (this.mealT > 0) this.mealT--;
 
     // 覚醒中は行動の時計だけを速く進める。位置は 1 フレームに 1 回動かし、滑らかさを保つ
     if (this.awakened && this.state !== FIXED_SPEED) this.haste += AWAKEN.speed - 1;
@@ -230,14 +239,6 @@ export class Player extends Fighter {
         this.vx = this.vz = 0;
         if (this.t >= 10) this.setState('idle');
         break;
-      case 'heal':
-        this.vx = this.vz = 0;
-        if (this.t >= HEAL_MOTION.total) this.setState('idle');
-        else if (this.t >= HEAL_MOTION.cancel && (this.buf.atk || this.buf.jmp)) {
-          this.setState('idle');
-          this.ground(world, input);
-        }
-        break;
       case 'sp':
         if (this.attack!.name === 'special') this.spinning();
         else this.rushing(world);
@@ -284,11 +285,8 @@ export class Player extends Fighter {
     }
     if (this.buf.atk) {
       this.buf.atk = 0;
-      const item = world.tryPickup(this);
-      if (item) {
-        this.meal = item.type === 'nikuman' || item.type === 'ramen' ? item.type : null;
-        this.setState(this.meal && !this.classic ? 'heal' : 'pickup');
-      } else if (this.dashing) {
+      if (world.tryPickup(this)) this.setState('pickup');
+      else if (this.dashing) {
         this.vx = this.face * 3.4 * boost;
         this.vz = 0;
         this.startAttack(PLAYER_MOVES.dashAtk, 'dashAtk');
@@ -311,7 +309,7 @@ export class Player extends Fighter {
     let nearest = Infinity;
     for (const foe of world.enemies()) {
       const dist = (foe.x - this.x) * this.face;
-      const reach = GRAB.dx + (foe.big ? 8 : 0);
+      const reach = (GRAB.dx + (foe.big ? 8 : 0)) * this.size;
       if (dist < 0 || dist > reach || Math.abs(foe.z - this.z) > GRAB.dz || dist >= nearest || !foe.canBeGrabbed())
         continue;
       target = foe;
@@ -343,7 +341,7 @@ export class Player extends Fighter {
       this.setState('idle');
       return;
     }
-    foe.x = this.x + this.face * (foe.big ? 27 : 20);
+    foe.x = this.x + this.face * (foe.big ? 27 : 20) * this.size;
     foe.z = Math.max(this.z - 0.2, Z_MIN);
     foe.face = -this.face;
     if (this.kneeT > 0) {
@@ -355,7 +353,7 @@ export class Player extends Fighter {
     if (input.dx || input.dz || this.knees >= GRAB.knees) {
       const dir = input.dx || this.face;
       this.face = dir;
-      foe.x = this.x + dir * 16;
+      foe.x = this.x + dir * 16 * this.size;
       this.held = null;
       this.grabCool = GRAB.cooldown;
       this.setState('throw');
@@ -377,7 +375,7 @@ export class Player extends Fighter {
     this.startAttack(PLAYER_MOVES[name], name);
     this.comboWindow = 0;
     playSe('swing');
-    playVoice(name === 'highKick' ? 'kick' : 'attack');
+    playVoice(name.endsWith('Kick') && !this.swinging ? 'kick' : 'attack');
   }
 
   private attacking(): void {
@@ -555,7 +553,6 @@ export class Player extends Fighter {
       case 'sp':
       case 'awaken':
         return F.spin;
-      case 'heal':
       case 'pickup':
       case 'getup':
         return F.grab;
