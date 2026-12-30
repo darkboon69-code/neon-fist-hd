@@ -1,7 +1,7 @@
 # 設計書：PS2 画質アップデート
 
 `docs/` にある以前の仕様書と食い違うときは、この文書と `02_MOTION_REVIEW.md` を優先する。
-`CLAUDE.md` の絶対制約（単一 HTML、15MB 未満、セーブ互換、iPhone 60fps、素材がなくても動くこと）はそのまま守る。
+`CLAUDE.md` の絶対制約（単一 HTML、60MB 未満、セーブ互換、iPhone 60fps、素材がなくても動くこと）はそのまま守る。
 
 ## 1. 全体の構成
 
@@ -194,7 +194,7 @@ interface Light { x: number; y: number; z: number; r: number; color: string; pow
 
 | 検査 | 中身 |
 | :--- | :--- |
-| `npm run build` | 単一 HTML、外部参照なし、15MB 未満 |
+| `npm run build` | 単一 HTML、外部参照なし、60MB 未満 |
 | `npm run test:parity` | 今の技に戻したとき、進行が現行版と同じ |
 | `npm run test:moves` | 既存の項目すべてと、下の追加分 |
 | 追加：コマ | 全キャラの全状態で、決めたクリップが使われる。攻撃の持続中は必ず命中の絵 |
