@@ -41,6 +41,8 @@ const still = (frame: string): Clip => ({ kind: 'once', frames: [frame], holds: 
 const RISES: Record<string, [from: number, to: number, height: number]> = {
   shoryuken: [5, 32, 26],
   ultFinish: [4, 22, 34],
+  // ナイフ使いの飛び退き
+  retreat: [5, 17, 9],
 };
 export function riseOf(name: string, t: number): number {
   const rise = RISES[name];
@@ -135,8 +137,21 @@ export const CLIPS: Record<CellSet, Record<string, Clip>> = {
     omniFinish: once('ultFinish', 4, 6, 6, 6, 10, 8, 10, 8),
   },
   grunt: { ...foe(46), jab: attack('jab'), hook: attack('hook'), kick: attack('kick') },
-  knife: { ...foe(46), stab: attack('stab'), slash: attack('slash'), retreat: once('retreat', 6, 10, 6, 6) },
-  heavy: { ...foe(44, 18), hook: attack('hook'), kick: attack('kick'), rage: once('rage', 8, 8, 7, 7) },
+  knife: {
+    ...foe(46),
+    stab: attack('stab'),
+    slash: attack('slash'),
+    // retreat1・3 はナイフが描かれていないので、しゃがんだ構えは stab1 を使う
+    retreat: { kind: 'once', frames: ['stab1', 'retreat2', 'stab1', 'retreat4'], holds: [6, 10, 6, 6] },
+  },
+  heavy: {
+    ...foe(44, 18),
+    hook: attack('hook'),
+    kick: attack('kick'),
+    rage: once('rage', 8, 8, 7, 7),
+    // getup2 は体が細く描かれているので、低い構えの kick3 を使う
+    getup: { kind: 'once', frames: ['getup1', 'kick3'], holds: [12, 10] },
+  },
   speed: { ...foe(70), jab: attack('jab'), leap: attack('leap'), evade: once('evade', 3, 5, 5, 3) },
   bancho: { ...boss(), taunt: loop('taunt', 4, 12), rage: once('rage', 8, 8, 7, 7) },
   yojimbo: { ...boss(), taunt: loop('taunt', 2, 25), spin: SPIN, rage: once('rage', 15, 15) },
@@ -278,7 +293,7 @@ function enemyCue(e: Enemy): Cue {
   switch (e.state) {
     case 'walk': {
       const since = (e.d.retreat ?? 0) - e.retreatT;
-      if (e.retreatT > 0 && since < 28) return { clip: 'retreat', t: since };
+      if (e.retreatT > 0 && since < 28) return { clip: 'retreat', t: since, dy: riseOf('retreat', since) };
       return { clip: 'walk', odo };
     }
     case 'windup':

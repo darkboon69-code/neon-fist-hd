@@ -30,11 +30,14 @@ const PS2_FILES = import.meta.glob<string>(
   [
     './ps2/{player,awaken,grunt,knife,heavy,speed,bancho,yojimbo,sosui,fx}/*.webp',
     // 炎の技（L01〜L06）に替えて使わなくなった絵は、HTML に埋め込まない
+    // ナイフが描かれていない飛び退きと、体の細い巨漢の起き上がりの絵も同じ
     '!./ps2/awaken/{kickA,kickB,kickC,kickD,tatsumaki,omniCharge,omniRush,omniFinish}*.webp',
+    '!./ps2/knife/{retreat1,retreat3}.webp',
+    '!./ps2/heavy/getup2.webp',
   ],
   { eager: true, query: '?inline', import: 'default' },
 );
-const RETIRED = /^awaken\/(kick[A-D]|tatsumaki|omni[A-Z][a-z]+)\d$/;
+const RETIRED = /^(awaken\/(kick[A-D]|tatsumaki|omni[A-Z][a-z]+)\d|knife\/retreat[13]|heavy\/getup2)$/;
 /** 技に重ねるエフェクト（覚醒の炎） */
 export const FX_CELLS: (Omit<CellInfo, 'set'> & { set: 'fx' })[] = [];
 export const PS2_CELLS: Partial<Record<CellSet, CellInfo[]>> = {};

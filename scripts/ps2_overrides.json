@@ -54,5 +54,17 @@
   "L04": { "scale": 0.882 },
   "L05": { "scale": 0.839 },
   "L06": { "scale": 0.84 },
-  "L10": { "edge": 0.07 }
+  "L10": { "edge": 0.07 },
+  "E01": { "scale": 0.87 },
+  "E02": { "scale": 0.76 },
+  "E03": { "scale": 0.82 },
+  "E04": { "scale": 0.62, "cells": { "air1": { "scale": 0.64 }, "air2": { "scale": 0.66 }, "down1": { "scale": 0.66 }, "getup1": { "scale": 0.58 }, "getup2": { "scale": 0.57 } } },
+  "E05": { "scale": 0.55 },
+  "E06": { "scale": 0.78, "cells": { "stab1": { "scale": 0.86 }, "stab2": { "scale": 0.88 }, "stab3": { "scale": 0.86 }, "stab4": { "scale": 0.86 } } },
+  "E07": { "scale": 0.87, "cells": { "slash4": { "scale": 0.78 }, "retreat4": { "scale": 0.78 } } },
+  "E08": { "scale": 0.62, "cells": { "getup1": { "scale": 0.6 }, "getup2": { "scale": 0.59 } } },
+  "E09": { "scale": 0.9 },
+  "E10": { "scale": 0.8, "cells": { "hook1": { "scale": 0.72, "flip": true }, "hook2": { "scale": 0.77 } } },
+  "E11": { "scale": 0.79 },
+  "E12": { "scale": 0.97, "cells": { "hurtHigh1": { "scale": 0.86 }, "getup1": { "scale": 0.78 }, "down1": { "scale": 0.9 } } }
 }

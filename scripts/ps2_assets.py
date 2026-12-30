@@ -8,6 +8,7 @@
 ずれの直しは scripts/ps2_overrides.json に書く:
   {"P02": {"scale": 1.05, "cells": {"walk3": {"dx": 2, "dy": -1}}}}
   scale … 絵が小さく描かれていたら 1 より大きくする ／ dx（前へ）・dy（下へ）… 論理座標でずらす
+  cells の中の scale … そのコマだけの大きさ（シートの scale の代わり） ／ flip … 左右を裏返す（後ろ向きに描かれたコマ）
   "off": ["player"] と書くと、素材がそろっていても、そのキャラは今の絵のまま動かす
   edge … エフェクトがコマの左右で切れているとき、その位置（コマの幅に対する割合）
   holes … true にすると、白などの単色背景の絵で、足の間などに残った小さなすき間も抜く
@@ -210,8 +211,11 @@ def do_cells(entry, parts, tweak):
         cell_h = a.shape[0] / 2 if rows == 2 else a.shape[1] / 4 * CELL_RATIO
         cells += [(c, cell_h) for c in split_cells(a, rows)]
     for (cell, cell_h), name in zip(cells, entry["frames"], strict=True):
-        density = cell_h * STAND / HEIGHT[set_] / tweak.get("scale", 1)
-        image, meta, tall = fit_cell(cell, name, density, DENSITY.get(set_, FOE_DENSITY), tweak.get("cells", {}).get(name, {}))
+        fix = tweak.get("cells", {}).get(name, {})
+        density = cell_h * STAND / HEIGHT[set_] / fix.get("scale", tweak.get("scale", 1))
+        if fix.get("flip"):
+            cell = cell[:, ::-1]
+        image, meta, tall = fit_cell(cell, name, density, DENSITY.get(set_, FOE_DENSITY), fix)
         result.append((f"{set_}/{name}", image, meta, 78))
         heights.append(tall)
     # 歩きは 8 コマとも立ち姿なので、約束の身長と比べられる

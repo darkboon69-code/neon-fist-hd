@@ -758,7 +758,8 @@ async function clips() {
   }, sheets);
   check('コマ割りの絵が、すべて sheets.json にある', !r.missing.length, r.missing.join(' '));
   // 覚醒の立ち技・竜巻・百裂拳は、炎の技の絵（L01〜L06）に替えた
-  const retired = /^awaken\/(kick[A-D]|tatsumaki|omni[A-Z][a-z]+)\d$/;
+  // ナイフの描かれていない飛び退きと、体の細い起き上がりは、同じ組の別の絵で代える
+  const retired = /^(awaken\/(kick[A-D]|tatsumaki|omni[A-Z][a-z]+)\d|knife\/retreat[13]|heavy\/getup2)$/;
   const unused = r.unused.filter((name) => !retired.test(name));
   check('sheets.json の絵を、すべて使っている', !unused.length, unused.join(' '));
   check('歩きは一巡で全コマが順に出る', !r.stride.length, r.stride.join(' / '));

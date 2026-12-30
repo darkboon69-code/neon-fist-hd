@@ -1239,6 +1239,486 @@
   "ay": 276.9,
   "density": 3.8
  },
+ "grunt/walk1": {
+  "ax": 50.5,
+  "ay": 214.8,
+  "density": 3.0
+ },
+ "grunt/walk2": {
+  "ax": 60.3,
+  "ay": 217.1,
+  "density": 3.0
+ },
+ "grunt/walk3": {
+  "ax": 34.4,
+  "ay": 222.0,
+  "density": 3.0
+ },
+ "grunt/walk4": {
+  "ax": 34.8,
+  "ay": 218.8,
+  "density": 3.0
+ },
+ "grunt/walk5": {
+  "ax": 64.3,
+  "ay": 216.2,
+  "density": 3.0
+ },
+ "grunt/walk6": {
+  "ax": 61.2,
+  "ay": 217.5,
+  "density": 3.0
+ },
+ "grunt/walk7": {
+  "ax": 29.9,
+  "ay": 221.1,
+  "density": 3.0
+ },
+ "grunt/walk8": {
+  "ax": 51.4,
+  "ay": 216.6,
+  "density": 3.0
+ },
+ "grunt/idle1": {
+  "ax": 72.2,
+  "ay": 192.7,
+  "density": 3.0
+ },
+ "grunt/idle2": {
+  "ax": 72.2,
+  "ay": 193.1,
+  "density": 3.0
+ },
+ "grunt/idle3": {
+  "ax": 72.2,
+  "ay": 193.1,
+  "density": 3.0
+ },
+ "grunt/idle4": {
+  "ax": 72.2,
+  "ay": 193.1,
+  "density": 3.0
+ },
+ "grunt/jab1": {
+  "ax": 70.2,
+  "ay": 192.7,
+  "density": 3.0
+ },
+ "grunt/jab2": {
+  "ax": 94.8,
+  "ay": 192.3,
+  "density": 3.0
+ },
+ "grunt/jab3": {
+  "ax": 102.6,
+  "ay": 179.1,
+  "density": 3.0
+ },
+ "grunt/jab4": {
+  "ax": 54.2,
+  "ay": 199.0,
+  "density": 3.0
+ },
+ "grunt/hook1": {
+  "ax": 88.4,
+  "ay": 192.0,
+  "density": 3.0
+ },
+ "grunt/hook2": {
+  "ax": 66.9,
+  "ay": 191.5,
+  "density": 3.0
+ },
+ "grunt/hook3": {
+  "ax": 67.4,
+  "ay": 208.8,
+  "density": 3.0
+ },
+ "grunt/hook4": {
+  "ax": 53.5,
+  "ay": 202.1,
+  "density": 3.0
+ },
+ "grunt/kick1": {
+  "ax": 81.2,
+  "ay": 202.9,
+  "density": 3.0
+ },
+ "grunt/kick2": {
+  "ax": 56.4,
+  "ay": 210.5,
+  "density": 3.0
+ },
+ "grunt/kick3": {
+  "ax": 68.2,
+  "ay": 189.0,
+  "density": 3.0
+ },
+ "grunt/kick4": {
+  "ax": 53.5,
+  "ay": 202.1,
+  "density": 3.0
+ },
+ "grunt/hurtHigh1": {
+  "ax": 57.9,
+  "ay": 207.5,
+  "density": 3.0
+ },
+ "grunt/hurtLow1": {
+  "ax": 51.6,
+  "ay": 190.7,
+  "density": 3.0
+ },
+ "grunt/grabbed1": {
+  "ax": 46.5,
+  "ay": 223.1,
+  "density": 3.0
+ },
+ "grunt/air1": {
+  "ax": 84.4,
+  "ay": 157.0,
+  "density": 3.0
+ },
+ "grunt/air2": {
+  "ax": 91.1,
+  "ay": 147.4,
+  "density": 3.0
+ },
+ "grunt/down1": {
+  "ax": 114.2,
+  "ay": 79.3,
+  "density": 3.0
+ },
+ "grunt/getup1": {
+  "ax": 62.8,
+  "ay": 152.7,
+  "density": 3.0
+ },
+ "grunt/getup2": {
+  "ax": 69.1,
+  "ay": 191.1,
+  "density": 3.0
+ },
+ "knife/walk1": {
+  "ax": 73.8,
+  "ay": 190.4,
+  "density": 3.0
+ },
+ "knife/walk2": {
+  "ax": 74.3,
+  "ay": 191.8,
+  "density": 3.0
+ },
+ "knife/walk3": {
+  "ax": 55.7,
+  "ay": 190.7,
+  "density": 3.0
+ },
+ "knife/walk4": {
+  "ax": 66.8,
+  "ay": 191.3,
+  "density": 3.0
+ },
+ "knife/walk5": {
+  "ax": 74.6,
+  "ay": 192.4,
+  "density": 3.0
+ },
+ "knife/walk6": {
+  "ax": 66.8,
+  "ay": 191.6,
+  "density": 3.0
+ },
+ "knife/walk7": {
+  "ax": 56.5,
+  "ay": 192.7,
+  "density": 3.0
+ },
+ "knife/walk8": {
+  "ax": 56.5,
+  "ay": 188.5,
+  "density": 3.0
+ },
+ "knife/idle1": {
+  "ax": 75.0,
+  "ay": 193.9,
+  "density": 3.0
+ },
+ "knife/idle2": {
+  "ax": 75.4,
+  "ay": 194.3,
+  "density": 3.0
+ },
+ "knife/idle3": {
+  "ax": 75.0,
+  "ay": 194.3,
+  "density": 3.0
+ },
+ "knife/idle4": {
+  "ax": 75.4,
+  "ay": 194.3,
+  "density": 3.0
+ },
+ "knife/stab1": {
+  "ax": 65.7,
+  "ay": 182.9,
+  "density": 3.0
+ },
+ "knife/stab2": {
+  "ax": 87.3,
+  "ay": 219.2,
+  "density": 3.0
+ },
+ "knife/stab3": {
+  "ax": 68.8,
+  "ay": 199.0,
+  "density": 3.0
+ },
+ "knife/stab4": {
+  "ax": 64.4,
+  "ay": 196.8,
+  "density": 3.0
+ },
+ "knife/slash1": {
+  "ax": 65.6,
+  "ay": 196.0,
+  "density": 3.0
+ },
+ "knife/slash2": {
+  "ax": 69.6,
+  "ay": 202.2,
+  "density": 3.0
+ },
+ "knife/slash3": {
+  "ax": 81.9,
+  "ay": 215.8,
+  "density": 3.0
+ },
+ "knife/slash4": {
+  "ax": 75.4,
+  "ay": 194.3,
+  "density": 3.0
+ },
+ "knife/retreat1": {
+  "ax": 81.0,
+  "ay": 158.1,
+  "density": 3.0
+ },
+ "knife/retreat2": {
+  "ax": 61.7,
+  "ay": 174.1,
+  "density": 3.0
+ },
+ "knife/retreat3": {
+  "ax": 82.8,
+  "ay": 145.8,
+  "density": 3.0
+ },
+ "knife/retreat4": {
+  "ax": 75.4,
+  "ay": 194.3,
+  "density": 3.0
+ },
+ "knife/hurtHigh1": {
+  "ax": 90.1,
+  "ay": 228.5,
+  "density": 3.0
+ },
+ "knife/hurtLow1": {
+  "ax": 85.4,
+  "ay": 207.8,
+  "density": 3.0
+ },
+ "knife/grabbed1": {
+  "ax": 70.3,
+  "ay": 236.0,
+  "density": 3.0
+ },
+ "knife/air1": {
+  "ax": 96.0,
+  "ay": 176.1,
+  "density": 3.0
+ },
+ "knife/air2": {
+  "ax": 88.2,
+  "ay": 152.2,
+  "density": 3.0
+ },
+ "knife/down1": {
+  "ax": 113.0,
+  "ay": 78.5,
+  "density": 3.0
+ },
+ "knife/getup1": {
+  "ax": 67.7,
+  "ay": 161.6,
+  "density": 3.0
+ },
+ "knife/getup2": {
+  "ax": 64.8,
+  "ay": 203.7,
+  "density": 3.0
+ },
+ "heavy/walk1": {
+  "ax": 63.3,
+  "ay": 264.5,
+  "density": 3.0
+ },
+ "heavy/walk2": {
+  "ax": 75.8,
+  "ay": 267.3,
+  "density": 3.0
+ },
+ "heavy/walk3": {
+  "ax": 44.2,
+  "ay": 271.6,
+  "density": 3.0
+ },
+ "heavy/walk4": {
+  "ax": 44.7,
+  "ay": 270.0,
+  "density": 3.0
+ },
+ "heavy/walk5": {
+  "ax": 81.3,
+  "ay": 266.7,
+  "density": 3.0
+ },
+ "heavy/walk6": {
+  "ax": 77.5,
+  "ay": 266.7,
+  "density": 3.0
+ },
+ "heavy/walk7": {
+  "ax": 36.5,
+  "ay": 271.6,
+  "density": 3.0
+ },
+ "heavy/walk8": {
+  "ax": 66.0,
+  "ay": 266.2,
+  "density": 3.0
+ },
+ "heavy/idle1": {
+  "ax": 97.9,
+  "ay": 240.5,
+  "density": 3.0
+ },
+ "heavy/idle2": {
+  "ax": 98.4,
+  "ay": 240.5,
+  "density": 3.0
+ },
+ "heavy/idle3": {
+  "ax": 97.9,
+  "ay": 240.5,
+  "density": 3.0
+ },
+ "heavy/idle4": {
+  "ax": 97.9,
+  "ay": 240.5,
+  "density": 3.0
+ },
+ "heavy/hook1": {
+  "ax": 120.9,
+  "ay": 251.8,
+  "density": 3.0
+ },
+ "heavy/hook2": {
+  "ax": 101.7,
+  "ay": 254.8,
+  "density": 3.0
+ },
+ "heavy/hook3": {
+  "ax": 79.0,
+  "ay": 281.2,
+  "density": 3.0
+ },
+ "heavy/hook4": {
+  "ax": 94.1,
+  "ay": 247.3,
+  "density": 3.0
+ },
+ "heavy/kick1": {
+  "ax": 81.9,
+  "ay": 280.1,
+  "density": 3.0
+ },
+ "heavy/kick2": {
+  "ax": 100.1,
+  "ay": 253.3,
+  "density": 3.0
+ },
+ "heavy/kick3": {
+  "ax": 89.5,
+  "ay": 236.0,
+  "density": 3.0
+ },
+ "heavy/kick4": {
+  "ax": 90.5,
+  "ay": 256.2,
+  "density": 3.0
+ },
+ "heavy/rage1": {
+  "ax": 60.3,
+  "ay": 245.1,
+  "density": 3.0
+ },
+ "heavy/rage2": {
+  "ax": 113.0,
+  "ay": 282.0,
+  "density": 3.0
+ },
+ "heavy/rage3": {
+  "ax": 113.0,
+  "ay": 284.9,
+  "density": 3.0
+ },
+ "heavy/rage4": {
+  "ax": 92.4,
+  "ay": 260.5,
+  "density": 3.0
+ },
+ "heavy/hurtHigh1": {
+  "ax": 96.4,
+  "ay": 263.2,
+  "density": 3.0
+ },
+ "heavy/hurtLow1": {
+  "ax": 55.8,
+  "ay": 244.0,
+  "density": 3.0
+ },
+ "heavy/grabbed1": {
+  "ax": 59.4,
+  "ay": 278.1,
+  "density": 3.0
+ },
+ "heavy/air1": {
+  "ax": 134.0,
+  "ay": 160.5,
+  "density": 3.0
+ },
+ "heavy/air2": {
+  "ax": 121.1,
+  "ay": 142.2,
+  "density": 3.0
+ },
+ "heavy/down1": {
+  "ax": 135.8,
+  "ay": 131.5,
+  "density": 3.0
+ },
+ "heavy/getup1": {
+  "ax": 102.1,
+  "ay": 186.3,
+  "density": 3.0
+ },
+ "heavy/getup2": {
+  "ax": 84.1,
+  "ay": 255.1,
+  "density": 3.0
+ },
  "awaken/firePunch1": {
   "ax": 80.6,
   "ay": 247.9,
