@@ -1238,5 +1238,485 @@
   "ax": 53.2,
   "ay": 276.9,
   "density": 3.8
+ },
+ "awaken/firePunch1": {
+  "ax": 80.6,
+  "ay": 247.9,
+  "density": 3.8
+ },
+ "awaken/firePunch2": {
+  "ax": 104.8,
+  "ay": 267.7,
+  "density": 3.8
+ },
+ "awaken/firePunch3": {
+  "ax": 84.1,
+  "ay": 250.5,
+  "density": 3.8
+ },
+ "awaken/firePunch4": {
+  "ax": 68.1,
+  "ay": 260.8,
+  "density": 3.8
+ },
+ "awaken/fireHigh1": {
+  "ax": 70.7,
+  "ay": 269.9,
+  "density": 3.8
+ },
+ "awaken/fireHigh2": {
+  "ax": 90.1,
+  "ay": 270.3,
+  "density": 3.8
+ },
+ "awaken/fireHigh3": {
+  "ax": 84.5,
+  "ay": 254.8,
+  "density": 3.8
+ },
+ "awaken/fireHigh4": {
+  "ax": 78.5,
+  "ay": 258.2,
+  "density": 3.8
+ },
+ "awaken/fireBack1": {
+  "ax": 81.4,
+  "ay": 230.4,
+  "density": 3.8
+ },
+ "awaken/fireBack2": {
+  "ax": 67.7,
+  "ay": 264.4,
+  "density": 3.8
+ },
+ "awaken/fireBack3": {
+  "ax": 69.4,
+  "ay": 262.7,
+  "density": 3.8
+ },
+ "awaken/fireBack4": {
+  "ax": 84.0,
+  "ay": 253.8,
+  "density": 3.8
+ },
+ "awaken/fireBack5": {
+  "ax": 83.6,
+  "ay": 254.3,
+  "density": 3.8
+ },
+ "awaken/fireBack6": {
+  "ax": 101.7,
+  "ay": 264.0,
+  "density": 3.8
+ },
+ "awaken/fireBack7": {
+  "ax": 71.2,
+  "ay": 269.7,
+  "density": 3.8
+ },
+ "awaken/fireBack8": {
+  "ax": 88.0,
+  "ay": 255.1,
+  "density": 3.8
+ },
+ "awaken/shoryuken1": {
+  "ax": 96.7,
+  "ay": 195.0,
+  "density": 3.8
+ },
+ "awaken/shoryuken2": {
+  "ax": 66.1,
+  "ay": 291.1,
+  "density": 3.8
+ },
+ "awaken/shoryuken3": {
+  "ax": 65.5,
+  "ay": 299.9,
+  "density": 3.8
+ },
+ "awaken/shoryuken4": {
+  "ax": 65.5,
+  "ay": 299.3,
+  "density": 3.8
+ },
+ "awaken/shoryuken5": {
+  "ax": 65.5,
+  "ay": 264.4,
+  "density": 3.8
+ },
+ "awaken/shoryuken6": {
+  "ax": 73.2,
+  "ay": 267.1,
+  "density": 3.8
+ },
+ "awaken/shoryuken7": {
+  "ax": 100.0,
+  "ay": 179.7,
+  "density": 3.8
+ },
+ "awaken/shoryuken8": {
+  "ax": 81.4,
+  "ay": 230.5,
+  "density": 3.8
+ },
+ "awaken/fireSpin1": {
+  "ax": 131.3,
+  "ay": 277.6,
+  "density": 3.8
+ },
+ "awaken/fireSpin2": {
+  "ax": 141.7,
+  "ay": 276.4,
+  "density": 3.8
+ },
+ "awaken/fireSpin3": {
+  "ax": 132.5,
+  "ay": 276.4,
+  "density": 3.8
+ },
+ "awaken/fireSpin4": {
+  "ax": 160.0,
+  "ay": 277.6,
+  "density": 3.8
+ },
+ "awaken/fireSpin5": {
+  "ax": 169.8,
+  "ay": 279.3,
+  "density": 3.8
+ },
+ "awaken/fireSpin6": {
+  "ax": 148.0,
+  "ay": 281.6,
+  "density": 3.8
+ },
+ "awaken/fireSpin7": {
+  "ax": 141.1,
+  "ay": 287.3,
+  "density": 3.8
+ },
+ "awaken/fireSpin8": {
+  "ax": 122.7,
+  "ay": 281.6,
+  "density": 3.8
+ },
+ "awaken/ultCharge1": {
+  "ax": 81.8,
+  "ay": 229.7,
+  "density": 3.8
+ },
+ "awaken/ultCharge2": {
+  "ax": 97.7,
+  "ay": 267.9,
+  "density": 3.8
+ },
+ "awaken/ultRush1": {
+  "ax": 103.1,
+  "ay": 267.9,
+  "density": 3.8
+ },
+ "awaken/ultRush2": {
+  "ax": 82.9,
+  "ay": 250.4,
+  "density": 3.8
+ },
+ "awaken/ultRush3": {
+  "ax": 81.8,
+  "ay": 252.6,
+  "density": 3.8
+ },
+ "awaken/ultRush4": {
+  "ax": 116.2,
+  "ay": 250.4,
+  "density": 3.8
+ },
+ "awaken/ultRush5": {
+  "ax": 83.5,
+  "ay": 274.4,
+  "density": 3.8
+ },
+ "awaken/ultRush6": {
+  "ax": 84.0,
+  "ay": 254.2,
+  "density": 3.8
+ },
+ "awaken/ultFinish1": {
+  "ax": 97.2,
+  "ay": 195.0,
+  "density": 3.8
+ },
+ "awaken/ultFinish2": {
+  "ax": 81.9,
+  "ay": 277.5,
+  "density": 3.8
+ },
+ "awaken/ultFinish3": {
+  "ax": 74.3,
+  "ay": 216.3,
+  "density": 3.8
+ },
+ "awaken/ultFinish4": {
+  "ax": 191.7,
+  "ay": 175.3,
+  "density": 3.8
+ },
+ "awaken/ultFinish5": {
+  "ax": 95.0,
+  "ay": 191.2,
+  "density": 3.8
+ },
+ "awaken/ultFinish6": {
+  "ax": 95.0,
+  "ay": 191.2,
+  "density": 3.8
+ },
+ "awaken/ultFinish7": {
+  "ax": 97.8,
+  "ay": 268.2,
+  "density": 3.8
+ },
+ "awaken/ultFinish8": {
+  "ax": 61.7,
+  "ay": 268.2,
+  "density": 3.8
+ },
+ "fx/fireStrike1": {
+  "ax": 90.8,
+  "ay": 24.9,
+  "density": 2.182
+ },
+ "fx/fireStrike2": {
+  "ax": 104.4,
+  "ay": 35.5,
+  "density": 2.182
+ },
+ "fx/fireStrike3": {
+  "ax": 106.7,
+  "ay": 55.0,
+  "density": 2.182
+ },
+ "fx/fireStrike4": {
+  "ax": 84.2,
+  "ay": 53.4,
+  "density": 2.182
+ },
+ "fx/fireStrike5": {
+  "ax": 83.5,
+  "ay": -8.0,
+  "density": 2.182
+ },
+ "fx/fireStrike6": {
+  "ax": 97.1,
+  "ay": 27.8,
+  "density": 2.182
+ },
+ "fx/fireStrike7": {
+  "ax": 98.1,
+  "ay": 97.8,
+  "density": 2.182
+ },
+ "fx/fireStrike8": {
+  "ax": 70.6,
+  "ay": 89.8,
+  "density": 2.182
+ },
+ "fx/fireRing1": {
+  "ax": 90.8,
+  "ay": 29.8,
+  "density": 2.182
+ },
+ "fx/fireRing2": {
+  "ax": 86.2,
+  "ay": 42.8,
+  "density": 2.182
+ },
+ "fx/fireRing3": {
+  "ax": 84.2,
+  "ay": 36.8,
+  "density": 2.182
+ },
+ "fx/fireRing4": {
+  "ax": 88.2,
+  "ay": 37.8,
+  "density": 2.182
+ },
+ "fx/fireRing5": {
+  "ax": 103.8,
+  "ay": 52.4,
+  "density": 2.182
+ },
+ "fx/fireRing6": {
+  "ax": 99.4,
+  "ay": 45.1,
+  "density": 2.182
+ },
+ "fx/fireRing7": {
+  "ax": 94.8,
+  "ay": 44.4,
+  "density": 2.182
+ },
+ "fx/fireRing8": {
+  "ax": 81.9,
+  "ay": 37.8,
+  "density": 2.182
+ },
+ "fx/fireDragon1": {
+  "ax": 43.8,
+  "ay": -47.7,
+  "density": 2.182
+ },
+ "fx/fireDragon2": {
+  "ax": 52.4,
+  "ay": 33.5,
+  "density": 2.182
+ },
+ "fx/fireDragon3": {
+  "ax": 62.0,
+  "ay": 66.0,
+  "density": 2.182
+ },
+ "fx/fireDragon4": {
+  "ax": 86.9,
+  "ay": 97.5,
+  "density": 2.182
+ },
+ "fx/fireDragon5": {
+  "ax": 98.5,
+  "ay": 106.1,
+  "density": 2.182
+ },
+ "fx/fireDragon6": {
+  "ax": 90.8,
+  "ay": 96.5,
+  "density": 2.182
+ },
+ "fx/fireDragon7": {
+  "ax": 76.2,
+  "ay": 92.2,
+  "density": 2.182
+ },
+ "fx/fireDragon8": {
+  "ax": 49.4,
+  "ay": 74.9,
+  "density": 2.182
+ },
+ "fx/fireWhirl1": {
+  "ax": 90.8,
+  "ay": 84.2,
+  "density": 2.182
+ },
+ "fx/fireWhirl2": {
+  "ax": 90.8,
+  "ay": 80.2,
+  "density": 2.182
+ },
+ "fx/fireWhirl3": {
+  "ax": 90.8,
+  "ay": 82.5,
+  "density": 2.182
+ },
+ "fx/fireWhirl4": {
+  "ax": 90.8,
+  "ay": 82.2,
+  "density": 2.182
+ },
+ "fx/fireWhirl5": {
+  "ax": 90.8,
+  "ay": 80.9,
+  "density": 2.182
+ },
+ "fx/fireWhirl6": {
+  "ax": 87.5,
+  "ay": 84.2,
+  "density": 2.182
+ },
+ "fx/fireWhirl7": {
+  "ax": 90.2,
+  "ay": 78.9,
+  "density": 2.182
+ },
+ "fx/fireWhirl8": {
+  "ax": 90.8,
+  "ay": 82.9,
+  "density": 2.182
+ },
+ "fx/fireBarrage1": {
+  "ax": 83.5,
+  "ay": 87.8,
+  "density": 2.182
+ },
+ "fx/fireBarrage2": {
+  "ax": 84.2,
+  "ay": 74.9,
+  "density": 2.182
+ },
+ "fx/fireBarrage3": {
+  "ax": 87.5,
+  "ay": 78.2,
+  "density": 2.182
+ },
+ "fx/fireBarrage4": {
+  "ax": 92.8,
+  "ay": 91.5,
+  "density": 2.182
+ },
+ "fx/fireBarrage5": {
+  "ax": 88.8,
+  "ay": 62.3,
+  "density": 2.182
+ },
+ "fx/fireBarrage6": {
+  "ax": 73.6,
+  "ay": 87.5,
+  "density": 2.182
+ },
+ "fx/fireBarrage7": {
+  "ax": 84.9,
+  "ay": 77.2,
+  "density": 2.182
+ },
+ "fx/fireBarrage8": {
+  "ax": 89.5,
+  "ay": 90.2,
+  "density": 2.182
+ },
+ "fx/fireBlast1": {
+  "ax": 39.1,
+  "ay": -53.4,
+  "density": 2.182
+ },
+ "fx/fireBlast2": {
+  "ax": 57.7,
+  "ay": -35.5,
+  "density": 2.182
+ },
+ "fx/fireBlast3": {
+  "ax": 88.8,
+  "ay": 103.8,
+  "density": 2.182
+ },
+ "fx/fireBlast4": {
+  "ax": 97.5,
+  "ay": 74.6,
+  "density": 2.182
+ },
+ "fx/fireBlast5": {
+  "ax": 96.1,
+  "ay": 103.4,
+  "density": 2.182
+ },
+ "fx/fireBlast6": {
+  "ax": 94.8,
+  "ay": 102.4,
+  "density": 2.182
+ },
+ "fx/fireBlast7": {
+  "ax": 93.1,
+  "ay": 97.1,
+  "density": 2.182
+ },
+ "fx/fireBlast8": {
+  "ax": 83.9,
+  "ay": 79.2,
+  "density": 2.182
  }
 }

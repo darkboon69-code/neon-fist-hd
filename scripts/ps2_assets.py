@@ -9,6 +9,7 @@
   {"P02": {"scale": 1.05, "cells": {"walk3": {"dx": 2, "dy": -1}}}}
   scale … 絵が小さく描かれていたら 1 より大きくする ／ dx（前へ）・dy（下へ）… 論理座標でずらす
   "off": ["player"] と書くと、素材がそろっていても、そのキャラは今の絵のまま動かす
+  edge … エフェクトがコマの左右で切れているとき、その位置（コマの幅に対する割合）
   holes … true にすると、白などの単色背景の絵で、足の間などに残った小さなすき間も抜く
 """
 import argparse
@@ -39,10 +40,12 @@ CELL_RATIO = 9 / 8
 # 書き出す細かさ（論理座標 1 あたりのピクセル数）
 DENSITY = {"player": 3.8, "awaken": 3.8, "bancho": 3.2, "yojimbo": 3.2, "sosui": 3.2}
 FOE_DENSITY = 3.0
+# エフェクトの 1 コマの高さ（ピクセル）と、それが論理座標でいくつにあたるか
+FX_CELL, FX_HEIGHT = 240, 110
 # なくても、その組を使える（見切りの絵は dash で代用する）
 OPTIONAL = {"P15", "A16"}
 # 基準点の x。ここにない絵は上半身の中央
-HEAD = re.compile(r"^(tatsumaki|spin)\d")
+HEAD = re.compile(r"^(tatsumaki|fireSpin|spin)\d")
 BODY = re.compile(r"^(down|air|evade)\d")
 # 小物の大きさ（論理座標の幅と高さ）。src/assets/atlas.ts の props に合わせる
 PROP_SIZE = {
@@ -219,20 +222,29 @@ def do_cells(entry, parts, tweak):
     return result, notes
 
 
-def do_fx(entry, parts, _):
+def do_fx(entry, parts, tweak):
+    """黒い背景の炎や光。明るさを透明度に変え、光っている所だけを切り出す。基準点はコマの中心"""
     a = np.asarray(parts[0][0].convert("RGB")).astype(np.float32)
+    rim = round(a.shape[0] * 0.006)  # 画像の端に残る、色のついた線を消す
+    a[:rim] = a[-rim:] = a[:, :rim] = a[:, -rim:] = 0
     ch, cw = a.shape[0] // 2, a.shape[1] // 4
+    # コマの左右で切れている炎は、端へ向けて薄くする（edge はコマの幅に対する、切れている位置）
+    edge = tweak.get("edge", 0) * cw
+    side = np.minimum(np.arange(cw), np.arange(cw)[::-1])
+    fade = np.clip((side - edge) / (cw * 0.07), 0, 1) if edge else np.ones(cw)
     out = []
     for i in range(8):
         c = np.clip((a[i // 4 * ch:(i // 4 + 1) * ch, i % 4 * cw:(i % 4 + 1) * cw] - 14) / 241, 0, 1)
         alpha = c.max(axis=2)
         color = c / np.maximum(alpha, 1e-3)[..., None]
-        rgba = np.dstack([color, alpha]) * 255
-        k = min(1, 256 / ch)
+        alpha = alpha * fade
+        ys, xs = np.nonzero(alpha > 0.06)
+        x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
+        rgba = (np.dstack([color, alpha]) * 255)[y0:y1, x0:x1]
+        k = min(1, FX_CELL / ch)
         image = shrink(rgba.round().astype(np.uint8), k)
-        # 人物のコマと同じ縮尺で、中心を基準にする
-        out.append((f"fx/{entry['name']}{i + 1}", image,
-                    {"ax": image.width / 2, "ay": image.height / 2, "density": round(ch * k * STAND / 72, 3)}, 78))
+        info = {"ax": round((cw / 2 - x0) * k, 1), "ay": round((ch / 2 - y0) * k, 1), "density": round(FX_CELL / FX_HEIGHT, 3)}
+        out.append((f"fx/{entry['name']}{i + 1}", image, info, 74))
     return out, []
 
 

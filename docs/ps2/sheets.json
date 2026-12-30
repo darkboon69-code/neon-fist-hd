@@ -1897,5 +1897,191 @@
   "kind": "still",
   "set": "player",
   "name": "ending_true"
+ },
+ {
+  "id": "L01",
+  "file": "L01_awaken_fire_punch_high.png",
+  "wave": 3,
+  "title": "覚醒コンボ1・2段目（パンチ・ハイキック）",
+  "kind": "cells",
+  "set": "awaken",
+  "cols": 4,
+  "rows": 2,
+  "frames": [
+   "firePunch1",
+   "firePunch2",
+   "firePunch3",
+   "firePunch4",
+   "fireHigh1",
+   "fireHigh2",
+   "fireHigh3",
+   "fireHigh4"
+  ],
+  "derive": null
+ },
+ {
+  "id": "L02",
+  "file": "L02_awaken_fire_back.png",
+  "wave": 3,
+  "title": "覚醒コンボ3段目（後ろ回し蹴り）",
+  "kind": "cells",
+  "set": "awaken",
+  "cols": 4,
+  "rows": 2,
+  "frames": [
+   "fireBack1",
+   "fireBack2",
+   "fireBack3",
+   "fireBack4",
+   "fireBack5",
+   "fireBack6",
+   "fireBack7",
+   "fireBack8"
+  ],
+  "derive": null
+ },
+ {
+  "id": "L03",
+  "file": "L03_awaken_shoryuken.png",
+  "wave": 3,
+  "title": "覚醒コンボ4段目（昇竜拳）",
+  "kind": "cells",
+  "set": "awaken",
+  "cols": 4,
+  "rows": 2,
+  "frames": [
+   "shoryuken1",
+   "shoryuken2",
+   "shoryuken3",
+   "shoryuken4",
+   "shoryuken5",
+   "shoryuken6",
+   "shoryuken7",
+   "shoryuken8"
+  ],
+  "derive": null
+ },
+ {
+  "id": "L04",
+  "file": "L04_awaken_fire_spin.png",
+  "wave": 3,
+  "title": "覚醒の空中技（竜巻旋風脚・強化）",
+  "kind": "cells",
+  "set": "awaken",
+  "cols": 4,
+  "rows": 2,
+  "frames": [
+   "fireSpin1",
+   "fireSpin2",
+   "fireSpin3",
+   "fireSpin4",
+   "fireSpin5",
+   "fireSpin6",
+   "fireSpin7",
+   "fireSpin8"
+  ],
+  "derive": null
+ },
+ {
+  "id": "L05",
+  "file": "L05_awaken_ult_rush.png",
+  "wave": 3,
+  "title": "覚醒スペシャル・前半",
+  "kind": "cells",
+  "set": "awaken",
+  "cols": 4,
+  "rows": 2,
+  "frames": [
+   "ultCharge1",
+   "ultCharge2",
+   "ultRush1",
+   "ultRush2",
+   "ultRush3",
+   "ultRush4",
+   "ultRush5",
+   "ultRush6"
+  ],
+  "derive": null
+ },
+ {
+  "id": "L06",
+  "file": "L06_awaken_ult_finish.png",
+  "wave": 3,
+  "title": "覚醒スペシャル・後半",
+  "kind": "cells",
+  "set": "awaken",
+  "cols": 4,
+  "rows": 2,
+  "frames": [
+   "ultFinish1",
+   "ultFinish2",
+   "ultFinish3",
+   "ultFinish4",
+   "ultFinish5",
+   "ultFinish6",
+   "ultFinish7",
+   "ultFinish8"
+  ],
+  "derive": null
+ },
+ {
+  "id": "L07",
+  "file": "L07_fx_fire_strike.jpg",
+  "wave": 3,
+  "title": "パンチとハイキックの炎",
+  "kind": "fx",
+  "cols": 4,
+  "rows": 2,
+  "name": "fireStrike"
+ },
+ {
+  "id": "L08",
+  "file": "L08_fx_fire_ring.jpg",
+  "wave": 3,
+  "title": "後ろ回し蹴りの炎",
+  "kind": "fx",
+  "cols": 4,
+  "rows": 2,
+  "name": "fireRing"
+ },
+ {
+  "id": "L09",
+  "file": "L09_fx_fire_dragon.jpg",
+  "wave": 3,
+  "title": "昇竜拳の炎",
+  "kind": "fx",
+  "cols": 4,
+  "rows": 2,
+  "name": "fireDragon"
+ },
+ {
+  "id": "L10",
+  "file": "L10_fx_fire_whirl.jpg",
+  "wave": 3,
+  "title": "竜巻旋風脚の炎",
+  "kind": "fx",
+  "cols": 4,
+  "rows": 2,
+  "name": "fireWhirl"
+ },
+ {
+  "id": "L11",
+  "file": "L11_fx_fire_barrage.jpg",
+  "wave": 3,
+  "title": "スペシャルの炎・連打",
+  "kind": "fx",
+  "cols": 4,
+  "rows": 2,
+  "name": "fireBarrage"
+ },
+ {
+  "id": "L12",
+  "file": "L12_fx_fire_blast.jpg",
+  "wave": 3,
+  "title": "スペシャルの炎・大爆発",
+  "kind": "fx",
+  "cols": 4,
+  "rows": 2,
+  "name": "fireBlast"
  }
 ]

@@ -26,17 +26,25 @@ export const CELLS: CellInfo[] = Object.entries(cells).map(([key, info]) => {
 });
 
 /** PS2 画質の素材。scripts/ps2_assets.py が、コマのそろった組だけを書き出す（docs/ps2/03_SPEC.md 2 章） */
-const PS2_FILES = import.meta.glob<string>('./ps2/{player,awaken,grunt,knife,heavy,speed,bancho,yojimbo,sosui}/*.webp', {
-  eager: true,
-  query: '?inline',
-  import: 'default',
-});
+const PS2_FILES = import.meta.glob<string>(
+  [
+    './ps2/{player,awaken,grunt,knife,heavy,speed,bancho,yojimbo,sosui,fx}/*.webp',
+    // 炎の技（L01〜L06）に替えて使わなくなった絵は、HTML に埋め込まない
+    '!./ps2/awaken/{kickA,kickB,kickC,kickD,tatsumaki,omniCharge,omniRush,omniFinish}*.webp',
+  ],
+  { eager: true, query: '?inline', import: 'default' },
+);
+const RETIRED = /^awaken\/(kick[A-D]|tatsumaki|omni[A-Z][a-z]+)\d$/;
+/** 技に重ねるエフェクト（覚醒の炎） */
+export const FX_CELLS: (Omit<CellInfo, 'set'> & { set: 'fx' })[] = [];
 export const PS2_CELLS: Partial<Record<CellSet, CellInfo[]>> = {};
 for (const [key, info] of Object.entries(ps2Cells as Record<string, Pick<CellInfo, 'ax' | 'ay' | 'density'>>)) {
   const [set, name] = key.split('/');
-  // エフェクトと小物も同じ表に載っている
-  if (set === 'fx' || set === 'props') continue;
-  (PS2_CELLS[set as CellSet] ??= []).push({ set: set as CellSet, name, url: PS2_FILES[`./ps2/${key}.webp`], ...info });
+  // 小物も同じ表に載っている
+  if (set === 'props' || RETIRED.test(key)) continue;
+  const url = PS2_FILES[`./ps2/${key}.webp`];
+  if (set === 'fx') FX_CELLS.push({ set, name, url, ...info });
+  else (PS2_CELLS[set as CellSet] ??= []).push({ set: set as CellSet, name, url, ...info });
 }
 
 export type ThemeId = 'canal' | 'station' | 'park' | 'rooftop';

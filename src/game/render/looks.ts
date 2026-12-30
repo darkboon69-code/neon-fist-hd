@@ -7,7 +7,7 @@ import { BOSS_FRAME, HEAL_MOTION } from '../config';
 import type { Boss } from '../entities/boss';
 import type { Enemy, Foe } from '../entities/enemy';
 import type { Player } from '../entities/player';
-import { clipLook } from './clips';
+import { clipLook, riseOf } from './clips';
 
 type Pose = Pick<DrawOptions, 'rot' | 'sx' | 'sy'> & { dx?: number; dy?: number; flip?: boolean };
 
@@ -135,13 +135,10 @@ function strike(p: Player, a: boolean): Choice {
   const { name, t, move } = p.attack!;
   // 出だしは引いて、当たる瞬間に踏み込む
   const push: Pose = t < move.startup ? { dx: -2, rot: -0.04 } : { dx: Math.max(0, 3 - (t - move.startup) * 0.4) };
-  if (p.flameKicking && cell('awaken', 'kick1')) {
-    // コンボの 1 段目から順に: 踏み込み蹴り → 連続蹴り A → 連続蹴り B → 蹴り上げ。ダッシュ攻撃は踏み込み蹴り
-    let step = Math.max(0, ['jab', 'straight', 'highKick', 'backKick'].indexOf(name)) + 1;
-    // 連続蹴りは A と B を素早く入れ替え、何度も蹴っているように見せる
-    const flurry = t < move.startup + move.active + 5 && ((t / 3) | 0) % 2 === 1;
-    if (flurry && (step === 2 || step === 3)) step = 5 - step;
-    return [`kick${step}`, push];
+  if (name === 'shoryuken') return ['awakenUpper', { dy: riseOf(name, t) }];
+  if (p.flaming && name !== 'firePunch' && cell('awaken', 'kick1')) {
+    // ダッシュ攻撃は踏み込み蹴り、ハイキックは連続蹴り、後ろ回し蹴りは蹴り上げの絵を使う
+    return [`kick${name === 'dashAtk' ? 1 : name === 'fireBack' ? 4 : 3}`, push];
   }
   if (p.swinging) {
     const swing = p.swinging + (t < move.startup ? 'Windup' : 'Swing');
@@ -151,7 +148,9 @@ function strike(p: Player, a: boolean): Choice {
     case 'jab':
       return [a ? 'awakenJab' : 'jab', push];
     case 'highKick':
+    case 'fireHigh':
     case 'backKick':
+    case 'fireBack':
     case 'rise':
       if (a || cell('player', 'highKick')) return ['highKick', push];
       // 上着ありのハイキックの絵がない間は、飛び蹴りを起こして使う

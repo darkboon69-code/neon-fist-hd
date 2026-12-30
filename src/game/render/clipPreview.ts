@@ -12,11 +12,7 @@ interface Shot {
   frames: string[];
 }
 
-const KICK_OF: Record<string, keyof typeof PLAYER_MOVES> = {
-  kickA: 'jab',
-  kickB: 'straight',
-  kickC: 'highKick',
-  kickD: 'backKick',
+const MOVE_OF: Record<string, keyof typeof PLAYER_MOVES> = {
   pipeSwing: 'straight',
   bokkenSwing: 'straight',
   omniFinish: 'rushFinish',
@@ -24,7 +20,7 @@ const KICK_OF: Record<string, keyof typeof PLAYER_MOVES> = {
 
 /** 技の判定の時間と、その前の予備動作の長さ */
 function timing(set: CellSet, name: string): [Timing, number] {
-  if (set === 'player' || set === 'awaken') return [PLAYER_MOVES[KICK_OF[name] ?? (name as keyof typeof PLAYER_MOVES)], 0]; // prettier-ignore
+  if (set === 'player' || set === 'awaken') return [PLAYER_MOVES[MOVE_OF[name] ?? (name as keyof typeof PLAYER_MOVES)], 0]; // prettier-ignore
   if (isBossId(set)) {
     const id = name as keyof typeof BOSS_ATTACKS;
     const windup = id in BOSS_WINDUP ? BOSS_WINDUP[id as keyof typeof BOSS_WINDUP] * BOSSES[set].windup : 0;

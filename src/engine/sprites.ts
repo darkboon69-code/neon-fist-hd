@@ -1,5 +1,5 @@
 import { ATLAS, type PictureId, type SheetId } from '../assets/atlas';
-import { CELLS, PS2_CELLS, type CellInfo, type CellSet } from '../assets/manifest';
+import { CELLS, FX_CELLS, PS2_CELLS, type CellInfo, type CellSet } from '../assets/manifest';
 import { makeCanvas } from './canvas';
 import { upscale } from './upscale';
 
@@ -49,7 +49,9 @@ async function loadLegacy(file: string): Promise<HTMLCanvasElement> {
 /** HD のコマ。1 枚でも欠けた組は使わず、既存スプライトに任せる */
 const cellSets: Partial<Record<CellSet, Record<string, Frame>>> = {};
 
-function cellFrame(src: Source, { ax, ay, density }: CellInfo): Frame {
+type Placed = Pick<CellInfo, 'name' | 'url' | 'ax' | 'ay' | 'density'>;
+
+function cellFrame(src: Source, { ax, ay, density }: Placed): Frame {
   const { width: sw, height: sh } = src;
   const size = { w: sw / density, h: sh / density, ax: ax / density, ay: ay / density };
   return { src, sx: 0, sy: 0, sw, sh, ...size, tints: new Map() };
@@ -83,7 +85,7 @@ const ps2Sets = new Map<CellSet, Ps2Set>();
 /** いつでも出るため閉じない組 */
 const ALWAYS: CellSet[] = ['player', 'awaken'];
 
-async function openCell(info: CellInfo): Promise<[string, Frame]> {
+async function openCell(info: Placed): Promise<[string, Frame]> {
   if (!info.url) throw new Error('missing');
   const img = await loadImage(info.url);
   // ImageBitmap は、使い終わったときにすぐ閉じられる
@@ -129,14 +131,23 @@ export async function usePs2Sets(sets: CellSet[]): Promise<void> {
   await Promise.all([...ps2Sets.values()].map((entry) => entry.ready));
 }
 
+/** 技に重ねるエフェクト。読めないコマがあれば、その技は今までの軌跡で描く */
+const fx: Record<string, Frame> = {};
+async function loadFx(): Promise<void> {
+  for (const result of await Promise.allSettled(FX_CELLS.map(openCell))) {
+    if (result.status === 'fulfilled') fx[result.value[0]] = result.value[1];
+    else console.warn('エフェクトの素材を読み込めません');
+  }
+}
+export const fxFrame = (name: string): Frame | undefined => fx[name];
+
 export const ps2Frames = (set: CellSet): Record<string, Frame> | undefined => ps2Sets.get(set)?.frames;
 /** 開いている組と、展開した大きさ（MB）。確認用 */
 export const ps2Memory = (): Record<string, number> =>
   Object.fromEntries(
-    [...ps2Sets].map(([set, { frames }]) => [
-      set,
-      Object.values(frames ?? {}).reduce((sum, f) => sum + (f.sw * f.sh * 4) / 2 ** 20, 0),
-    ]),
+    [...[...ps2Sets].map(([set, { frames }]) => [set, frames ?? {}] as const), ['fx', fx] as const].map(
+      ([set, frames]) => [set, Object.values(frames).reduce((sum, f) => sum + (f.sw * f.sh * 4) / 2 ** 20, 0)],
+    ),
   );
 
 export const hasCells = (set: CellSet): boolean => !!cellSets[set];
@@ -163,7 +174,7 @@ export async function loadSprites(): Promise<void> {
   const pictureJobs = (Object.keys(ATLAS.pictures) as PictureId[]).map(async (id) => {
     pictures[id] = await loadLegacy(ATLAS.pictures[id].image);
   });
-  await Promise.all([loadCells(), usePs2Sets([]), ...sheetJobs, ...pictureJobs]);
+  await Promise.all([loadCells(), usePs2Sets([]), loadFx(), ...sheetJobs, ...pictureJobs]);
 }
 
 /** 指定色で塗りつぶしたシルエット */

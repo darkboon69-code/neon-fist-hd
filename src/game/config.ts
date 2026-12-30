@@ -144,6 +144,56 @@ export const PLAYER_MOVES = {
     finisher: true,
     shake: [3, 6],
   },
+  /** 覚醒中の素手のコンボ: パンチ → ハイキック → 後ろ回し蹴り → 昇竜拳。3 段目までは浮かせず、昇竜拳につなぐ */
+  firePunch: {
+    mult: 1,
+    startup: 3,
+    active: 3,
+    recovery: 9,
+    box: { ox: 3, oy: 34, w: 44, h: 32 },
+    frame: PLAYER_FRAME.straight,
+    kb: 0.8,
+    stop: 5,
+    shake: [2, 4],
+  },
+  fireHigh: {
+    mult: 1.35,
+    startup: 5,
+    active: 5,
+    recovery: 12,
+    box: { ox: 3, oy: 30, w: 46, h: 50 },
+    frame: PLAYER_FRAME.jumpKick,
+    kb: 1,
+    stop: 5,
+    shake: [2, 5],
+  },
+  fireBack: {
+    mult: 1.6,
+    startup: 8,
+    active: 6,
+    recovery: 15,
+    box: { ox: -40, oy: 24, w: 90, h: 46 },
+    depth: 22,
+    frame: PLAYER_FRAME.jumpKick,
+    kb: 1.2,
+    stop: 7,
+    shake: [3, 7],
+  },
+  /** 昇竜拳: まわりの敵を前後・手前・奥までまとめて打ち上げる */
+  shoryuken: {
+    mult: 2.6,
+    startup: 7,
+    active: 14,
+    recovery: 20,
+    box: { ox: -78, oy: 0, w: 156, h: 120 },
+    depth: 44,
+    frame: PLAYER_FRAME.upper,
+    kb: 2.6,
+    launch: 5,
+    finisher: true,
+    stop: 9,
+    shake: [6, 16],
+  },
   dashAtk: {
     mult: 1.6,
     startup: 3,
@@ -212,7 +262,7 @@ export const PLAYER_MOVES = {
   /** 覚醒中の 超八三次百裂拳！ */
   ultRush: {
     mult: 0.25,
-    startup: 8,
+    startup: 14,
     active: 84,
     recovery: 0,
     every: 6,
@@ -223,11 +273,12 @@ export const PLAYER_MOVES = {
     stop: 1,
     aura: 0,
   },
+  /** 跳び上がって、床へ拳を打ち込む */
   ultFinish: {
     mult: 3,
-    startup: 6,
+    startup: 22,
     active: 10,
-    recovery: 24,
+    recovery: 26,
     box: { ox: -320, oy: 0, w: 640, h: 90 },
     depth: 60,
     frame: PLAYER_FRAME.straight,
@@ -280,8 +331,10 @@ export const AWAKEN = {
   speed: 1.3,
   /** ジャンプの初速 */
   jump: 1.2,
-  /** 素手の地上攻撃は炎の蹴りになり、少なくともここまで届く */
+  /** 素手の地上攻撃は炎をまとい、少なくともここまで届く */
   kickReach: 44,
+  /** 竜巻旋風脚が左右に届く距離 */
+  spinReach: 54,
   /** 空中で向きを変えられる強さ */
   airControl: 0.25,
   /** ヒットストップの倍率 */

@@ -15,11 +15,10 @@ export type Clip =
   /** 歩き・ダッシュ: length 進むと一巡する */
   | { kind: 'stride'; frames: string[]; length: number }
   /**
-   * 打撃: 発生・持続・硬直の前半（split の割合）・残り。flurry は持続と硬直の前半に、
-   * 2 枚目以降を 2 フレームずつ送って最後のコマで止め、残りは 1 枚目（膝を引いた姿）に戻す。
+   * 打撃: 発生・持続・硬直の前半（split の割合）・残り。
    * lead があれば、発生に最初の lead 枚、持続に次の 1 枚、硬直に残りを均等に割り当てる
    */
-  | { kind: 'attack'; frames: string[]; split: number; flurry?: boolean; lead?: number }
+  | { kind: 'attack'; frames: string[]; split: number; lead?: number }
   /** 投げ・起き上がり: 最後のコマで止まる */
   | { kind: 'once'; frames: string[]; holds: number[] };
 
@@ -35,9 +34,20 @@ const seq = (name: string, count: number, from = 1): string[] =>
 const loop = (name: string, count: number, hold: number): Clip => ({ kind: 'loop', frames: seq(name, count), hold });
 const stride = (name: string, count: number, length: number): Clip => ({ kind: 'stride', frames: seq(name, count), length }); // prettier-ignore
 const attack = (name: string, count = 4, split = 0.4): Clip => ({ kind: 'attack', frames: seq(name, count), split });
-const flurry = (name: string): Clip => ({ kind: 'attack', frames: seq(name, 4), split: 0.4, flurry: true });
 const once = (name: string, ...holds: number[]): Clip => ({ kind: 'once', frames: seq(name, holds.length), holds });
 const still = (frame: string): Clip => ({ kind: 'once', frames: [frame], holds: [1] });
+
+/** 体が浮く技の、[跳び始め, 着地, 高さ]。影は地面に残し、絵だけを持ち上げる */
+const RISES: Record<string, [from: number, to: number, height: number]> = {
+  shoryuken: [5, 32, 26],
+  ultFinish: [4, 22, 34],
+};
+export function riseOf(name: string, t: number): number {
+  const rise = RISES[name];
+  if (!rise) return 0;
+  const k = (t - rise[0]) / (rise[1] - rise[0]);
+  return k > 0 && k < 1 ? -4 * k * (1 - k) * rise[2] : 0;
+}
 
 const HERO: Record<string, Clip> = {
   idle: loop('idle', 4, 14),
@@ -112,11 +122,17 @@ export const CLIPS: Record<CellSet, Record<string, Clip>> = {
   },
   awaken: {
     ...HERO,
+    // 立ち技・空中技・必殺技は、炎の技の絵（L01〜L06）を使う
     transform: once('transform', ...Array<number>(8).fill(AWAKEN.transform / 8)),
-    kickA: attack('kickA'),
-    kickB: flurry('kickB'),
-    kickC: flurry('kickC'),
-    kickD: attack('kickD'),
+    firePunch: attack('firePunch'),
+    fireHigh: attack('fireHigh'),
+    fireBack: { kind: 'attack', frames: seq('fireBack', 8), split: 0, lead: 3 },
+    shoryuken: once('shoryuken', 4, 3, 5, 7, 7, 6, 5, 4),
+    tatsumaki: loop('fireSpin', 8, 1.5),
+    // 前の 2 枚は構えのまま力をためる
+    omniCharge: once('ultCharge', 6, 8),
+    omniRush: loop('ultRush', 6, 3),
+    omniFinish: once('ultFinish', 4, 6, 6, 6, 10, 8, 10, 8),
   },
   grunt: { ...foe(46), jab: attack('jab'), hook: attack('hook'), kick: attack('kick') },
   knife: { ...foe(46), stab: attack('stab'), slash: attack('slash'), retreat: once('retreat', 6, 10, 6, 6) },
@@ -160,7 +176,6 @@ export function frameIndex(clip: Clip, { t = 0, odo = 0, move }: ClipTime): numb
       }
       if (active < 0) return 0;
       const half = Math.round(move.recovery * clip.split);
-      if (clip.flurry) return active < move.active + half ? Math.min(n - 1, 1 + Math.floor(active / 2)) : 0;
       if (active < move.active) return 1;
       return Math.min(n - 1, active - move.active < half ? 2 : 3);
     }
@@ -177,6 +192,7 @@ interface Cue extends ClipTime {
   clip: string;
   index?: number;
   dx?: number;
+  dy?: number;
 }
 
 const tremble = (t: number): number => ((t >> 1) % 2 ? 0.35 : -0.35);
@@ -202,7 +218,11 @@ function damageCue(f: Player | Foe): Cue | null {
   }
 }
 
-const KICKS: Record<string, string> = { jab: 'kickA', straight: 'kickB', highKick: 'kickC', backKick: 'kickD' };
+/** 覚醒の素手の絵は炎の技だけ */
+const strikeClip = (p: Player, name: string): string =>
+  p.awakened ? (name === 'highKick' ? 'fireHigh' : name) : (UNLIT[name] ?? name);
+/** 炎の技の途中で覚醒が切れたときは、似た技の絵で終わらせる */
+const UNLIT: Record<string, string> = { firePunch: 'straight', fireHigh: 'highKick', fireBack: 'backKick', shoryuken: 'upper' }; // prettier-ignore
 
 function playerCue(p: Player, clearedFor: number): Cue {
   const { t, odo } = p;
@@ -217,8 +237,8 @@ function playerCue(p: Player, clearedFor: number): Cue {
       return { clip: 'dash', odo };
     case 'attack': {
       const { name, move, t: at } = a!;
-      const clip = p.swinging ? `${p.swinging}Swing` : p.flameKicking ? (KICKS[name] ?? name) : name;
-      return { clip, t: at, move };
+      const clip = p.swinging ? `${p.swinging}Swing` : strikeClip(p, name);
+      return { clip, t: at, move, dy: riseOf(name, at) };
     }
     case 'jump':
       if (a) return { clip: 'tatsumaki', t: a.t };
@@ -226,7 +246,7 @@ function playerCue(p: Player, clearedFor: number): Cue {
     case 'sp': {
       const { name, move, t: at } = a!;
       if (name === 'special') return { clip: 'tatsumaki', t: at };
-      if (name.endsWith('Finish')) return { clip: 'omniFinish', t: at, move };
+      if (name.endsWith('Finish')) return { clip: 'omniFinish', t: at, move, dy: riseOf(name, at) };
       return at < move.startup ? { clip: 'omniCharge', t: at } : { clip: 'omniRush', t: at - move.startup };
     }
     case 'awaken':
@@ -315,5 +335,5 @@ export function clipLook(f: Player | Foe, clearedFor: number): Look | null {
   const frame = frames[name];
   if (!frame) return null;
   const face = f.attack && (cue.clip === 'spin' || f.attack.name === 'special') ? f.aim : f.face;
-  return { frame, flip: face < 0, rot: 0, sx: 1, sy: 1, dx: cue.dx ?? 0, dy: 0, name, ps2: true };
+  return { frame, flip: face < 0, rot: 0, sx: 1, sy: 1, dx: cue.dx ?? 0, dy: cue.dy ?? 0, name, ps2: true };
 }

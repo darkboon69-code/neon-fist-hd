@@ -333,6 +333,16 @@ async function rules() {
           reached: reached.size,
         };
       };
+      // 昇竜拳は、前後・手前・奥のどの敵も 1 回だけ打ち上げる
+      const shoryuken = ([dx, dz]) => {
+        const { me, foe } = setup();
+        Object.assign(me, { awakeT: 1000, comboStep: 2, comboWindow: 16 });
+        Object.assign(foe, { x: me.x + dx, z: 140 + dz });
+        step({ atk: 1 });
+        const { name } = me.attack;
+        until(() => !me.attack, 100);
+        return { name, hits: foe.hits, launch: foe.last?.launch ?? 0 };
+      };
       const carry = (type) => {
         const { me, foe } = setup();
         foe.x = me.x + 250;
@@ -347,6 +357,7 @@ async function rules() {
         return poses.join(' ');
       };
       out.carry = { pipe: carry('pipe'), bokken: carry('bokken') };
+      out.shoryuken = [[60, 0], [-60, 0], [10, -28], [-10, 28]].map(shoryuken); // prettier-ignore
       out.flame = { bare: combo(false), pipe: combo(true) };
     }
     {
@@ -519,7 +530,7 @@ async function rules() {
   const count = ps2 ? 8 : 4;
   // 覚醒中は時間が 1.3 倍で進むので、コマを 1 枚飛ばすことがある。逆戻りせず、全部のコマが出ればよい
   const turns = (poses, n) => {
-    const at = poses.map((p) => Number(p.replace('tatsumaki', '')));
+    const at = poses.map((p) => Number(p.replace(/tatsumaki|fireSpin/, '')));
     return new Set(at).size === n && at.every((v, i) => !i || [1, 2].includes((v - at[i - 1] + n) % n));
   };
   const spins = r.spin.normal.poses.slice(0, count + 1).join(' ');
@@ -533,13 +544,14 @@ async function rules() {
 
   // 攻撃を連打すると硬直の途中で次の段へ移るので、1・2 段目の 4 枚目までは進まない
   const kicks = ps2Awaken
-    ? 'kickA1+kickA2+kickA3 kickB1+kickB2+kickB3 kickC1+kickC2+kickC3+kickC4 kickD1+kickD2+kickD3+kickD4'
-    : 'kick1 kick2+kick3 kick2+kick3 kick4';
-  check('覚醒中の 4 段コンボは炎の蹴り', r.flame.bare.poses === kicks && r.flame.bare.reached === 4, JSON.stringify(r.flame.bare)); // prettier-ignore
+    ? 'firePunch1+firePunch2+firePunch3 fireHigh1+fireHigh2+fireHigh3 fireBack1+fireBack2+fireBack3+fireBack4 shoryuken1+shoryuken2+shoryuken3+shoryuken4+shoryuken5+shoryuken6+shoryuken7+shoryuken8'
+    : 'awakenStraight kick3 kick4 awakenUpper';
+  check('覚醒中の 4 段コンボは パンチ・ハイキック・後ろ回し蹴り・昇竜拳', r.flame.bare.poses === kicks && r.flame.bare.reached === 4, JSON.stringify(r.flame.bare)); // prettier-ignore
+  check('昇竜拳は範囲攻撃', r.shoryuken.every((o) => o.name === 'shoryuken' && o.hits === 1 && o.launch > 0), JSON.stringify(r.shoryuken)); // prettier-ignore
   const swing = ps2Awaken ? 'pipeSwing1+pipeSwing2+pipeSwing3' : 'pipeSwing+pipeWindup';
   check(
     '覚醒中も武器を持てば武器の攻撃',
-    r.flame.pipe.poses === [swing, swing, kicks.split(' ')[2], swing].join(' '),
+    r.flame.pipe.poses === [swing, swing, ps2Awaken ? 'fireHigh1+fireHigh2+fireHigh3' : 'kick3', swing].join(' '),
     r.flame.pipe.poses,
   );
   for (const w of ['pipe', 'bokken'])
@@ -745,7 +757,10 @@ async function clips() {
     return out;
   }, sheets);
   check('コマ割りの絵が、すべて sheets.json にある', !r.missing.length, r.missing.join(' '));
-  check('sheets.json の絵を、すべて使っている', !r.unused.length, r.unused.join(' '));
+  // 覚醒の立ち技・竜巻・百裂拳は、炎の技の絵（L01〜L06）に替えた
+  const retired = /^awaken\/(kick[A-D]|tatsumaki|omni[A-Z][a-z]+)\d$/;
+  const unused = r.unused.filter((name) => !retired.test(name));
+  check('sheets.json の絵を、すべて使っている', !unused.length, unused.join(' '));
   check('歩きは一巡で全コマが順に出る', !r.stride.length, r.stride.join(' / '));
   check('打撃は、判定の間ずっと命中の絵', !r.attack.length, r.attack.join(' / '));
   check('ジャブの割り当ては 3・3・4・5', r.jab === '3・3・4・5', r.jab);

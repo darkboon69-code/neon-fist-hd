@@ -21,15 +21,28 @@ import type { World } from '../world';
 import type { Foe } from './enemy';
 import { Fighter, type Attack } from './fighter';
 
-type ComboMove = 'jab' | 'straight' | 'highKick' | 'upper' | 'backKick';
+type ComboMove =
+  | 'jab'
+  | 'straight'
+  | 'highKick'
+  | 'upper'
+  | 'backKick'
+  | 'firePunch'
+  | 'fireHigh'
+  | 'fireBack'
+  | 'shoryuken';
 const COMBO: ComboMove[] = ['jab', 'straight', 'highKick', 'backKick'];
+/** 覚醒中、素手のとき */
+const FIRE_COMBO: ComboMove[] = ['firePunch', 'fireHigh', 'fireBack', 'shoryuken'];
+/** 続けて次の段を出せる攻撃 */
+const CHAINABLE = ['jab', 'straight', 'highKick', 'firePunch', 'fireHigh', 'fireBack'];
 const CLASSIC_COMBO: ComboMove[] = ['jab', 'straight', 'upper'];
 /** 方向キーの 2 度押しをダッシュとみなす間隔 */
 const DOUBLE_TAP_FRAMES = 14;
 const HURT_FRAMES = 16;
 const SP_STATES = ['idle', 'walk', 'dash', 'hurt', 'attack', 'grab'];
-/** 覚醒中、素手なら炎の蹴りになる攻撃 */
-const KICK_MOVES = [...COMBO, 'dashAtk'];
+/** 覚醒中に、体へ炎をまとう攻撃。ハイキックは武器を持っていても素足で蹴る */
+const FLAME_MOVES = [...FIRE_COMBO, 'highKick', 'dashAtk'];
 const WEAPON_MOVES = ['jab', 'straight', 'backKick', 'dashAtk'];
 /** 行動の速さを変えない状態（変身の長さは演出に合わせて固定） */
 const FIXED_SPEED = 'awaken';
@@ -114,9 +127,9 @@ export class Player extends Fighter {
     return this.awakened ? AWAKEN.speed : 1;
   }
 
-  /** 覚醒中の炎の蹴りを出している */
-  get flameKicking(): boolean {
-    return this.awakened && this.state === 'attack' && !this.swinging && KICK_MOVES.includes(this.attack?.name ?? '');
+  /** 覚醒中の炎の技を出している */
+  get flaming(): boolean {
+    return this.awakened && this.state === 'attack' && !this.swinging && FLAME_MOVES.includes(this.attack?.name ?? '');
   }
 
   /** 食べ物に触れた。歩きや攻撃は止めない */
@@ -136,7 +149,11 @@ export class Player extends Fighter {
       if (this.face > 0) box.x1 += reach;
       else box.x0 -= reach;
     }
-    if (box && this.flameKicking) {
+    if (box && this.awakened && this.attack?.name === 'tatsumaki') {
+      box.x0 = this.x - AWAKEN.spinReach * this.size;
+      box.x1 = this.x + AWAKEN.spinReach * this.size;
+    }
+    if (box && this.flaming) {
       if (this.face > 0) box.x1 = Math.max(box.x1, this.x + AWAKEN.kickReach * this.size);
       else box.x0 = Math.min(box.x0, this.x - AWAKEN.kickReach * this.size);
     }
@@ -367,21 +384,22 @@ export class Player extends Fighter {
   }
 
   private nextCombo(): void {
-    const combo = this.classic ? CLASSIC_COMBO : COMBO;
+    const combo = this.classic ? CLASSIC_COMBO : this.awakened && !this.weapon ? FIRE_COMBO : COMBO;
     this.comboStep = (this.comboStep + 1) % combo.length;
     const name = combo[this.comboStep];
     this.vx = this.face * 0.6 * this.tempo;
     this.vz = 0;
     this.startAttack(PLAYER_MOVES[name], name);
     this.comboWindow = 0;
-    playSe('swing');
-    playVoice(name.endsWith('Kick') && !this.swinging ? 'kick' : 'attack');
+    playSe(name === 'shoryuken' ? 'special' : 'swing');
+    const kick = name === 'shoryuken' || /Kick|High|Back/.test(name);
+    playVoice(kick && !this.swinging ? 'kick' : 'attack');
   }
 
   private attacking(): void {
     const attack = this.attack!;
     const { move, name, t } = attack;
-    const chainable = name === 'jab' || name === 'straight' || name === 'highKick';
+    const chainable = CHAINABLE.includes(name);
     if (name !== 'dashAtk') this.vx *= 0.7;
     if (this.buf.atk && chainable && t >= move.startup + move.active) {
       this.buf.atk = 0;

@@ -461,6 +461,23 @@ head = f"""# Gemini 用プロンプト集（全 {len(table)} 枚）
 for w, t in W_TITLE.items():
     ids = [x["id"] for x in table if x["wave"] == w]
     head += f"| {t} | {len(ids)} | {', '.join(ids)} |\n"
+# 覚醒の炎の技。Gemini への指示書は scripts/request-flame.py が作るため、ここでは取り込みの表にだけ載せる
+FLAME = [
+    ("L01", "fire_punch_high", "覚醒コンボ1・2段目（パンチ・ハイキック）", ("firePunch", 4), ("fireHigh", 4)),
+    ("L02", "fire_back", "覚醒コンボ3段目（後ろ回し蹴り）", ("fireBack", 8)),
+    ("L03", "shoryuken", "覚醒コンボ4段目（昇竜拳）", ("shoryuken", 8)),
+    ("L04", "fire_spin", "覚醒の空中技（竜巻旋風脚・強化）", ("fireSpin", 8)),
+    ("L05", "ult_rush", "覚醒スペシャル・前半", ("ultCharge", 2), ("ultRush", 6)),
+    ("L06", "ult_finish", "覚醒スペシャル・後半", ("ultFinish", 8)),
+]
+for id_, slug, title, *groups in FLAME:
+    frames = [f"{name}{i + 1}" for name, count in groups for i in range(count)]
+    table.append(dict(id=id_, file=f"{id_}_awaken_{slug}.png", wave=3, title=title, kind="cells", set="awaken", cols=4, rows=2, frames=frames, derive=None))
+for id_, slug, title in [("L07", "strike", "パンチとハイキックの炎"), ("L08", "ring", "後ろ回し蹴りの炎"), ("L09", "dragon", "昇竜拳の炎"),
+                         ("L10", "whirl", "竜巻旋風脚の炎"), ("L11", "barrage", "スペシャルの炎・連打"), ("L12", "blast", "スペシャルの炎・大爆発")]:
+    name = "fire" + slug.capitalize()
+    table.append(dict(id=id_, file=f"{id_}_fx_fire_{slug}.jpg", wave=3, title=title, kind="fx", cols=4, rows=2, name=name))
+
 body = "".join(f"\n---\n\n## {W_TITLE[w]}\n\n" + "\n".join(blocks[w]) for w in W_TITLE)
 (OUT / "05_GEMINI_PROMPTS.md").write_text(head + body)
 (OUT / "sheets.json").write_text(json.dumps(table, ensure_ascii=False, indent=1) + "\n")
