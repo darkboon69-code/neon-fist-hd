@@ -160,8 +160,8 @@ def write_auto(jobs):
         body = "\n\n".join(f"■ {i}枚目　{n}　{jobs[n][0]}\n【使うポーズの見本】{jobs[n][1]}（左上に {n} と書いてある画像）\n"
                            + jobs[n][2].replace("2枚目の", "ポーズの見本の") for i, n in enumerate(group, 1))
         text = auto.replace("@PART@", f"覚醒・{'前半' if part == 1 else '後半'}").replace("@COUNT@", str(len(group))).replace("@ORDER@", " → ".join(group))
-        text = text.replace("@K08@", "（K08 の1〜5コマ目だけは上着あり）" if part == 1 else "")
         text = text.replace("@FIRST@", group[0]).replace("@LAST@", group[-1]).replace("@RULES@", rules).replace("@JOBS@", body)
+        text = text.replace("@K08@", "（K08 の1〜5コマ目だけは上着あり）" if part == 1 else "")
         if part == 2:
             text = text.replace("（K08 の1〜5コマ目だけは上着あり）", "")
         out = DOCS / f"03_GEMINI_AWAKEN_{part}.txt"
