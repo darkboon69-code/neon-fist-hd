@@ -408,7 +408,13 @@ async function rules() {
           stopped ||= !['walk', 'dash'].includes(me.state);
           input.dx = 0;
           input.held.dash = false;
-          return { early, taken: !w.items.length, frames, stopped, gained: Math.round(((me.hp - hp) / me.maxHp) * 100) };
+          return {
+            early,
+            taken: !w.items.length,
+            frames,
+            stopped,
+            gained: Math.round(((me.hp - hp) / me.maxHp) * 100),
+          };
         };
         const walk = touch(10, false);
         const poses = [];
@@ -491,7 +497,9 @@ async function rules() {
   check('覚醒の技名の表示', names(r.omniAwake) === '超八三次百裂拳！', names(r.omniAwake));
   const flow = r.omni[0].poses.join(' ');
   // 主人公の PS2 素材がそろっていれば、コマの名前と順番が変わる
-  const ps2 = Object.keys(JSON.parse(readFileSync('src/assets/ps2/cells.json', 'utf8'))).some((k) => k.startsWith('player/')); // prettier-ignore
+  const cells = Object.keys(JSON.parse(readFileSync('src/assets/ps2/cells.json', 'utf8')));
+  const ps2 = cells.some((k) => k.startsWith('player/'));
+  const ps2Awaken = cells.some((k) => k.startsWith('awaken/'));
   const rush = ps2
     ? /^omniCharge1 omniCharge2 (omniRush1 omniRush2 omniRush3 omniRush4 )+(omniRush[1-3] )*omniFinish1 omniFinish2/
     : /^omniCharge (omniRush[AB] )+omniCharge omniFinish/;
@@ -509,32 +517,58 @@ async function rules() {
   check('覚醒中はジャンプが高い', awake.top / normal.top > 1.35 && awake.air > normal.air, `${normal.top.toFixed(0)} → ${awake.top.toFixed(0)}`); // prettier-ignore
   const turn = (n) => [...Array.from({ length: n }, (_, i) => `tatsumaki${i + 1}`), 'tatsumaki1'].join(' ');
   const count = ps2 ? 8 : 4;
+  // 覚醒中は時間が 1.3 倍で進むので、コマを 1 枚飛ばすことがある。逆戻りせず、全部のコマが出ればよい
+  const turns = (poses, n) => {
+    const at = poses.map((p) => Number(p.replace('tatsumaki', '')));
+    return new Set(at).size === n && at.every((v, i) => !i || [1, 2].includes((v - at[i - 1] + n) % n));
+  };
   const spins = r.spin.normal.poses.slice(0, count + 1).join(' ');
   check(`竜巻旋風脚は ${count} コマで一回転`, spins === turn(count), spins);
   check(
     '覚醒の竜巻旋風脚も回転する',
-    r.spin.awake.poses.slice(0, 5).join(' ') === turn(4),
-    r.spin.awake.poses.slice(0, 5).join(' '),
+    ps2Awaken ? turns(r.spin.awake.poses, 8) : r.spin.awake.poses.join(' ').startsWith(turn(4)),
+    r.spin.awake.poses.join(' '),
   );
   check('竜巻旋風脚は背後にも当たる', r.spin.normal.hits >= 3 && r.spin.awake.hits >= 3, `${r.spin.normal.hits} / ${r.spin.awake.hits}`); // prettier-ignore
 
-  check('覚醒中の 4 段コンボは炎の蹴り', r.flame.bare.poses === 'kick1 kick2+kick3 kick2+kick3 kick4' && r.flame.bare.reached === 4, JSON.stringify(r.flame.bare)); // prettier-ignore
+  // 攻撃を連打すると硬直の途中で次の段へ移るので、1・2 段目の 4 枚目までは進まない
+  const kicks = ps2Awaken
+    ? 'kickA1+kickA2+kickA3 kickB1+kickB2+kickB3 kickC1+kickC2+kickC3+kickC4 kickD1+kickD2+kickD3+kickD4'
+    : 'kick1 kick2+kick3 kick2+kick3 kick4';
+  check('覚醒中の 4 段コンボは炎の蹴り', r.flame.bare.poses === kicks && r.flame.bare.reached === 4, JSON.stringify(r.flame.bare)); // prettier-ignore
+  const swing = ps2Awaken ? 'pipeSwing1+pipeSwing2+pipeSwing3' : 'pipeSwing+pipeWindup';
   check(
     '覚醒中も武器を持てば武器の攻撃',
-    r.flame.pipe.poses === 'pipeSwing+pipeWindup pipeSwing+pipeWindup kick2+kick3 pipeSwing+pipeWindup',
+    r.flame.pipe.poses === [swing, swing, kicks.split(' ')[2], swing].join(' '),
     r.flame.pipe.poses,
   );
   for (const w of ['pipe', 'bokken'])
-    check(`覚醒中に ${w} を持った待機と歩き`, r.carry[w].startsWith(`${w}Idle ${w}Walk1 ${w}Walk2 ${w}Walk3 ${w}Walk2`), r.carry[w]); // prettier-ignore
+    check(`覚醒中に ${w} を持った待機と歩き`, r.carry[w].startsWith(`${w}Idle${ps2Awaken ? '1' : ''} ${w}Walk1 ${w}Walk2 ${w}Walk3 ${w}Walk${ps2Awaken ? '4' : '2'}`), r.carry[w]); // prettier-ignore
   const steps = ps2 ? 'walk1 walk2 walk3 walk4 walk5 walk6 walk7 walk8 walk1' : 'walk1 walk2 walk3 walk4 walk1';
   check(`歩きは ${count} コマ`, r.walk.bare.includes(steps), r.walk.bare);
   for (const w of ['pipe', 'bokken']) {
-    check(`${w} を持った歩き`, r.walk[w].includes(`${w}Walk1 ${w}Walk2 ${w}Walk3 ${w}Walk${ps2 ? '4' : '2'}`), r.walk[w]);
-    check(`${w} の攻撃`, r.walk[`${w}Attack`] === (ps2 ? `${w}Swing1 ${w}Swing2 ${w}Swing3` : `${w}Windup ${w}Swing`), r.walk[`${w}Attack`]);
+    check(
+      `${w} を持った歩き`,
+      r.walk[w].includes(`${w}Walk1 ${w}Walk2 ${w}Walk3 ${w}Walk${ps2 ? '4' : '2'}`),
+      r.walk[w],
+    );
+    check(
+      `${w} の攻撃`,
+      r.walk[`${w}Attack`] === (ps2 ? `${w}Swing1 ${w}Swing2 ${w}Swing3` : `${w}Windup ${w}Swing`),
+      r.walk[`${w}Attack`],
+    );
   }
-  for (const [item, eat, gain] of [['nikuman', 'eatNikuman', 35], ['ramen', 'eatRamen', 70]]) { // prettier-ignore
+  for (const [item, eat, gain] of [
+    ['nikuman', 'eatNikuman', 35],
+    ['ramen', 'eatRamen', 70],
+  ]) {
+    // prettier-ignore
     const { poses, walk, dash, full } = r[item];
-    for (const [label, o] of [['歩いて', walk], ['ダッシュで', dash]]) // prettier-ignore
+    for (const [label, o] of [
+      ['歩いて', walk],
+      ['ダッシュで', dash],
+    ])
+      // prettier-ignore
       check(`${item} は${label}触れただけで回復`, o.taken && !o.early && !o.stopped && o.gained === gain, JSON.stringify(o));
     check(`${item} は HP 満タンなら残る`, !full.taken && full.gained === 0, JSON.stringify(full));
     check(`${item} を食べる絵`, (ps2 ? `${eat}1 ${eat}2 ${eat}3 healed1 healed2` : `${eat} healed`) === poses.replace(/^\w*Walk\d /, ''), poses); // prettier-ignore
@@ -661,7 +695,9 @@ async function clips() {
           const last = clip.frames.length - 1;
           const lead = clip.lead ?? 1; // 発生で見せる枚数
           const ok = at.slice(0, 4).every((i) => i < lead) && at.slice(4, 9).every((i) => i >= lead) && at[4] === lead;
-          if (!ok || at[28] !== last) out.attack.push(`${set}/${name}: ${at.join('')}`);
+          // 連打の蹴りは、最後のコマまで見せてから膝を引いた 1 枚目に戻る
+          const ends = clip.flurry ? at.includes(last) && at[28] === 0 : at[28] === last;
+          if (!ok || !ends) out.attack.push(`${set}/${name}: ${at.join('')}`);
         }
       }
       for (const f of have) if (!used.has(f)) out.unused.push(`${set}/${f}`);

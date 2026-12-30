@@ -15,7 +15,8 @@ export type Clip =
   /** 歩き・ダッシュ: length 進むと一巡する */
   | { kind: 'stride'; frames: string[]; length: number }
   /**
-   * 打撃: 発生・持続・硬直の前半（split の割合）・残り。flurry は持続の間、2 枚目以降を 2 フレームずつ繰り返す。
+   * 打撃: 発生・持続・硬直の前半（split の割合）・残り。flurry は持続と硬直の前半に、
+   * 2 枚目以降を 2 フレームずつ送って最後のコマで止め、残りは 1 枚目（膝を引いた姿）に戻す。
    * lead があれば、発生に最初の lead 枚、持続に次の 1 枚、硬直に残りを均等に割り当てる
    */
   | { kind: 'attack'; frames: string[]; split: number; flurry?: boolean; lead?: number }
@@ -158,8 +159,9 @@ export function frameIndex(clip: Clip, { t = 0, odo = 0, move }: ClipTime): numb
         return Math.min(n - 1, lead + 1 + Math.floor(((active - move.active) / move.recovery) * (n - lead - 1)));
       }
       if (active < 0) return 0;
-      if (active < move.active) return clip.flurry ? 1 + (Math.floor(active / 2) % (n - 1)) : 1;
       const half = Math.round(move.recovery * clip.split);
+      if (clip.flurry) return active < move.active + half ? Math.min(n - 1, 1 + Math.floor(active / 2)) : 0;
+      if (active < move.active) return 1;
       return Math.min(n - 1, active - move.active < half ? 2 : 3);
     }
     case 'once': {

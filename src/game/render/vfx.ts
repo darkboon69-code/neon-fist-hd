@@ -96,6 +96,24 @@ const PLAYER_SLASHES: Record<string, SlashShape> = {
   jumpKick: { cx: 0, cy: 28, rx: 38, ry: 17, from: -1.1, to: 0.9, width: 7, life: 13 },
   rise: { cx: 0, cy: 24, rx: 35, ry: 13, from: -3.1, to: 2.6, width: 8, life: 13 },
 };
+/** 武器を振る軌跡（PS2 素材には軌跡が描き込まれていない） */
+const WEAPON_SLASHES: Record<string, SlashShape> = {
+  pipe: { cx: 6, cy: 52, rx: 54, ry: 11, from: -1.2, to: 0.6, width: 7, life: 10 },
+  bokken: { cx: 4, cy: 48, rx: 56, ry: 42, from: -2.1, to: 0.45, width: 9, life: 11 },
+};
+/** 覚醒の蹴りの PS2 素材で、蹴り足の腰と足先の位置（右向き） */
+const FLAME_LEG: Record<string, [hipX: number, hipY: number, footX: number, footY: number]> = {
+  kickA2: [8, 38, 35, 43],
+  kickB2: [8, 36, 39, 26],
+  kickB3: [8, 38, 35, 43],
+  kickB4: [8, 44, 39, 62],
+  kickC2: [8, 38, 35, 43],
+  kickC3: [8, 42, 40, 54],
+  kickD2: [8, 42, 40, 53],
+};
+/** 蹴り足を引いた後、炎が消えるまでの長さ */
+const FLAME_FADE = 7;
+const FLAME_COLORS = ['#ff3a1a', '#ff8a2a', '#ffd04a'];
 const BOSS_SWING: SlashShape = { cx: 2, cy: 44, rx: 50, ry: 33, from: -2, to: 1.15, width: 11, life: 12 };
 const HEAVY_SWING: SlashShape = { cx: 4, cy: 44, rx: 40, ry: 24, from: -1.7, to: 1, width: 8, life: 11 };
 
@@ -115,6 +133,9 @@ export class Vfx {
   private particles: Particle[] = [];
   private rings: Ring[] = [];
   private slashes: Slash[] = [];
+  /** 蹴り足の炎が消えるまでの残りと、その位置 */
+  private flameT = 0;
+  private flameLeg = FLAME_LEG.kickA2;
   private seen = new WeakSet<Attack>();
   private popups: Popup[] = [];
   private beams: Beam[] = [];
@@ -284,14 +305,40 @@ export class Vfx {
         this.burst(f.x, f.z - f.y - 30 * CHAR_SIZE, 26, '#ff6a3c', 3.6, 0);
         return;
       }
-      // 武器を振る絵と炎の蹴りの絵には軌跡が描き込まれている
-      if (attack.name.endsWith('Finish') || f.swinging || f.flameKicking) return;
+      if (attack.name.endsWith('Finish')) return;
+      const weapon = f.state === 'attack' ? f.swinging : null;
+      if (weapon || f.flameKicking) {
+        // 今までの絵には軌跡と炎が描き込まれている。PS2 素材の蹴りの炎は flameKick で描く
+        if (!lookOf(f)?.ps2 || (f.flameKicking && attack.name !== 'dashAtk')) return;
+        if (weapon) {
+          this.slash(f, WEAPON_SLASHES[weapon], f.awakened ? '#ffb43a' : '#d8f4ff');
+          return;
+        }
+      }
       const shape = PLAYER_SLASHES[attack.name];
       if (shape) this.slash(f, shape, f.awakened || attack.move.finisher ? '#ffb43a' : '#7ff0ff');
     } else if (f.isBoss || f.big) {
       if (attack.move.box.w > 40 && attack.move.frame !== BOSS_FRAME.charge)
         this.slash(f, f.isBoss ? BOSS_SWING : HEAVY_SWING, '#ff4a4a');
       if (attack.move.shake) this.ring(f.x + f.face * 34, f.z, 56, 20, '#ff7a4a', 0.24);
+    }
+  }
+
+  /** 覚醒の蹴り。足にまとう炎の位置を覚え、火の粉を散らす */
+  private flameKick(p: Player): void {
+    const leg = p.flameKicking ? FLAME_LEG[lookOf(p)?.name ?? ''] : undefined;
+    if (!leg) {
+      this.flameT = Math.max(0, this.flameT - 1);
+      return;
+    }
+    this.flameT = FLAME_FADE;
+    this.flameLeg = leg;
+    const { rnd } = this;
+    const [, , footX, footY] = leg;
+    for (let i = 0; i < 2; i++) {
+      const x = p.x + p.face * (footX - rnd() * 10) * CHAR_SIZE;
+      const y = p.z - p.y - (footY + (rnd() - 0.5) * 8) * CHAR_SIZE;
+      this.add({ kind: 'ember', x, y, vx: -p.face * (0.4 + rnd() * 1.4), vy: -0.6 - rnd() * 1.4, gravity: 0, life: 10 + rnd() * 10, size: 0.7 + rnd() * 1.1, color: FLAME_COLORS[(rnd() * 3) | 0] }); // prettier-ignore
     }
   }
 
@@ -343,6 +390,7 @@ export class Vfx {
     if (player.mealT > 0 && this.time % 3 === 0) {
       this.add({ kind: 'ember', x: player.x + (rnd() - 0.5) * 44, y: player.z - rnd() * 30, vx: 0, vy: -0.8 - rnd() * 0.6, gravity: 0, life: 30, size: 0.8 + rnd(), color: rnd() < 0.5 ? '#9affb0' : '#fff0a0' }); // prettier-ignore
     }
+    this.flameKick(player);
     if (player.attack && player.state === 'sp' && player.attack.name !== 'special') this.punches(player);
     const aura = player.state === 'sp' || player.state === 'awaken' ? 3 : player.awakened && this.time % 2 ? 1 : 0;
     if (aura) {
@@ -386,7 +434,7 @@ export class Vfx {
   private flames(x: number, y: number, count: number, width: number): void {
     const { rnd } = this;
     for (let i = 0; i < count; i++) {
-      this.add({ kind: 'ember', x: x + (rnd() - 0.5) * width, y: y - rnd() * 50, vx: (rnd() - 0.5) * 1.6, vy: -1.2 - rnd() * 2.4, gravity: 0, life: 18 + rnd() * 16, size: 1.2 + rnd() * 1.8, color: ['#ff3a1a', '#ff8a2a', '#ffd04a'][(rnd() * 3) | 0] }); // prettier-ignore
+      this.add({ kind: 'ember', x: x + (rnd() - 0.5) * width, y: y - rnd() * 50, vx: (rnd() - 0.5) * 1.6, vy: -1.2 - rnd() * 2.4, gravity: 0, life: 18 + rnd() * 16, size: 1.2 + rnd() * 1.8, color: FLAME_COLORS[(rnd() * 3) | 0] }); // prettier-ignore
     }
   }
 
@@ -431,6 +479,7 @@ export class Vfx {
     g.translate(-camX, offY);
     g.globalCompositeOperation = 'lighter';
     for (const b of this.beams) drawBeam(g, b, camX);
+    if (this.flameT) drawFlameLeg(g, world.player, this.flameLeg, this.flameT / FLAME_FADE, this.time);
     for (const s of this.slashes) drawSlash(g, s);
     this.drawRings(g, false);
     this.drawSparks(g);
@@ -603,6 +652,39 @@ function drawBeam(g: Ctx, b: Beam, camX: number): void {
 }
 
 /** 三日月形の軌跡。先端へ向かって太くなり、時間とともに後ろから消える */
+/** 蹴り足にまとう炎。腿から足先へ向かうほど大きく、後ろ上へなびく */
+function drawFlameLeg(g: Ctx, p: Player, leg: readonly number[], power: number, time: number): void {
+  const [hipX, hipY, footX, footY] = leg;
+  const TONGUES = 9;
+  g.save();
+  g.translate(p.x, p.z - p.y);
+  g.scale(p.face * CHAR_SIZE, CHAR_SIZE);
+  for (const [size, color] of [
+    [1, 'rgba(255,58,20,0.5)'],
+    [0.68, 'rgba(255,130,30,0.6)'],
+    [0.36, 'rgba(255,214,110,0.75)'],
+  ] as const) {
+    g.fillStyle = color;
+    g.globalAlpha = power;
+    for (let i = 0; i < TONGUES; i++) {
+      const along = 0.3 + (0.75 * i) / (TONGUES - 1);
+      const x = hipX + (footX - hipX) * along;
+      const y = -(hipY + (footY - hipY) * along);
+      const flicker = 0.75 + 0.25 * Math.sin(time * 1.7 + i * 2.3);
+      const w = (2.5 + along * 3.5) * size * (0.4 + 0.6 * power);
+      const h = (6 + along * 16) * size * flicker * power;
+      const lean = h * (0.75 + 0.25 * Math.sin(time * 0.9 + i));
+      g.beginPath();
+      g.moveTo(x + w, y + w * 0.4);
+      g.quadraticCurveTo(x + w * 0.9, y - h * 0.45, x - lean, y - h);
+      g.quadraticCurveTo(x - w * 0.9, y - h * 0.35, x - w, y + w * 0.4);
+      g.quadraticCurveTo(x, y + w * 1.4, x + w, y + w * 0.4);
+      g.fill();
+    }
+  }
+  g.restore();
+}
+
 function drawSlash(g: Ctx, s: Slash): void {
   const k = s.t / s.life;
   const head = Math.min(1, 0.35 + k * 1.9);
