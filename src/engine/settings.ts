@@ -4,7 +4,7 @@ import { mergeDefaults } from './merge';
 const STORAGE_KEY = 'neon_fist_meta';
 
 const DEFAULTS = {
-  schemaVersion: 1,
+  schemaVersion: 2,
   bgm: 0.6,
   se: 0.8,
   voice: 0.8,
@@ -15,8 +15,8 @@ const DEFAULTS = {
   btnX: 0,
   btnY: 0,
   alpha: 0.55,
-  /** standard: 960×540 / high: 1280×720 */
-  quality: 'standard',
+  /** standard: 960×540 / high: 1280×720 / max: 1920×1080 */
+  quality: 'max',
 };
 
 export type RangeSetting = 'bgm' | 'se' | 'voice' | 'padX' | 'padY' | 'btnX' | 'btnY' | 'alpha';
@@ -42,11 +42,16 @@ export function loadSettings(): void {
     // 読めないときは既定値で続行する
   }
   Object.assign(settings, mergeDefaults(DEFAULTS, stored));
+  // 「最高」ができる前の設定は、一度だけ「最高」に上げる。その後に選んだ画質はそのまま使う
+  if (settings.schemaVersion < DEFAULTS.schemaVersion) {
+    settings.schemaVersion = DEFAULTS.schemaVersion;
+    settings.quality = DEFAULTS.quality;
+  }
   for (const [key, [min, max]] of Object.entries(RANGES) as [RangeSetting, [number, number]][]) {
     settings[key] = Math.min(max, Math.max(min, settings[key]));
   }
   if (settings.padMode !== 'fixed') settings.padMode = 'floating';
-  if (settings.quality !== 'high') settings.quality = 'standard';
+  if (!['standard', 'high'].includes(settings.quality)) settings.quality = 'max';
 }
 
 export function saveSettings(): void {

@@ -1,12 +1,12 @@
 // フレーム間隔を見て、処理が追いつかないときに演出の量を段階的に減らす
-const MAX_LEVEL = 3;
+export const MAX_LEVEL = 3;
 /** これより遅い状態が続いたら 1 段下げる（60fps は 16.7ms） */
 const SLOW_MS = 21;
 const WINDOW_FRAMES = 90;
 /** 最後まで減らしてもこの割合より速くならなければ、負荷が原因ではないとみなす */
 const IMPROVED = 0.85;
 
-/** 3: すべて / 2: 粒子を半減 / 1: 反射・残像・ズームも省く / 0: 解像度も下げる */
+/** 3: すべて / 2: 画質「最高」を「高画質」に下げ、粒子を半減 / 1: 反射・残像・ズームも省く / 0: 解像度も下げる */
 export const perf = { level: MAX_LEVEL, frameMs: 1000 / 60 };
 
 let total = 0;

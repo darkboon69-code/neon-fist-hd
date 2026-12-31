@@ -1,1243 +1,1243 @@
 {
  "player/idle1": {
-  "ax": 61.6,
-  "ay": 267.6,
-  "density": 3.8
+  "ax": 97.3,
+  "ay": 422.5,
+  "density": 6.0
  },
  "player/idle2": {
-  "ax": 62.8,
-  "ay": 270.5,
-  "density": 3.8
+  "ax": 99.2,
+  "ay": 427.1,
+  "density": 6.0
  },
  "player/idle3": {
-  "ax": 63.3,
-  "ay": 272.2,
-  "density": 3.8
+  "ax": 99.9,
+  "ay": 429.8,
+  "density": 6.0
  },
  "player/idle4": {
-  "ax": 62.0,
-  "ay": 267.6,
-  "density": 3.8
+  "ax": 97.9,
+  "ay": 422.5,
+  "density": 6.0
  },
  "player/victory1": {
-  "ax": 42.4,
-  "ay": 283.0,
-  "density": 3.8
+  "ax": 67.0,
+  "ay": 446.8,
+  "density": 6.0
  },
  "player/victory2": {
-  "ax": 62.4,
-  "ay": 282.6,
-  "density": 3.8
+  "ax": 98.6,
+  "ay": 446.2,
+  "density": 6.0
  },
  "player/victory3": {
-  "ax": 65.3,
-  "ay": 275.1,
-  "density": 3.8
+  "ax": 103.2,
+  "ay": 434.4,
+  "density": 6.0
  },
  "player/victory4": {
-  "ax": 52.9,
-  "ay": 283.0,
-  "density": 3.8
+  "ax": 83.5,
+  "ay": 446.8,
+  "density": 6.0
  },
  "player/walk1": {
-  "ax": 61.8,
-  "ay": 264.5,
-  "density": 3.8
+  "ax": 97.6,
+  "ay": 417.7,
+  "density": 6.0
  },
  "player/walk2": {
-  "ax": 74.0,
-  "ay": 266.4,
-  "density": 3.8
+  "ax": 116.8,
+  "ay": 420.6,
+  "density": 6.0
  },
  "player/walk3": {
-  "ax": 42.1,
-  "ay": 270.4,
-  "density": 3.8
+  "ax": 66.5,
+  "ay": 426.9,
+  "density": 6.0
  },
  "player/walk4": {
-  "ax": 42.6,
-  "ay": 267.3,
-  "density": 3.8
+  "ax": 67.3,
+  "ay": 422.1,
+  "density": 6.0
  },
  "player/walk5": {
-  "ax": 78.7,
-  "ay": 265.5,
-  "density": 3.8
+  "ax": 124.2,
+  "ay": 419.2,
+  "density": 6.0
  },
  "player/walk6": {
-  "ax": 75.8,
-  "ay": 264.1,
-  "density": 3.8
+  "ax": 119.8,
+  "ay": 416.9,
+  "density": 6.0
  },
  "player/walk7": {
-  "ax": 37.5,
-  "ay": 269.7,
-  "density": 3.8
+  "ax": 59.1,
+  "ay": 425.8,
+  "density": 6.0
  },
  "player/walk8": {
-  "ax": 61.3,
-  "ay": 264.5,
-  "density": 3.8
+  "ax": 96.8,
+  "ay": 417.7,
+  "density": 6.0
  },
  "player/dash1": {
-  "ax": 105.9,
-  "ay": 263.4,
-  "density": 3.8
+  "ax": 167.2,
+  "ay": 415.9,
+  "density": 6.0
  },
  "player/dash2": {
-  "ax": 81.7,
-  "ay": 265.6,
-  "density": 3.8
+  "ax": 128.9,
+  "ay": 419.4,
+  "density": 6.0
  },
  "player/dash3": {
-  "ax": 73.1,
-  "ay": 266.5,
-  "density": 3.8
+  "ax": 115.5,
+  "ay": 420.8,
+  "density": 6.0
  },
  "player/dash4": {
-  "ax": 114.9,
-  "ay": 263.8,
-  "density": 3.8
+  "ax": 181.4,
+  "ay": 416.6,
+  "density": 6.0
  },
  "player/dash5": {
-  "ax": 112.2,
-  "ay": 261.1,
-  "density": 3.8
+  "ax": 177.1,
+  "ay": 412.3,
+  "density": 6.0
  },
  "player/dash6": {
-  "ax": 73.1,
-  "ay": 264.7,
-  "density": 3.8
+  "ax": 115.5,
+  "ay": 418.0,
+  "density": 6.0
  },
  "player/dash7": {
-  "ax": 101.4,
-  "ay": 264.6,
-  "density": 3.8
+  "ax": 160.1,
+  "ay": 417.8,
+  "density": 6.0
  },
  "player/dash8": {
-  "ax": 136.8,
-  "ay": 262.9,
-  "density": 3.8
+  "ax": 216.1,
+  "ay": 415.2,
+  "density": 6.0
  },
  "player/jab1": {
-  "ax": 65.5,
-  "ay": 272.8,
-  "density": 3.8
+  "ax": 103.4,
+  "ay": 430.7,
+  "density": 6.0
  },
  "player/jab2": {
-  "ax": 68.3,
-  "ay": 271.5,
-  "density": 3.8
+  "ax": 107.9,
+  "ay": 428.6,
+  "density": 6.0
  },
  "player/jab3": {
-  "ax": 66.0,
-  "ay": 272.8,
-  "density": 3.8
+  "ax": 104.1,
+  "ay": 430.7,
+  "density": 6.0
  },
  "player/jab4": {
-  "ax": 65.5,
-  "ay": 272.8,
-  "density": 3.8
+  "ax": 103.4,
+  "ay": 430.7,
+  "density": 6.0
  },
  "player/straight1": {
-  "ax": 64.2,
-  "ay": 272.4,
-  "density": 3.8
+  "ax": 101.3,
+  "ay": 430.0,
+  "density": 6.0
  },
  "player/straight2": {
-  "ax": 85.5,
-  "ay": 268.3,
-  "density": 3.8
+  "ax": 135.1,
+  "ay": 423.7,
+  "density": 6.0
  },
  "player/straight3": {
-  "ax": 70.5,
-  "ay": 269.7,
-  "density": 3.8
+  "ax": 111.3,
+  "ay": 425.8,
+  "density": 6.0
  },
  "player/straight4": {
-  "ax": 66.0,
-  "ay": 273.7,
-  "density": 3.8
+  "ax": 104.1,
+  "ay": 432.2,
+  "density": 6.0
  },
  "player/highKick1": {
-  "ax": 47.1,
-  "ay": 275.0,
-  "density": 3.8
+  "ax": 74.4,
+  "ay": 434.3,
+  "density": 6.0
  },
  "player/highKick2": {
-  "ax": 69.2,
-  "ay": 275.9,
-  "density": 3.8
+  "ax": 109.2,
+  "ay": 435.7,
+  "density": 6.0
  },
  "player/highKick3": {
-  "ax": 72.7,
-  "ay": 273.7,
-  "density": 3.8
+  "ax": 114.8,
+  "ay": 432.2,
+  "density": 6.0
  },
  "player/highKick4": {
-  "ax": 57.4,
-  "ay": 277.7,
-  "density": 3.8
+  "ax": 90.7,
+  "ay": 438.5,
+  "density": 6.0
  },
  "player/upper1": {
-  "ax": 63.7,
-  "ay": 242.3,
-  "density": 3.8
+  "ax": 100.6,
+  "ay": 382.6,
+  "density": 6.0
  },
  "player/upper2": {
-  "ax": 67.3,
-  "ay": 291.6,
-  "density": 3.8
+  "ax": 106.3,
+  "ay": 460.5,
+  "density": 6.0
  },
  "player/upper3": {
-  "ax": 66.9,
-  "ay": 318.3,
-  "density": 3.8
+  "ax": 105.6,
+  "ay": 502.5,
+  "density": 6.0
  },
  "player/upper4": {
-  "ax": 55.6,
-  "ay": 262.0,
-  "density": 3.8
+  "ax": 87.8,
+  "ay": 413.7,
+  "density": 6.0
  },
  "player/dashAtk1": {
-  "ax": 110.3,
-  "ay": 251.8,
-  "density": 3.8
+  "ax": 174.1,
+  "ay": 397.6,
+  "density": 6.0
  },
  "player/dashAtk2": {
-  "ax": 121.6,
-  "ay": 232.8,
-  "density": 3.8
+  "ax": 191.9,
+  "ay": 367.6,
+  "density": 6.0
  },
  "player/dashAtk3": {
-  "ax": 87.4,
-  "ay": 244.3,
-  "density": 3.8
+  "ax": 138.0,
+  "ay": 385.7,
+  "density": 6.0
  },
  "player/jump1": {
-  "ax": 94.9,
-  "ay": 194.8,
-  "density": 3.8
+  "ax": 149.8,
+  "ay": 307.5,
+  "density": 6.0
  },
  "player/jump2": {
-  "ax": 92.8,
-  "ay": 279.3,
-  "density": 3.8
+  "ax": 146.5,
+  "ay": 440.9,
+  "density": 6.0
  },
  "player/jump3": {
-  "ax": 74.5,
-  "ay": 258.2,
-  "density": 3.8
+  "ax": 117.6,
+  "ay": 407.7,
+  "density": 6.0
  },
  "player/jump4": {
-  "ax": 74.1,
-  "ay": 267.2,
-  "density": 3.8
+  "ax": 117.0,
+  "ay": 421.9,
+  "density": 6.0
  },
  "player/land1": {
-  "ax": 97.8,
-  "ay": 179.4,
-  "density": 3.8
+  "ax": 154.4,
+  "ay": 283.2,
+  "density": 6.0
  },
  "player/tatsumaki1": {
-  "ax": 46.2,
-  "ay": 282.2,
-  "density": 3.8
+  "ax": 72.9,
+  "ay": 445.5,
+  "density": 6.0
  },
  "player/tatsumaki2": {
-  "ax": 47.4,
-  "ay": 281.3,
-  "density": 3.8
+  "ax": 74.9,
+  "ay": 444.2,
+  "density": 6.0
  },
  "player/tatsumaki3": {
-  "ax": 62.4,
-  "ay": 282.6,
-  "density": 3.8
+  "ax": 98.6,
+  "ay": 446.2,
+  "density": 6.0
  },
  "player/tatsumaki4": {
-  "ax": 119.0,
-  "ay": 282.2,
-  "density": 3.8
+  "ax": 187.9,
+  "ay": 445.5,
+  "density": 6.0
  },
  "player/tatsumaki5": {
-  "ax": 141.9,
-  "ay": 283.4,
-  "density": 3.8
+  "ax": 224.1,
+  "ay": 447.5,
+  "density": 6.0
  },
  "player/tatsumaki6": {
-  "ax": 120.7,
-  "ay": 281.3,
-  "density": 3.8
+  "ax": 190.6,
+  "ay": 444.2,
+  "density": 6.0
  },
  "player/tatsumaki7": {
-  "ax": 61.2,
-  "ay": 284.2,
-  "density": 3.8
+  "ax": 96.6,
+  "ay": 448.8,
+  "density": 6.0
  },
  "player/tatsumaki8": {
-  "ax": 45.4,
-  "ay": 281.0,
-  "density": 3.8
+  "ax": 71.6,
+  "ay": 443.7,
+  "density": 6.0
  },
  "player/grab1": {
-  "ax": 61.4,
-  "ay": 276.4,
-  "density": 3.8
+  "ax": 96.9,
+  "ay": 436.4,
+  "density": 6.0
  },
  "player/knee1": {
-  "ax": 67.1,
-  "ay": 275.1,
-  "density": 3.8
+  "ax": 105.9,
+  "ay": 434.4,
+  "density": 6.0
  },
  "player/knee2": {
-  "ax": 62.6,
-  "ay": 273.5,
-  "density": 3.8
+  "ax": 98.8,
+  "ay": 431.9,
+  "density": 6.0
  },
  "player/throw1": {
-  "ax": 71.5,
-  "ay": 213.4,
-  "density": 3.8
+  "ax": 112.9,
+  "ay": 336.9,
+  "density": 6.0
  },
  "player/throw2": {
-  "ax": 81.3,
-  "ay": 277.6,
-  "density": 3.8
+  "ax": 128.3,
+  "ay": 438.3,
+  "density": 6.0
  },
  "player/throw3": {
-  "ax": 119.1,
-  "ay": 256.0,
-  "density": 3.8
+  "ax": 188.0,
+  "ay": 404.3,
+  "density": 6.0
  },
  "player/throw4": {
-  "ax": 64.6,
-  "ay": 278.0,
-  "density": 3.8
+  "ax": 102.0,
+  "ay": 438.9,
+  "density": 6.0
  },
  "player/pickup1": {
-  "ax": 95.1,
-  "ay": 191.4,
-  "density": 3.8
+  "ax": 150.2,
+  "ay": 302.2,
+  "density": 6.0
  },
  "player/hurtHigh1": {
-  "ax": 57.0,
-  "ay": 260.9,
-  "density": 3.8
+  "ax": 90.1,
+  "ay": 411.9,
+  "density": 6.0
  },
  "player/hurtHigh2": {
-  "ax": 62.3,
-  "ay": 258.2,
-  "density": 3.8
+  "ax": 98.4,
+  "ay": 407.7,
+  "density": 6.0
  },
  "player/hurtLow1": {
-  "ax": 51.7,
-  "ay": 227.3,
-  "density": 3.8
+  "ax": 81.7,
+  "ay": 358.9,
+  "density": 6.0
  },
  "player/hurtLow2": {
-  "ax": 56.2,
-  "ay": 239.2,
-  "density": 3.8
+  "ax": 88.7,
+  "ay": 377.7,
+  "density": 6.0
  },
  "player/air1": {
-  "ax": 122.9,
-  "ay": 148.6,
-  "density": 3.8
+  "ax": 194.1,
+  "ay": 234.6,
+  "density": 6.0
  },
  "player/air2": {
-  "ax": 116.3,
-  "ay": 126.5,
-  "density": 3.8
+  "ax": 183.6,
+  "ay": 199.7,
+  "density": 6.0
  },
  "player/down1": {
-  "ax": 127.8,
-  "ay": 60.1,
-  "density": 3.8
+  "ax": 201.8,
+  "ay": 95.0,
+  "density": 6.0
  },
  "player/down2": {
-  "ax": 128.2,
-  "ay": 85.8,
-  "density": 3.8
+  "ax": 202.5,
+  "ay": 135.4,
+  "density": 6.0
  },
  "player/getup1": {
-  "ax": 118.7,
-  "ay": 127.9,
-  "density": 3.8
+  "ax": 187.5,
+  "ay": 202.0,
+  "density": 6.0
  },
  "player/getup2": {
-  "ax": 113.8,
-  "ay": 165.7,
-  "density": 3.8
+  "ax": 179.7,
+  "ay": 261.6,
+  "density": 6.0
  },
  "player/getup3": {
-  "ax": 76.0,
-  "ay": 214.8,
-  "density": 3.8
+  "ax": 120.0,
+  "ay": 339.2,
+  "density": 6.0
  },
  "player/getup4": {
-  "ax": 67.8,
-  "ay": 260.8,
-  "density": 3.8
+  "ax": 107.1,
+  "ay": 411.8,
+  "density": 6.0
  },
  "player/rise1": {
-  "ax": 112.4,
-  "ay": 127.0,
-  "density": 3.8
+  "ax": 177.5,
+  "ay": 200.5,
+  "density": 6.0
  },
  "player/rise2": {
-  "ax": 113.9,
-  "ay": 257.2,
-  "density": 3.8
+  "ax": 179.8,
+  "ay": 406.1,
+  "density": 6.0
  },
  "player/rise3": {
-  "ax": 68.3,
-  "ay": 256.3,
-  "density": 3.8
+  "ax": 107.8,
+  "ay": 404.6,
+  "density": 6.0
  },
  "player/rise4": {
-  "ax": 76.5,
-  "ay": 239.0,
-  "density": 3.8
+  "ax": 120.7,
+  "ay": 377.3,
+  "density": 6.0
  },
  "player/omniCharge1": {
-  "ax": 80.2,
-  "ay": 248.2,
-  "density": 3.8
+  "ax": 126.6,
+  "ay": 391.9,
+  "density": 6.0
  },
  "player/omniCharge2": {
-  "ax": 81.0,
-  "ay": 230.2,
-  "density": 3.8
+  "ax": 127.8,
+  "ay": 363.5,
+  "density": 6.0
  },
  "player/omniRush1": {
-  "ax": 104.4,
-  "ay": 268.2,
-  "density": 3.8
+  "ax": 164.8,
+  "ay": 423.4,
+  "density": 6.0
  },
  "player/omniRush2": {
-  "ax": 84.0,
-  "ay": 250.5,
-  "density": 3.8
+  "ax": 132.7,
+  "ay": 395.6,
+  "density": 6.0
  },
  "player/omniRush3": {
-  "ax": 83.3,
-  "ay": 253.2,
-  "density": 3.8
+  "ax": 131.5,
+  "ay": 399.8,
+  "density": 6.0
  },
  "player/omniRush4": {
-  "ax": 115.1,
-  "ay": 250.5,
-  "density": 3.8
+  "ax": 181.7,
+  "ay": 395.6,
+  "density": 6.0
  },
  "player/omniFinish1": {
-  "ax": 81.0,
-  "ay": 244.0,
-  "density": 3.8
+  "ax": 127.8,
+  "ay": 385.3,
+  "density": 6.0
  },
  "player/omniFinish2": {
-  "ax": 97.8,
-  "ay": 268.6,
-  "density": 3.8
+  "ax": 154.5,
+  "ay": 424.0,
+  "density": 6.0
  },
  "player/pipeIdle1": {
-  "ax": 49.2,
-  "ay": 277.8,
-  "density": 3.8
+  "ax": 77.7,
+  "ay": 438.6,
+  "density": 6.0
  },
  "player/pipeWalk1": {
-  "ax": 57.2,
-  "ay": 276.6,
-  "density": 3.8
+  "ax": 90.4,
+  "ay": 436.7,
+  "density": 6.0
  },
  "player/pipeWalk2": {
-  "ax": 45.6,
-  "ay": 278.2,
-  "density": 3.8
+  "ax": 71.9,
+  "ay": 439.2,
+  "density": 6.0
  },
  "player/pipeWalk3": {
-  "ax": 82.6,
-  "ay": 277.0,
-  "density": 3.8
+  "ax": 130.5,
+  "ay": 437.3,
+  "density": 6.0
  },
  "player/pipeWalk4": {
-  "ax": 48.0,
-  "ay": 276.2,
-  "density": 3.8
+  "ax": 75.8,
+  "ay": 436.1,
+  "density": 6.0
  },
  "player/pipeSwing1": {
-  "ax": 85.9,
-  "ay": 280.6,
-  "density": 3.8
+  "ax": 135.6,
+  "ay": 443.1,
+  "density": 6.0
  },
  "player/pipeSwing2": {
-  "ax": 83.1,
-  "ay": 258.4,
-  "density": 3.8
+  "ax": 131.1,
+  "ay": 408.0,
+  "density": 6.0
  },
  "player/pipeSwing3": {
-  "ax": 87.9,
-  "ay": 264.9,
-  "density": 3.8
+  "ax": 138.8,
+  "ay": 418.2,
+  "density": 6.0
  },
  "player/bokkenIdle1": {
-  "ax": 57.1,
-  "ay": 281.0,
-  "density": 3.8
+  "ax": 90.1,
+  "ay": 443.7,
+  "density": 6.0
  },
  "player/bokkenWalk1": {
-  "ax": 78.0,
-  "ay": 278.8,
-  "density": 3.8
+  "ax": 123.1,
+  "ay": 440.3,
+  "density": 6.0
  },
  "player/bokkenWalk2": {
-  "ax": 51.8,
-  "ay": 281.9,
-  "density": 3.8
+  "ax": 81.9,
+  "ay": 445.1,
+  "density": 6.0
  },
  "player/bokkenWalk3": {
-  "ax": 96.7,
-  "ay": 279.7,
-  "density": 3.8
+  "ax": 152.7,
+  "ay": 441.6,
+  "density": 6.0
  },
  "player/bokkenWalk4": {
-  "ax": 51.8,
-  "ay": 280.1,
-  "density": 3.8
+  "ax": 81.9,
+  "ay": 442.3,
+  "density": 6.0
  },
  "player/bokkenSwing1": {
-  "ax": 95.4,
-  "ay": 305.4,
-  "density": 3.8
+  "ax": 150.7,
+  "ay": 482.2,
+  "density": 6.0
  },
  "player/bokkenSwing2": {
-  "ax": 63.6,
-  "ay": 273.2,
-  "density": 3.8
+  "ax": 100.4,
+  "ay": 431.3,
+  "density": 6.0
  },
  "player/bokkenSwing3": {
-  "ax": 101.9,
-  "ay": 272.7,
-  "density": 3.8
+  "ax": 161.0,
+  "ay": 430.6,
+  "density": 6.0
  },
  "player/eatNikuman1": {
-  "ax": 44.4,
-  "ay": 276.9,
-  "density": 3.8
+  "ax": 70.1,
+  "ay": 437.2,
+  "density": 6.0
  },
  "player/eatNikuman2": {
-  "ax": 44.8,
-  "ay": 272.0,
-  "density": 3.8
+  "ax": 70.8,
+  "ay": 429.5,
+  "density": 6.0
  },
  "player/eatNikuman3": {
-  "ax": 44.4,
-  "ay": 276.9,
-  "density": 3.8
+  "ax": 70.1,
+  "ay": 437.2,
+  "density": 6.0
  },
  "player/eatRamen1": {
-  "ax": 45.6,
-  "ay": 276.5,
-  "density": 3.8
+  "ax": 72.0,
+  "ay": 436.5,
+  "density": 6.0
  },
  "player/eatRamen2": {
-  "ax": 48.0,
-  "ay": 270.9,
-  "density": 3.8
+  "ax": 75.8,
+  "ay": 427.8,
+  "density": 6.0
  },
  "player/eatRamen3": {
-  "ax": 43.6,
-  "ay": 275.3,
-  "density": 3.8
+  "ax": 68.9,
+  "ay": 434.7,
+  "density": 6.0
  },
  "player/healed1": {
-  "ax": 45.6,
-  "ay": 276.9,
-  "density": 3.8
+  "ax": 72.0,
+  "ay": 437.2,
+  "density": 6.0
  },
  "player/healed2": {
-  "ax": 54.7,
-  "ay": 276.9,
-  "density": 3.8
+  "ax": 86.4,
+  "ay": 437.2,
+  "density": 6.0
  },
  "player/dodge1": {
-  "ax": 55.0,
-  "ay": 247.8,
-  "density": 3.8
+  "ax": 86.9,
+  "ay": 391.2,
+  "density": 6.0
  },
  "player/dodge2": {
-  "ax": 83.1,
-  "ay": 195.1,
-  "density": 3.8
+  "ax": 131.2,
+  "ay": 308.0,
+  "density": 6.0
  },
  "player/dodge3": {
-  "ax": 78.8,
-  "ay": 225.5,
-  "density": 3.8
+  "ax": 124.4,
+  "ay": 356.1,
+  "density": 6.0
  },
  "player/dodge4": {
-  "ax": 65.5,
-  "ay": 264.5,
-  "density": 3.8
+  "ax": 103.5,
+  "ay": 417.7,
+  "density": 6.0
  },
  "player/counter1": {
-  "ax": 68.3,
-  "ay": 249.3,
-  "density": 3.8
+  "ax": 107.8,
+  "ay": 393.7,
+  "density": 6.0
  },
  "player/counter2": {
-  "ax": 120.9,
-  "ay": 245.0,
-  "density": 3.8
+  "ax": 191.0,
+  "ay": 386.9,
+  "density": 6.0
  },
  "player/counter3": {
-  "ax": 119.0,
-  "ay": 247.4,
-  "density": 3.8
+  "ax": 187.9,
+  "ay": 390.6,
+  "density": 6.0
  },
  "player/counter4": {
-  "ax": 60.9,
-  "ay": 264.1,
-  "density": 3.8
+  "ax": 96.1,
+  "ay": 417.1,
+  "density": 6.0
  },
  "player/backKick1": {
-  "ax": 79.6,
-  "ay": 264.7,
-  "density": 3.8
+  "ax": 125.7,
+  "ay": 418.0,
+  "density": 6.0
  },
  "player/backKick2": {
-  "ax": 68.3,
-  "ay": 264.7,
-  "density": 3.8
+  "ax": 107.8,
+  "ay": 418.0,
+  "density": 6.0
  },
  "player/backKick3": {
-  "ax": 71.2,
-  "ay": 264.3,
-  "density": 3.8
+  "ax": 112.4,
+  "ay": 417.3,
+  "density": 6.0
  },
  "player/backKick4": {
-  "ax": 85.0,
-  "ay": 255.5,
-  "density": 3.8
+  "ax": 134.2,
+  "ay": 403.4,
+  "density": 6.0
  },
  "player/backKick5": {
-  "ax": 100.1,
-  "ay": 263.9,
-  "density": 3.8
+  "ax": 158.1,
+  "ay": 416.6,
+  "density": 6.0
  },
  "player/backKick6": {
-  "ax": 72.9,
-  "ay": 271.8,
-  "density": 3.8
+  "ax": 115.1,
+  "ay": 429.2,
+  "density": 6.0
  },
  "player/backKick7": {
-  "ax": 88.8,
-  "ay": 258.0,
-  "density": 3.8
+  "ax": 140.2,
+  "ay": 407.4,
+  "density": 6.0
  },
  "player/backKick8": {
-  "ax": 80.4,
-  "ay": 268.5,
-  "density": 3.8
+  "ax": 127.0,
+  "ay": 423.9,
+  "density": 6.0
  },
  "awaken/transform1": {
-  "ax": 79.6,
-  "ay": 247.2,
-  "density": 3.8
+  "ax": 125.7,
+  "ay": 390.3,
+  "density": 6.0
  },
  "awaken/transform2": {
-  "ax": 81.0,
-  "ay": 228.9,
-  "density": 3.8
+  "ax": 127.9,
+  "ay": 361.5,
+  "density": 6.0
  },
  "awaken/transform3": {
-  "ax": 77.3,
-  "ay": 243.9,
-  "density": 3.8
+  "ax": 122.0,
+  "ay": 385.1,
+  "density": 6.0
  },
  "awaken/transform4": {
-  "ax": 98.3,
-  "ay": 267.8,
-  "density": 3.8
+  "ax": 155.2,
+  "ay": 422.9,
+  "density": 6.0
  },
  "awaken/transform5": {
-  "ax": 54.3,
-  "ay": 275.8,
-  "density": 3.8
+  "ax": 85.8,
+  "ay": 435.4,
+  "density": 6.0
  },
  "awaken/transform6": {
-  "ax": 97.9,
-  "ay": 267.8,
-  "density": 3.8
+  "ax": 154.5,
+  "ay": 422.9,
+  "density": 6.0
  },
  "awaken/transform7": {
-  "ax": 97.9,
-  "ay": 267.8,
-  "density": 3.8
+  "ax": 154.5,
+  "ay": 422.9,
+  "density": 6.0
  },
  "awaken/transform8": {
-  "ax": 61.3,
-  "ay": 267.8,
-  "density": 3.8
+  "ax": 96.8,
+  "ay": 422.9,
+  "density": 6.0
  },
  "awaken/idle1": {
-  "ax": 61.6,
-  "ay": 267.6,
-  "density": 3.8
+  "ax": 97.3,
+  "ay": 422.5,
+  "density": 6.0
  },
  "awaken/idle2": {
-  "ax": 62.0,
-  "ay": 270.9,
-  "density": 3.8
+  "ax": 97.9,
+  "ay": 427.8,
+  "density": 6.0
  },
  "awaken/idle3": {
-  "ax": 62.4,
-  "ay": 272.6,
-  "density": 3.8
+  "ax": 98.6,
+  "ay": 430.4,
+  "density": 6.0
  },
  "awaken/idle4": {
-  "ax": 61.2,
-  "ay": 267.6,
-  "density": 3.8
+  "ax": 96.6,
+  "ay": 422.5,
+  "density": 6.0
  },
  "awaken/victory1": {
-  "ax": 40.0,
-  "ay": 283.4,
-  "density": 3.8
+  "ax": 63.1,
+  "ay": 447.5,
+  "density": 6.0
  },
  "awaken/victory2": {
-  "ax": 61.6,
-  "ay": 282.6,
-  "density": 3.8
+  "ax": 97.3,
+  "ay": 446.2,
+  "density": 6.0
  },
  "awaken/victory3": {
-  "ax": 64.5,
-  "ay": 275.5,
-  "density": 3.8
+  "ax": 101.9,
+  "ay": 435.0,
+  "density": 6.0
  },
  "awaken/victory4": {
-  "ax": 49.9,
-  "ay": 283.0,
-  "density": 3.8
+  "ax": 78.9,
+  "ay": 446.8,
+  "density": 6.0
  },
  "awaken/walk1": {
-  "ax": 61.8,
-  "ay": 264.5,
-  "density": 3.8
+  "ax": 97.6,
+  "ay": 417.7,
+  "density": 6.0
  },
  "awaken/walk2": {
-  "ax": 73.5,
-  "ay": 266.4,
-  "density": 3.8
+  "ax": 116.1,
+  "ay": 420.6,
+  "density": 6.0
  },
  "awaken/walk3": {
-  "ax": 42.1,
-  "ay": 270.1,
-  "density": 3.8
+  "ax": 66.5,
+  "ay": 426.5,
+  "density": 6.0
  },
  "awaken/walk4": {
-  "ax": 42.6,
-  "ay": 267.3,
-  "density": 3.8
+  "ax": 67.3,
+  "ay": 422.1,
+  "density": 6.0
  },
  "awaken/walk5": {
-  "ax": 78.7,
-  "ay": 265.5,
-  "density": 3.8
+  "ax": 124.2,
+  "ay": 419.2,
+  "density": 6.0
  },
  "awaken/walk6": {
-  "ax": 74.9,
-  "ay": 264.5,
-  "density": 3.8
+  "ax": 118.3,
+  "ay": 417.7,
+  "density": 6.0
  },
  "awaken/walk7": {
-  "ax": 37.0,
-  "ay": 269.7,
-  "density": 3.8
+  "ax": 58.4,
+  "ay": 425.8,
+  "density": 6.0
  },
  "awaken/walk8": {
-  "ax": 61.8,
-  "ay": 265.0,
-  "density": 3.8
+  "ax": 97.6,
+  "ay": 418.4,
+  "density": 6.0
  },
  "awaken/dash1": {
-  "ax": 106.3,
-  "ay": 263.5,
-  "density": 3.8
+  "ax": 167.9,
+  "ay": 416.1,
+  "density": 6.0
  },
  "awaken/dash2": {
-  "ax": 80.8,
-  "ay": 265.6,
-  "density": 3.8
+  "ax": 127.5,
+  "ay": 419.4,
+  "density": 6.0
  },
  "awaken/dash3": {
-  "ax": 73.6,
-  "ay": 266.5,
-  "density": 3.8
+  "ax": 116.2,
+  "ay": 420.8,
+  "density": 6.0
  },
  "awaken/dash4": {
-  "ax": 115.3,
-  "ay": 264.3,
-  "density": 3.8
+  "ax": 182.1,
+  "ay": 417.3,
+  "density": 6.0
  },
  "awaken/dash5": {
-  "ax": 110.8,
-  "ay": 261.1,
-  "density": 3.8
+  "ax": 175.0,
+  "ay": 412.3,
+  "density": 6.0
  },
  "awaken/dash6": {
-  "ax": 73.1,
-  "ay": 264.7,
-  "density": 3.8
+  "ax": 115.5,
+  "ay": 418.0,
+  "density": 6.0
  },
  "awaken/dash7": {
-  "ax": 101.4,
-  "ay": 264.7,
-  "density": 3.8
+  "ax": 160.1,
+  "ay": 418.0,
+  "density": 6.0
  },
  "awaken/dash8": {
-  "ax": 137.7,
-  "ay": 262.9,
-  "density": 3.8
+  "ax": 217.5,
+  "ay": 415.2,
+  "density": 6.0
  },
  "awaken/kickA1": {
-  "ax": 47.3,
-  "ay": 274.8,
-  "density": 3.8
+  "ax": 74.7,
+  "ay": 433.9,
+  "density": 6.0
  },
  "awaken/kickA2": {
-  "ax": 101.1,
-  "ay": 262.7,
-  "density": 3.8
+  "ax": 159.7,
+  "ay": 414.7,
+  "density": 6.0
  },
  "awaken/kickA3": {
-  "ax": 70.7,
-  "ay": 270.9,
-  "density": 3.8
+  "ax": 111.6,
+  "ay": 427.8,
+  "density": 6.0
  },
  "awaken/kickA4": {
-  "ax": 80.5,
-  "ay": 267.6,
-  "density": 3.8
+  "ax": 127.2,
+  "ay": 422.6,
+  "density": 6.0
  },
  "awaken/kickD1": {
-  "ax": 69.3,
-  "ay": 263.1,
-  "density": 3.8
+  "ax": 109.4,
+  "ay": 415.5,
+  "density": 6.0
  },
  "awaken/kickD2": {
-  "ax": 83.8,
-  "ay": 254.7,
-  "density": 3.8
+  "ax": 132.3,
+  "ay": 402.2,
+  "density": 6.0
  },
  "awaken/kickD3": {
-  "ax": 101.6,
-  "ay": 263.1,
-  "density": 3.8
+  "ax": 160.4,
+  "ay": 415.5,
+  "density": 6.0
  },
  "awaken/kickD4": {
-  "ax": 88.0,
-  "ay": 256.6,
-  "density": 3.8
+  "ax": 139.0,
+  "ay": 405.1,
+  "density": 6.0
  },
  "awaken/kickB1": {
-  "ax": 46.4,
-  "ay": 274.4,
-  "density": 3.8
+  "ax": 73.2,
+  "ay": 433.2,
+  "density": 6.0
  },
  "awaken/kickB2": {
-  "ax": 74.0,
-  "ay": 272.0,
-  "density": 3.8
+  "ax": 116.8,
+  "ay": 429.5,
+  "density": 6.0
  },
  "awaken/kickB3": {
-  "ax": 102.1,
-  "ay": 263.1,
-  "density": 3.8
+  "ax": 161.2,
+  "ay": 415.5,
+  "density": 6.0
  },
  "awaken/kickB4": {
-  "ax": 83.8,
-  "ay": 274.8,
-  "density": 3.8
+  "ax": 132.3,
+  "ay": 433.9,
+  "density": 6.0
  },
  "awaken/kickC1": {
-  "ax": 70.7,
-  "ay": 270.6,
-  "density": 3.8
+  "ax": 111.6,
+  "ay": 427.3,
+  "density": 6.0
  },
  "awaken/kickC2": {
-  "ax": 102.1,
-  "ay": 262.7,
-  "density": 3.8
+  "ax": 161.2,
+  "ay": 414.7,
+  "density": 6.0
  },
  "awaken/kickC3": {
-  "ax": 82.9,
-  "ay": 254.7,
-  "density": 3.8
+  "ax": 130.8,
+  "ay": 402.2,
+  "density": 6.0
  },
  "awaken/kickC4": {
-  "ax": 46.4,
-  "ay": 274.8,
-  "density": 3.8
+  "ax": 73.2,
+  "ay": 433.9,
+  "density": 6.0
  },
  "awaken/dashAtk1": {
-  "ax": 111.5,
-  "ay": 252.2,
-  "density": 3.8
+  "ax": 176.1,
+  "ay": 398.2,
+  "density": 6.0
  },
  "awaken/dashAtk2": {
-  "ax": 122.8,
-  "ay": 232.8,
-  "density": 3.8
+  "ax": 193.9,
+  "ay": 367.6,
+  "density": 6.0
  },
  "awaken/dashAtk3": {
-  "ax": 87.8,
-  "ay": 244.7,
-  "density": 3.8
+  "ax": 138.7,
+  "ay": 386.4,
+  "density": 6.0
  },
  "awaken/jump1": {
-  "ax": 97.4,
-  "ay": 195.2,
-  "density": 3.8
+  "ax": 153.8,
+  "ay": 308.2,
+  "density": 6.0
  },
  "awaken/jump2": {
-  "ax": 91.6,
-  "ay": 278.8,
-  "density": 3.8
+  "ax": 144.6,
+  "ay": 440.3,
+  "density": 6.0
  },
  "awaken/jump3": {
-  "ax": 74.5,
-  "ay": 258.2,
-  "density": 3.8
+  "ax": 117.6,
+  "ay": 407.7,
+  "density": 6.0
  },
  "awaken/jump4": {
-  "ax": 72.8,
-  "ay": 267.2,
-  "density": 3.8
+  "ax": 115.0,
+  "ay": 421.9,
+  "density": 6.0
  },
  "awaken/land1": {
-  "ax": 100.5,
-  "ay": 179.8,
-  "density": 3.8
+  "ax": 158.7,
+  "ay": 283.9,
+  "density": 6.0
  },
  "awaken/tatsumaki1": {
-  "ax": 45.4,
-  "ay": 280.0,
-  "density": 3.8
+  "ax": 71.7,
+  "ay": 442.0,
+  "density": 6.0
  },
  "awaken/tatsumaki2": {
-  "ax": 46.2,
-  "ay": 279.1,
-  "density": 3.8
+  "ax": 73.0,
+  "ay": 440.7,
+  "density": 6.0
  },
  "awaken/tatsumaki3": {
-  "ax": 61.1,
-  "ay": 280.4,
-  "density": 3.8
+  "ax": 96.5,
+  "ay": 442.7,
+  "density": 6.0
  },
  "awaken/tatsumaki4": {
-  "ax": 118.1,
-  "ay": 280.0,
-  "density": 3.8
+  "ax": 186.5,
+  "ay": 442.0,
+  "density": 6.0
  },
  "awaken/tatsumaki5": {
-  "ax": 140.4,
-  "ay": 280.8,
-  "density": 3.8
+  "ax": 221.7,
+  "ay": 443.3,
+  "density": 6.0
  },
  "awaken/tatsumaki6": {
-  "ax": 119.3,
-  "ay": 279.1,
-  "density": 3.8
+  "ax": 188.4,
+  "ay": 440.7,
+  "density": 6.0
  },
  "awaken/tatsumaki7": {
-  "ax": 58.2,
-  "ay": 282.0,
-  "density": 3.8
+  "ax": 91.9,
+  "ay": 445.3,
+  "density": 6.0
  },
  "awaken/tatsumaki8": {
-  "ax": 44.2,
-  "ay": 278.7,
-  "density": 3.8
+  "ax": 69.8,
+  "ay": 440.1,
+  "density": 6.0
  },
  "awaken/grab1": {
-  "ax": 61.0,
-  "ay": 277.2,
-  "density": 3.8
+  "ax": 96.3,
+  "ay": 437.6,
+  "density": 6.0
  },
  "awaken/knee1": {
-  "ax": 66.7,
-  "ay": 275.1,
-  "density": 3.8
+  "ax": 105.2,
+  "ay": 434.4,
+  "density": 6.0
  },
  "awaken/knee2": {
-  "ax": 62.6,
-  "ay": 273.5,
-  "density": 3.8
+  "ax": 98.8,
+  "ay": 431.9,
+  "density": 6.0
  },
  "awaken/throw1": {
-  "ax": 71.9,
-  "ay": 213.4,
-  "density": 3.8
+  "ax": 113.6,
+  "ay": 336.9,
+  "density": 6.0
  },
  "awaken/throw2": {
-  "ax": 82.1,
-  "ay": 277.6,
-  "density": 3.8
+  "ax": 129.6,
+  "ay": 438.3,
+  "density": 6.0
  },
  "awaken/throw3": {
-  "ax": 119.5,
-  "ay": 255.6,
-  "density": 3.8
+  "ax": 188.7,
+  "ay": 403.6,
+  "density": 6.0
  },
  "awaken/throw4": {
-  "ax": 64.6,
-  "ay": 278.0,
-  "density": 3.8
+  "ax": 102.0,
+  "ay": 438.9,
+  "density": 6.0
  },
  "awaken/pickup1": {
-  "ax": 95.1,
-  "ay": 191.0,
-  "density": 3.8
+  "ax": 150.2,
+  "ay": 301.6,
+  "density": 6.0
  },
  "awaken/hurtHigh1": {
-  "ax": 53.5,
-  "ay": 261.3,
-  "density": 3.8
+  "ax": 84.5,
+  "ay": 412.6,
+  "density": 6.0
  },
  "awaken/hurtHigh2": {
-  "ax": 60.6,
-  "ay": 258.2,
-  "density": 3.8
+  "ax": 95.7,
+  "ay": 407.7,
+  "density": 6.0
  },
  "awaken/hurtLow1": {
-  "ax": 50.9,
-  "ay": 227.3,
-  "density": 3.8
+  "ax": 80.3,
+  "ay": 358.9,
+  "density": 6.0
  },
  "awaken/hurtLow2": {
-  "ax": 54.4,
-  "ay": 238.8,
-  "density": 3.8
+  "ax": 85.9,
+  "ay": 377.0,
+  "density": 6.0
  },
  "awaken/air1": {
-  "ax": 126.5,
-  "ay": 148.1,
-  "density": 3.8
+  "ax": 199.7,
+  "ay": 233.9,
+  "density": 6.0
  },
  "awaken/air2": {
-  "ax": 120.7,
-  "ay": 125.6,
-  "density": 3.8
+  "ax": 190.6,
+  "ay": 198.3,
+  "density": 6.0
  },
  "awaken/down1": {
-  "ax": 131.8,
-  "ay": 59.7,
-  "density": 3.8
+  "ax": 208.1,
+  "ay": 94.3,
+  "density": 6.0
  },
  "awaken/down2": {
-  "ax": 130.9,
-  "ay": 84.0,
-  "density": 3.8
+  "ax": 206.7,
+  "ay": 132.7,
+  "density": 6.0
  },
  "awaken/getup1": {
-  "ax": 114.7,
-  "ay": 127.9,
-  "density": 3.8
+  "ax": 181.0,
+  "ay": 202.0,
+  "density": 6.0
  },
  "awaken/getup2": {
-  "ax": 111.6,
-  "ay": 165.7,
-  "density": 3.8
+  "ax": 176.1,
+  "ay": 261.6,
+  "density": 6.0
  },
  "awaken/getup3": {
-  "ax": 75.1,
-  "ay": 214.8,
-  "density": 3.8
+  "ax": 118.6,
+  "ay": 339.2,
+  "density": 6.0
  },
  "awaken/getup4": {
-  "ax": 67.4,
-  "ay": 260.8,
-  "density": 3.8
+  "ax": 106.4,
+  "ay": 411.8,
+  "density": 6.0
  },
  "awaken/rise1": {
-  "ax": 116.1,
-  "ay": 124.3,
-  "density": 3.8
+  "ax": 183.3,
+  "ay": 196.2,
+  "density": 6.0
  },
  "awaken/rise2": {
-  "ax": 114.3,
-  "ay": 257.2,
-  "density": 3.8
+  "ax": 180.5,
+  "ay": 406.1,
+  "density": 6.0
  },
  "awaken/rise3": {
-  "ax": 66.9,
-  "ay": 257.2,
-  "density": 3.8
+  "ax": 105.7,
+  "ay": 406.1,
+  "density": 6.0
  },
  "awaken/rise4": {
-  "ax": 75.6,
-  "ay": 239.0,
-  "density": 3.8
+  "ax": 119.3,
+  "ay": 377.3,
+  "density": 6.0
  },
  "awaken/omniCharge1": {
-  "ax": 79.4,
-  "ay": 248.6,
-  "density": 3.8
+  "ax": 125.4,
+  "ay": 392.5,
+  "density": 6.0
  },
  "awaken/omniCharge2": {
-  "ax": 81.3,
-  "ay": 230.2,
-  "density": 3.8
+  "ax": 128.4,
+  "ay": 363.5,
+  "density": 6.0
  },
  "awaken/omniRush1": {
-  "ax": 103.6,
-  "ay": 267.8,
-  "density": 3.8
+  "ax": 163.6,
+  "ay": 422.8,
+  "density": 6.0
  },
  "awaken/omniRush2": {
-  "ax": 82.5,
-  "ay": 250.9,
-  "density": 3.8
+  "ax": 130.2,
+  "ay": 396.2,
+  "density": 6.0
  },
  "awaken/omniRush3": {
-  "ax": 82.5,
-  "ay": 253.2,
-  "density": 3.8
+  "ax": 130.2,
+  "ay": 399.8,
+  "density": 6.0
  },
  "awaken/omniRush4": {
-  "ax": 116.6,
-  "ay": 250.5,
-  "density": 3.8
+  "ax": 184.2,
+  "ay": 395.6,
+  "density": 6.0
  },
  "awaken/omniFinish1": {
-  "ax": 81.0,
-  "ay": 244.0,
-  "density": 3.8
+  "ax": 127.8,
+  "ay": 385.3,
+  "density": 6.0
  },
  "awaken/omniFinish2": {
-  "ax": 97.8,
-  "ay": 268.6,
-  "density": 3.8
+  "ax": 154.5,
+  "ay": 424.0,
+  "density": 6.0
  },
  "awaken/pipeIdle1": {
-  "ax": 80.1,
-  "ay": 276.3,
-  "density": 3.8
+  "ax": 126.5,
+  "ay": 436.3,
+  "density": 6.0
  },
  "awaken/pipeWalk1": {
-  "ax": 80.1,
-  "ay": 273.5,
-  "density": 3.8
+  "ax": 126.5,
+  "ay": 431.9,
+  "density": 6.0
  },
  "awaken/pipeWalk2": {
-  "ax": 78.9,
-  "ay": 277.5,
-  "density": 3.8
+  "ax": 124.6,
+  "ay": 438.1,
+  "density": 6.0
  },
  "awaken/pipeWalk3": {
-  "ax": 80.1,
-  "ay": 276.3,
-  "density": 3.8
+  "ax": 126.5,
+  "ay": 436.3,
+  "density": 6.0
  },
  "awaken/pipeWalk4": {
-  "ax": 80.1,
-  "ay": 279.1,
-  "density": 3.8
+  "ax": 126.5,
+  "ay": 440.6,
+  "density": 6.0
  },
  "awaken/pipeSwing1": {
-  "ax": 81.7,
-  "ay": 284.2,
-  "density": 3.8
+  "ax": 129.0,
+  "ay": 448.7,
+  "density": 6.0
  },
  "awaken/pipeSwing2": {
-  "ax": 85.7,
-  "ay": 260.9,
-  "density": 3.8
+  "ax": 135.2,
+  "ay": 412.0,
+  "density": 6.0
  },
  "awaken/pipeSwing3": {
-  "ax": 107.0,
-  "ay": 260.9,
-  "density": 3.8
+  "ax": 168.9,
+  "ay": 412.0,
+  "density": 6.0
  },
  "awaken/bokkenIdle1": {
-  "ax": 56.8,
-  "ay": 279.8,
-  "density": 3.8
+  "ax": 89.7,
+  "ay": 441.7,
+  "density": 6.0
  },
  "awaken/bokkenWalk1": {
-  "ax": 77.2,
-  "ay": 277.6,
-  "density": 3.8
+  "ax": 121.9,
+  "ay": 438.3,
+  "density": 6.0
  },
  "awaken/bokkenWalk2": {
-  "ax": 51.2,
-  "ay": 279.8,
-  "density": 3.8
+  "ax": 80.8,
+  "ay": 441.7,
+  "density": 6.0
  },
  "awaken/bokkenWalk3": {
-  "ax": 95.9,
-  "ay": 278.5,
-  "density": 3.8
+  "ax": 151.3,
+  "ay": 439.7,
+  "density": 6.0
  },
  "awaken/bokkenWalk4": {
-  "ax": 50.7,
-  "ay": 278.9,
-  "density": 3.8
+  "ax": 80.1,
+  "ay": 440.3,
+  "density": 6.0
  },
  "awaken/bokkenSwing1": {
-  "ax": 93.7,
-  "ay": 304.0,
-  "density": 3.8
+  "ax": 147.9,
+  "ay": 480.1,
+  "density": 6.0
  },
  "awaken/bokkenSwing2": {
-  "ax": 63.8,
-  "ay": 271.5,
-  "density": 3.8
+  "ax": 100.7,
+  "ay": 428.7,
+  "density": 6.0
  },
  "awaken/bokkenSwing3": {
-  "ax": 100.6,
-  "ay": 271.5,
-  "density": 3.8
+  "ax": 158.9,
+  "ay": 428.7,
+  "density": 6.0
  },
  "awaken/eatNikuman1": {
-  "ax": 44.0,
-  "ay": 276.9,
-  "density": 3.8
+  "ax": 69.5,
+  "ay": 437.2,
+  "density": 6.0
  },
  "awaken/eatNikuman2": {
-  "ax": 44.0,
-  "ay": 272.5,
-  "density": 3.8
+  "ax": 69.5,
+  "ay": 430.3,
+  "density": 6.0
  },
  "awaken/eatNikuman3": {
-  "ax": 42.4,
-  "ay": 276.9,
-  "density": 3.8
+  "ax": 67.0,
+  "ay": 437.2,
+  "density": 6.0
  },
  "awaken/eatRamen1": {
-  "ax": 44.8,
-  "ay": 276.9,
-  "density": 3.8
+  "ax": 70.8,
+  "ay": 437.2,
+  "density": 6.0
  },
  "awaken/eatRamen2": {
-  "ax": 46.4,
-  "ay": 270.9,
-  "density": 3.8
+  "ax": 73.3,
+  "ay": 427.8,
+  "density": 6.0
  },
  "awaken/eatRamen3": {
-  "ax": 42.8,
-  "ay": 275.7,
-  "density": 3.8
+  "ax": 67.6,
+  "ay": 435.3,
+  "density": 6.0
  },
  "awaken/healed1": {
-  "ax": 45.2,
-  "ay": 276.9,
-  "density": 3.8
+  "ax": 71.4,
+  "ay": 437.2,
+  "density": 6.0
  },
  "awaken/healed2": {
-  "ax": 53.2,
-  "ay": 276.9,
-  "density": 3.8
+  "ax": 83.9,
+  "ay": 437.2,
+  "density": 6.0
  },
  "grunt/walk1": {
   "ax": 50.5,
@@ -1720,244 +1720,244 @@
   "density": 3.0
  },
  "awaken/firePunch1": {
-  "ax": 80.6,
-  "ay": 247.9,
-  "density": 3.8
+  "ax": 127.3,
+  "ay": 391.4,
+  "density": 6.0
  },
  "awaken/firePunch2": {
-  "ax": 104.8,
-  "ay": 267.7,
-  "density": 3.8
+  "ax": 165.4,
+  "ay": 422.7,
+  "density": 6.0
  },
  "awaken/firePunch3": {
-  "ax": 84.1,
-  "ay": 250.5,
-  "density": 3.8
+  "ax": 132.7,
+  "ay": 395.5,
+  "density": 6.0
  },
  "awaken/firePunch4": {
-  "ax": 68.1,
-  "ay": 260.8,
-  "density": 3.8
+  "ax": 107.6,
+  "ay": 411.8,
+  "density": 6.0
  },
  "awaken/fireHigh1": {
-  "ax": 70.7,
-  "ay": 269.9,
-  "density": 3.8
+  "ax": 111.6,
+  "ay": 426.1,
+  "density": 6.0
  },
  "awaken/fireHigh2": {
-  "ax": 90.1,
-  "ay": 270.3,
-  "density": 3.8
+  "ax": 142.3,
+  "ay": 426.8,
+  "density": 6.0
  },
  "awaken/fireHigh3": {
-  "ax": 84.5,
-  "ay": 254.8,
-  "density": 3.8
+  "ax": 133.4,
+  "ay": 402.3,
+  "density": 6.0
  },
  "awaken/fireHigh4": {
-  "ax": 78.5,
-  "ay": 258.2,
-  "density": 3.8
+  "ax": 123.9,
+  "ay": 407.8,
+  "density": 6.0
  },
  "awaken/fireBack1": {
-  "ax": 81.4,
-  "ay": 230.4,
-  "density": 3.8
+  "ax": 128.5,
+  "ay": 363.8,
+  "density": 6.0
  },
  "awaken/fireBack2": {
-  "ax": 67.7,
-  "ay": 264.4,
-  "density": 3.8
+  "ax": 106.8,
+  "ay": 417.5,
+  "density": 6.0
  },
  "awaken/fireBack3": {
-  "ax": 69.4,
-  "ay": 262.7,
-  "density": 3.8
+  "ax": 109.6,
+  "ay": 414.7,
+  "density": 6.0
  },
  "awaken/fireBack4": {
-  "ax": 84.0,
-  "ay": 253.8,
-  "density": 3.8
+  "ax": 132.7,
+  "ay": 400.8,
+  "density": 6.0
  },
  "awaken/fireBack5": {
-  "ax": 83.6,
-  "ay": 254.3,
-  "density": 3.8
+  "ax": 132.0,
+  "ay": 401.5,
+  "density": 6.0
  },
  "awaken/fireBack6": {
-  "ax": 101.7,
-  "ay": 264.0,
-  "density": 3.8
+  "ax": 160.6,
+  "ay": 416.8,
+  "density": 6.0
  },
  "awaken/fireBack7": {
-  "ax": 71.2,
-  "ay": 269.7,
-  "density": 3.8
+  "ax": 112.4,
+  "ay": 425.9,
+  "density": 6.0
  },
  "awaken/fireBack8": {
-  "ax": 88.0,
-  "ay": 255.1,
-  "density": 3.8
+  "ax": 138.9,
+  "ay": 402.9,
+  "density": 6.0
  },
  "awaken/shoryuken1": {
-  "ax": 96.7,
-  "ay": 195.0,
-  "density": 3.8
+  "ax": 152.7,
+  "ay": 307.9,
+  "density": 6.0
  },
  "awaken/shoryuken2": {
-  "ax": 66.1,
-  "ay": 291.1,
-  "density": 3.8
+  "ax": 104.4,
+  "ay": 459.7,
+  "density": 6.0
  },
  "awaken/shoryuken3": {
-  "ax": 65.5,
-  "ay": 299.9,
-  "density": 3.8
+  "ax": 103.5,
+  "ay": 473.5,
+  "density": 6.0
  },
  "awaken/shoryuken4": {
-  "ax": 65.5,
-  "ay": 299.3,
-  "density": 3.8
+  "ax": 103.5,
+  "ay": 472.6,
+  "density": 6.0
  },
  "awaken/shoryuken5": {
-  "ax": 65.5,
-  "ay": 264.4,
-  "density": 3.8
+  "ax": 103.5,
+  "ay": 417.4,
+  "density": 6.0
  },
  "awaken/shoryuken6": {
-  "ax": 73.2,
-  "ay": 267.1,
-  "density": 3.8
+  "ax": 115.6,
+  "ay": 421.7,
+  "density": 6.0
  },
  "awaken/shoryuken7": {
-  "ax": 100.0,
-  "ay": 179.7,
-  "density": 3.8
+  "ax": 157.8,
+  "ay": 283.7,
+  "density": 6.0
  },
  "awaken/shoryuken8": {
-  "ax": 81.4,
-  "ay": 230.5,
-  "density": 3.8
+  "ax": 128.5,
+  "ay": 364.0,
+  "density": 6.0
  },
  "awaken/fireSpin1": {
-  "ax": 131.3,
-  "ay": 277.6,
-  "density": 3.8
+  "ax": 207.4,
+  "ay": 438.2,
+  "density": 6.0
  },
  "awaken/fireSpin2": {
-  "ax": 141.7,
-  "ay": 276.4,
-  "density": 3.8
+  "ax": 223.7,
+  "ay": 436.5,
+  "density": 6.0
  },
  "awaken/fireSpin3": {
-  "ax": 132.5,
-  "ay": 276.4,
-  "density": 3.8
+  "ax": 209.2,
+  "ay": 436.5,
+  "density": 6.0
  },
  "awaken/fireSpin4": {
-  "ax": 160.0,
-  "ay": 277.6,
-  "density": 3.8
+  "ax": 252.7,
+  "ay": 438.3,
+  "density": 6.0
  },
  "awaken/fireSpin5": {
-  "ax": 169.8,
-  "ay": 279.3,
-  "density": 3.8
+  "ax": 268.1,
+  "ay": 441.0,
+  "density": 6.0
  },
  "awaken/fireSpin6": {
-  "ax": 148.0,
-  "ay": 281.6,
-  "density": 3.8
+  "ax": 233.6,
+  "ay": 444.6,
+  "density": 6.0
  },
  "awaken/fireSpin7": {
-  "ax": 141.1,
-  "ay": 287.3,
-  "density": 3.8
+  "ax": 222.8,
+  "ay": 453.7,
+  "density": 6.0
  },
  "awaken/fireSpin8": {
-  "ax": 122.7,
-  "ay": 281.6,
-  "density": 3.8
+  "ax": 193.8,
+  "ay": 444.6,
+  "density": 6.0
  },
  "awaken/ultCharge1": {
-  "ax": 81.8,
-  "ay": 229.7,
-  "density": 3.8
+  "ax": 129.2,
+  "ay": 362.7,
+  "density": 6.0
  },
  "awaken/ultCharge2": {
-  "ax": 97.7,
-  "ay": 267.9,
-  "density": 3.8
+  "ax": 154.2,
+  "ay": 423.0,
+  "density": 6.0
  },
  "awaken/ultRush1": {
-  "ax": 103.1,
-  "ay": 267.9,
-  "density": 3.8
+  "ax": 162.8,
+  "ay": 423.0,
+  "density": 6.0
  },
  "awaken/ultRush2": {
-  "ax": 82.9,
-  "ay": 250.4,
-  "density": 3.8
+  "ax": 130.9,
+  "ay": 395.4,
+  "density": 6.0
  },
  "awaken/ultRush3": {
-  "ax": 81.8,
-  "ay": 252.6,
-  "density": 3.8
+  "ax": 129.2,
+  "ay": 398.8,
+  "density": 6.0
  },
  "awaken/ultRush4": {
-  "ax": 116.2,
-  "ay": 250.4,
-  "density": 3.8
+  "ax": 183.5,
+  "ay": 395.4,
+  "density": 6.0
  },
  "awaken/ultRush5": {
-  "ax": 83.5,
-  "ay": 274.4,
-  "density": 3.8
+  "ax": 131.8,
+  "ay": 433.3,
+  "density": 6.0
  },
  "awaken/ultRush6": {
-  "ax": 84.0,
-  "ay": 254.2,
-  "density": 3.8
+  "ax": 132.7,
+  "ay": 401.4,
+  "density": 6.0
  },
  "awaken/ultFinish1": {
-  "ax": 97.2,
-  "ay": 195.0,
-  "density": 3.8
+  "ax": 153.5,
+  "ay": 307.9,
+  "density": 6.0
  },
  "awaken/ultFinish2": {
-  "ax": 81.9,
-  "ay": 277.5,
-  "density": 3.8
+  "ax": 129.4,
+  "ay": 438.1,
+  "density": 6.0
  },
  "awaken/ultFinish3": {
-  "ax": 74.3,
-  "ay": 216.3,
-  "density": 3.8
+  "ax": 117.3,
+  "ay": 341.5,
+  "density": 6.0
  },
  "awaken/ultFinish4": {
-  "ax": 191.7,
-  "ay": 175.3,
-  "density": 3.8
+  "ax": 302.7,
+  "ay": 276.8,
+  "density": 6.0
  },
  "awaken/ultFinish5": {
-  "ax": 95.0,
-  "ay": 191.2,
-  "density": 3.8
+  "ax": 150.1,
+  "ay": 301.9,
+  "density": 6.0
  },
  "awaken/ultFinish6": {
-  "ax": 95.0,
-  "ay": 191.2,
-  "density": 3.8
+  "ax": 150.1,
+  "ay": 301.9,
+  "density": 6.0
  },
  "awaken/ultFinish7": {
-  "ax": 97.8,
-  "ay": 268.2,
-  "density": 3.8
+  "ax": 154.4,
+  "ay": 423.5,
+  "density": 6.0
  },
  "awaken/ultFinish8": {
-  "ax": 61.7,
-  "ay": 268.2,
-  "density": 3.8
+  "ax": 97.5,
+  "ay": 423.5,
+  "density": 6.0
  },
  "fx/fireStrike1": {
   "ax": 90.8,

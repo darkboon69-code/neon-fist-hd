@@ -39,8 +39,11 @@ STAND = 0.55
 # コマの縦横比（16:9 を 4×2 に分けたもの）。半分ずつ作った横長の画像でも縮尺を求められるようにする
 CELL_RATIO = 9 / 8
 # 書き出す細かさ（論理座標 1 あたりのピクセル数）
-DENSITY = {"player": 3.8, "awaken": 3.8, "bancho": 3.2, "yojimbo": 3.2, "sosui": 3.2}
+# 主人公は、画質「最高」（1920×1080、倍率 6）の画面とちょうど同じ細かさにする
+DENSITY = {"player": 6, "awaken": 6, "bancho": 3.2, "yojimbo": 3.2, "sosui": 3.2}
 FOE_DENSITY = 3.0
+# WebP の画質（色, 透明度）。書いていない組は 78, 80
+QUALITY = {"player": (88, 95), "awaken": (88, 95)}
 # エフェクトの 1 コマの高さ（ピクセル）と、それが論理座標でいくつにあたるか
 FX_CELL, FX_HEIGHT = 240, 110
 # なくても、その組を使える（見切りの絵は dash で代用する）
@@ -216,7 +219,7 @@ def do_cells(entry, parts, tweak):
         if fix.get("flip"):
             cell = cell[:, ::-1]
         image, meta, tall = fit_cell(cell, name, density, DENSITY.get(set_, FOE_DENSITY), fix)
-        result.append((f"{set_}/{name}", image, meta, 78))
+        result.append((f"{set_}/{name}", image, meta, QUALITY.get(set_, (78, 80))[0]))
         heights.append(tall)
     # 歩きは 8 コマとも立ち姿なので、約束の身長と比べられる
     if entry["frames"][0].startswith("walk"):
@@ -380,7 +383,7 @@ def build_ps2(preview=None):
         for key, image, info, quality in done:
             path = OUT / f"{key}.webp"
             path.parent.mkdir(parents=True, exist_ok=True)
-            image.save(path, quality=quality, alpha_quality=80, method=6)
+            image.save(path, quality=quality, alpha_quality=QUALITY.get(key.split("/")[0], (78, 80))[1], method=6)
             total += path.stat().st_size
             if info:
                 meta[key] = info

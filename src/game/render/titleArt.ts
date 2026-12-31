@@ -1,6 +1,6 @@
 // タイトル画面の絵：散策路から奥へ伸びる夜の小樽運河と、構える主人公。1 枚に焼き込んで使い回す。
 import { PORTRAIT_URL } from '../../assets/manifest';
-import { makeCanvas, makeLayer, qualityScale } from '../../engine/canvas';
+import { canvasScale, makeCanvas, makeLayer } from '../../engine/canvas';
 import { loadImage, pictures } from '../../engine/sprites';
 import { VIEW_H, VIEW_W } from '../config';
 import { FAR_BANK, farBank, gasLamp } from './canal';
@@ -38,7 +38,7 @@ export function drawTitleArt(g: Ctx): void {
     g.drawImage(pictures.bg_title, 0, 0, VIEW_W, VIEW_H);
     return;
   }
-  const scale = qualityScale();
+  const scale = canvasScale();
   if (baked?.scale !== scale) baked = { scale, img: bake(portrait, scale) };
   g.drawImage(baked.img, 0, 0, VIEW_W, VIEW_H);
 }

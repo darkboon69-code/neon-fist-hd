@@ -2,6 +2,12 @@ import { applyVolumes, hasVoiceFiles, playSe } from '../../engine/audio/audio';
 import { applyControlStyle, saveSettings, settings, type RangeSetting } from '../../engine/settings';
 import { button, h, note, openModal } from './dom';
 
+const QUALITIES = [
+  ['standard', '標準'],
+  ['high', '高画質'],
+  ['max', '最高'],
+] as const;
+
 function commit(): void {
   applyVolumes();
   applyControlStyle();
@@ -45,8 +51,9 @@ export function openSettingsMenu(): void {
       commit();
       redraw();
     };
+    const quality = QUALITIES.findIndex(([id]) => id === settings.quality);
     const toggleQuality = () => {
-      settings.quality = settings.quality === 'high' ? 'standard' : 'high';
+      settings.quality = QUALITIES[(quality + 1) % QUALITIES.length][0];
       commit();
       redraw();
     };
@@ -54,7 +61,7 @@ export function openSettingsMenu(): void {
       h('div.bar', {}, [
         button(`サウンド: ${settings.muted ? 'OFF' : 'ON'}`, toggleSound, { sm: true }),
         button(`パッド: ${settings.padMode === 'fixed' ? '固定' : 'フローティング'}`, togglePad, { sm: true }),
-        button(`画質: ${settings.quality === 'high' ? '高画質' : '標準'}`, toggleQuality, { sm: true }),
+        button(`画質: ${QUALITIES[quality][1]}`, toggleQuality, { sm: true }),
       ]),
       slider('SE 音量', 'se', 0, 1, 0.05, () => playSe('hit')),
       slider('BGM 音量', 'bgm', 0, 1, 0.05),
